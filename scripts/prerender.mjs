@@ -9,7 +9,6 @@ const DIST = resolve(__dirname, '../dist');
 
 const ROUTES = [
   '/',
-  '/register',
   '/privacy',
   '/terms',
   '/cookies',
@@ -92,6 +91,13 @@ async function getBrowser() {
 
 async function prerender() {
   console.log(`Starting prerender for ${ROUTES.length} routes...`);
+
+  // Save the clean index.html before prerendering overwrites it.
+  // The '/' route writes to dist/index.html, which the dev server uses as
+  // the SPA fallback for every subsequent route. Without this backup the
+  // homepage's meta tags bleed into every other page's pre-rendered HTML.
+  const cleanIndex = readFileSync(join(DIST, 'index.html'));
+
   const server = await serve(DIST);
   const port = server.address().port;
 
@@ -99,7 +105,11 @@ async function prerender() {
   let success = 0;
   let failed = 0;
 
-  for (const route of ROUTES) {
+  // Prerender non-root routes first so the server always serves the clean
+  // index.html as the SPA shell, then prerender '/' last.
+  const sorted = [...ROUTES].sort((a, b) => (a === '/' ? 1 : b === '/' ? -1 : 0));
+
+  for (const route of sorted) {
     const page = await browser.newPage();
     try {
       await page.goto(`http://localhost:${port}${route}`, {
