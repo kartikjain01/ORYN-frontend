@@ -257,14 +257,18 @@ function App() {
 
           <Route path="/reset-password" element={<ForgetPassword />} />
 
-          {!session && (
-            <>
-              <Route path="/voice-clone" element={<VoiceCloningLanding />} />
-              <Route path="/text-to-speech" element={<TextToSpeechLanding />} />
-              <Route path="/voice-editor" element={<VoiceEditorLanding />} />
-              <Route path="/caption-generation" element={<CaptionGenerationLanding />} />
-            </>
-          )}
+          <Route path="/voice-clone" element={session ? <AppLayout /> : <VoiceCloningLanding />}>
+            {session && <Route index element={<VoiceCloningPage />} />}
+          </Route>
+          <Route path="/text-to-speech" element={session ? <AppLayout /> : <TextToSpeechLanding />}>
+            {session && <Route index element={<TextToSpeechPage />} />}
+          </Route>
+          <Route path="/voice-editor" element={session ? <AppLayout /> : <VoiceEditorLanding />}>
+            {session && <Route index element={<VoiceEditorPage />} />}
+          </Route>
+          <Route path="/caption-generation" element={session ? <AppLayout /> : <CaptionGenerationLanding />}>
+            {session && <Route index element={<CaptionGenerationPage />} />}
+          </Route>
 
           <Route
             element={
@@ -272,17 +276,6 @@ function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
-
-            <Route path="/voice-clone" element={<VoiceCloningPage />} />
-
-            <Route path="/text-to-speech" element={<TextToSpeechPage />} />
-
-            <Route path="/voice-editor" element={<VoiceEditorPage />} />
-
-            <Route
-              path="/caption-generation"
-              element={<CaptionGenerationPage />}
-            />
 
             <Route path="/settings" element={<SettingsPage />} />
 
