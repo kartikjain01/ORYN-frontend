@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'best-free-tts-tools-2026',
-  title: 'Best Free Text-to-Speech Tools in 2026: A Comprehensive Comparison',
+  title: 'Best Free Text-to-Speech Tools in 2026',
   description: 'Compare the top free TTS tools available in 2026 — features, voice quality, language support, and which one fits your workflow.',
   date: 'September 20, 2026',
   dateISO: '2026-09-20',

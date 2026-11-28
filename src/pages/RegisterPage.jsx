@@ -272,9 +272,9 @@ export default function AuthPage() {
               ORYNEngine
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-black">
+            <h2 className="text-3xl sm:text-4xl font-bold text-black">
               Welcome back
-            </h1>
+            </h2>
 
             <p className="text-black/70 mt-2">
               Sign in to continue creating with AI voice tools.

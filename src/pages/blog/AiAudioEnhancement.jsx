@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'ai-audio-enhancement-guide',
-  title: 'AI Audio Enhancement: Clean Up Your Audio Without Professional Equipment',
+  title: 'AI Audio Enhancement: Clean Up Any Recording',
   description: 'Learn how AI-powered audio enhancement removes noise, echo, and silence to give you studio-quality audio from any recording.',
   date: 'September 15, 2026',
   dateISO: '2026-09-15',

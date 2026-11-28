@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'ai-voice-editor-guide',
-  title: 'AI Voice Editor: Polish Your Audio Like a Pro Without the Studio',
+  title: 'AI Voice Editor: Polish Audio Like a Pro',
   description: 'Learn how to use AI-powered voice editing tools to trim, adjust pitch, speed, and emotion in your audio — no DAW experience needed.',
   date: 'October 1, 2026',
   dateISO: '2026-10-01',

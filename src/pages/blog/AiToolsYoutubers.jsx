@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'ai-tools-for-youtubers-2026',
-  title: 'AI Tools Every YouTuber Needs in 2026: Voice, Captions, and Beyond',
+  title: 'AI Tools Every YouTuber Needs in 2026',
   description: 'The essential AI toolkit for YouTube creators — from voiceovers and captions to thumbnail generation and SEO optimization.',
   date: 'August 28, 2026',
   dateISO: '2026-08-28',

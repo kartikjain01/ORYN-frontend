@@ -7,7 +7,7 @@ import AdUnit from '../../components/AdUnit';
 const POSTS = [
   {
     slug: 'ai-voice-cloning-guide',
-    title: 'AI Voice Cloning: The Complete Guide for Creators in 2026',
+    title: 'AI Voice Cloning: Creator\'s Guide (2026)',
     excerpt: 'Learn how AI voice cloning works, its creative applications, and how to clone your own voice in minutes with ORYN Engine.',
     date: '2026-10-15',
     readTime: '8 min read',
@@ -15,7 +15,7 @@ const POSTS = [
   },
   {
     slug: 'text-to-speech-creators',
-    title: 'Text to Speech for Content Creators: Turn Scripts into Voiceovers',
+    title: 'Text-to-Speech for Creators: Voiceover Guide',
     excerpt: 'Discover how AI-powered text-to-speech is revolutionizing content creation — from YouTube videos to podcasts and audiobooks.',
     date: '2026-10-10',
     readTime: '6 min read',
@@ -23,7 +23,7 @@ const POSTS = [
   },
   {
     slug: 'ai-captions-video',
-    title: 'How to Add AI Captions to Any Video — 7 Styles, Any Language',
+    title: 'How to Add AI Captions to Any Video (7 Styles)',
     excerpt: 'Boost engagement by 80% with word-level synced captions. Learn how ORYN Engine makes captioning effortless.',
     date: '2026-10-05',
     readTime: '5 min read',
@@ -31,7 +31,7 @@ const POSTS = [
   },
   {
     slug: 'ai-voice-editor-guide',
-    title: 'AI Voice Editor: Polish Your Audio Like a Pro Without the Studio',
+    title: 'AI Voice Editor: Polish Audio Like a Pro',
     excerpt: 'Learn how to use AI-powered voice editing tools to trim, adjust pitch, speed, and emotion — no DAW experience needed.',
     date: '2026-10-01',
     readTime: '6 min read',
@@ -39,7 +39,7 @@ const POSTS = [
   },
   {
     slug: 'how-ai-voice-cloning-works',
-    title: 'How AI Voice Cloning Actually Works: The Technology Explained',
+    title: 'How AI Voice Cloning Works: The Tech Explained',
     excerpt: 'A deep dive into the neural networks, mel spectrograms, and training techniques behind modern AI voice cloning systems.',
     date: '2026-09-25',
     readTime: '7 min read',
@@ -47,7 +47,7 @@ const POSTS = [
   },
   {
     slug: 'best-free-tts-tools-2026',
-    title: 'Best Free Text-to-Speech Tools in 2026: A Comprehensive Comparison',
+    title: 'Best Free Text-to-Speech Tools in 2026',
     excerpt: 'Compare the top free TTS tools available in 2026 — features, voice quality, language support, and which one fits your workflow.',
     date: '2026-09-20',
     readTime: '8 min read',
@@ -55,7 +55,7 @@ const POSTS = [
   },
   {
     slug: 'ai-audio-enhancement-guide',
-    title: 'AI Audio Enhancement: Clean Up Your Audio Without Professional Equipment',
+    title: 'AI Audio Enhancement: Clean Up Any Recording',
     excerpt: 'Learn how AI-powered audio enhancement removes noise, echo, and silence to give you studio-quality audio from any recording.',
     date: '2026-09-15',
     readTime: '6 min read',
@@ -71,7 +71,7 @@ const POSTS = [
   },
   {
     slug: 'voice-cloning-ethics-legal-guide',
-    title: 'Voice Cloning Ethics: What Creators Need to Know About Consent and Legality',
+    title: 'Voice Cloning Ethics: Consent and Legal Basics',
     excerpt: 'Understanding the ethical and legal landscape of AI voice cloning — consent requirements, fair use, and responsible creation.',
     date: '2026-09-05',
     readTime: '6 min read',
@@ -79,7 +79,7 @@ const POSTS = [
   },
   {
     slug: 'ai-tools-for-youtubers-2026',
-    title: 'AI Tools Every YouTuber Needs in 2026: Voice, Captions, and Beyond',
+    title: 'AI Tools Every YouTuber Needs in 2026',
     excerpt: 'The essential AI toolkit for YouTube creators — from voiceovers and captions to thumbnail generation and SEO optimization.',
     date: '2026-08-28',
     readTime: '7 min read',

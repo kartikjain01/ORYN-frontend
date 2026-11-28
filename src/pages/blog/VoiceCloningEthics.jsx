@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'voice-cloning-ethics-legal-guide',
-  title: 'Voice Cloning Ethics: What Creators Need to Know About Consent and Legality',
+  title: 'Voice Cloning Ethics: Consent and Legal Basics',
   description: 'Understanding the ethical and legal landscape of AI voice cloning — consent requirements, fair use, and responsible creation.',
   date: 'September 5, 2026',
   dateISO: '2026-09-05',

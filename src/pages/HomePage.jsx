@@ -164,7 +164,11 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-page text-fg">
-      <SEO path="/" />
+      <SEO
+        title=""
+        description="Clone voices, generate speech, edit audio, and add captions — all powered by AI. The complete voice studio for creators and teams."
+        path="/"
+      />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>

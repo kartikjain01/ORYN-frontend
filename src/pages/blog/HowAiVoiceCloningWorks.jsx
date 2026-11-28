@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'how-ai-voice-cloning-works',
-  title: 'How AI Voice Cloning Actually Works: The Technology Explained',
+  title: 'How AI Voice Cloning Works: The Tech Explained',
   description: 'A deep dive into the neural networks, mel spectrograms, and training techniques behind modern AI voice cloning systems.',
   date: 'September 25, 2026',
   dateISO: '2026-09-25',

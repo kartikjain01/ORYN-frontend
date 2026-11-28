@@ -8,10 +8,10 @@ Allow: /about
 Allow: /privacy
 Allow: /terms
 Allow: /cookies
-Allow: /register
 Allow: /blog
 Allow: /blog/
 
+Disallow: /register
 Disallow: /dashboard
 Disallow: /settings
 Disallow: /projects

@@ -2,7 +2,7 @@ import BlogPost from './BlogPost';
 
 const meta = {
   slug: 'text-to-speech-creators',
-  title: 'Text to Speech for Content Creators: Turn Scripts into Voiceovers',
+  title: 'Text-to-Speech for Creators: Voiceover Guide',
   description: 'Discover how AI-powered text-to-speech is revolutionizing content creation — from YouTube videos to podcasts and audiobooks.',
   date: 'October 10, 2026',
   dateISO: '2026-10-10',
