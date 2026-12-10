@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { ChevronDown } from 'lucide-react';
 
 const faqs = [
@@ -8,7 +9,7 @@ const faqs = [
   },
   {
     q: 'How does voice cloning work?',
-    a: 'You upload a voice sample, and our AI trains a model on your vocal characteristics. Once trained, you can type any text and it will speak in your cloned voice. The model runs on our AWS server using a custom TTS engine.',
+    a: 'You upload a voice sample, and our AI builds a voice profile from your vocal characteristics using XTTS v2. Once built, you can type any text and it will speak in your cloned voice in English or Hindi.',
   },
   {
     q: 'How does caption generation work?',
@@ -16,7 +17,7 @@ const faqs = [
   },
   {
     q: 'What caption styles are available?',
-    a: 'We offer 5 styles: CapCut (clean white text), Hormozi (bold pop text), Minimal (subtle text), Podcast (speaker-focused), and Cinematic Multilayer (layered animated captions).',
+    a: 'We offer 7 styles: CapCut (clean white text), Hormozi (bold pop text), Minimal (subtle overlay), Podcast (speaker-focused), Cinematic Multilayer (layered animated captions), Glass, and Archive. The free demo includes 3 styles — sign up for all 7.',
   },
   {
     q: 'What languages does transcription support?',
@@ -24,15 +25,15 @@ const faqs = [
   },
   {
     q: 'What is the Text to Speech feature?',
-    a: 'Type or paste text and generate natural-sounding audio in 70+ voices. You can control speed, pitch, and emotion. The output is downloadable as MP3 or WAV for use in videos, podcasts, or any project.',
+    a: 'Type or paste text and generate natural-sounding audio using 14 AI voices in English and Hindi. The free demo lets you preview generated speech. Sign up to download audio for use in videos, podcasts, or any project.',
   },
   {
     q: 'What does the Voice Editor do?',
-    a: 'The voice editor lets you remove background noise, enhance clarity, adjust tone and pitch, and fine-tune audio output. It works on any uploaded audio file or on generated TTS output.',
+    a: 'The voice editor removes background noise and enhances clarity using two AI processing modes — Basic for light cleanup and Advanced for stronger noise reduction. Upload MP3 or WAV files, or record directly in the browser.',
   },
   {
     q: 'Is there a file size or duration limit?',
-    a: 'Currently, video uploads for captions are limited by server processing capacity. Short to medium videos (under 10 minutes) work best. Voice cloning requires at least 30 seconds of clean audio.',
+    a: 'Caption videos can be up to 2 minutes long and 50 MB. Voice cloning accepts audio up to 2 minutes and 25 MB — a clear 30–60 second sample produces the best results. TTS supports up to 300 characters per generation in the free demo.',
   },
   {
     q: 'Do I need to install anything?',
@@ -48,7 +49,7 @@ const faqs = [
   },
   {
     q: 'Can I export captions separately?',
-    a: 'Yes. You can download the captioned video (MP4 with burned-in subtitles) or export just the subtitle file (ASS format) to use in your own video editor like Premiere Pro or DaVinci Resolve.',
+    a: 'The free demo lets you preview your captioned video. Sign up to download the MP4 with burned-in subtitles or export the ASS subtitle file for use in editors like Premiere Pro or DaVinci Resolve.',
   },
   {
     q: 'Is ORYN Engine free to use?',
@@ -56,15 +57,28 @@ const faqs = [
   },
   {
     q: 'How long does voice cloning take?',
-    a: 'The initial voice training takes about 2-5 minutes depending on the length of your audio sample. Once trained, generating new speech with your cloned voice takes just a few seconds.',
+    a: 'Building a voice profile takes about 1-3 minutes depending on the length of your audio sample. Once built, generating new speech with your cloned voice takes 30-60 seconds on the free tier.',
   },
 ];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 
 export default function TrustedBy() {
   const [open, setOpen] = useState(null);
 
   return (
     <section className="relative px-4 pt-16 pb-8 sm:px-8 lg:px-14">
+      <Helmet>
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+      </Helmet>
       <div className="mx-auto max-w-6xl">
         <p className="text-center text-[11px] font-semibold uppercase tracking-[0.15em] text-brand-600">
           FAQ

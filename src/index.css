@@ -769,6 +769,11 @@ body {
   66% { transform: translateY(3px) rotate(-0.5deg); }
 }
 
+@keyframes subtlePulse {
+  0%, 100% { border-color: rgb(226 232 240 / 0.8); box-shadow: none; }
+  50% { border-color: rgb(147 197 253); box-shadow: 0 0 12px rgba(59, 130, 246, 0.15); }
+}
+
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
@@ -788,6 +793,11 @@ body {
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes guideIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .scrollbar-hide {

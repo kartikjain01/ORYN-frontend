@@ -100,14 +100,14 @@ export default function AiCaptionsVideo() {
         <li><strong>Auto-transcribe</strong> — AI generates an accurate transcript with word-level timing in seconds.</li>
         <li><strong>Choose a style</strong> — Pick from 7 pre-built styles or customize colors, fonts, and animations.</li>
         <li><strong>Edit if needed</strong> — Fix any words, adjust timing, or change formatting inline.</li>
-        <li><strong>Export</strong> — Download your captioned video or export an SRT/VTT file for use on any platform.</li>
+        <li><strong>Export</strong> — Download your captioned video as MP4 with burned-in subtitles, or export an ASS subtitle file for use in external editors.</li>
       </ol>
 
       <h2>Multi-Language Support</h2>
       <p>
-        ORYN Engine's transcription works across dozens of languages. You can also translate your
-        captions — generate them in English, then create versions in Spanish, Hindi, Portuguese,
-        or any other supported language. Same video, global audience.
+        ORYN Engine's transcription supports English, Hindi, and Hinglish with automatic language
+        detection. Upload your video and the system identifies the spoken language, generates
+        accurate word-level captions, and lets you edit the transcript before rendering.
       </p>
 
       <h2>Tips for Maximum Engagement</h2>

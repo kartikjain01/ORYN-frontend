@@ -58,9 +58,9 @@ export default function AiVoiceCloningGuide() {
 
       <h3>Localization & Translation</h3>
       <p>
-        Create versions of your content in multiple languages while keeping your original voice. This
-        is a game-changer for creators with global audiences — your Hindi-speaking fans hear you in
-        Hindi, not a generic translator's voice.
+        Create versions of your content in 17 languages — including English, Hindi, Spanish, French, German,
+        Japanese, and more — while keeping your original voice. This is a game-changer for multilingual
+        creators targeting global audiences.
       </p>
 
       <h3>Accessibility</h3>

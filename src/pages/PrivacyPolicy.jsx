@@ -149,7 +149,7 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-xl font-semibold text-slate-900">8. Cookies &amp; Analytics</h2>
             <p className="mt-3">
-              We use essential cookies for authentication and session management. We may use anonymized analytics to understand usage patterns and improve the platform. We do not use third-party advertising cookies. For more details, see our{' '}
+              We use essential cookies for authentication and session management. We use Google Analytics to understand usage patterns and improve the platform. We also use Google AdSense to display advertisements, which may set third-party cookies to serve personalized ads based on your browsing activity. Advertising and analytics cookies are only activated after you provide consent through our cookie banner. For more details, see our{' '}
               <Link to="/cookies" className="text-blue-600 hover:underline">
                 Cookie Policy
               </Link>.

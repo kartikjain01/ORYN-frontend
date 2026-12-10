@@ -2,10 +2,10 @@ import { Globe, Shield, Users, AudioLines } from 'lucide-react';
 import swirlImg from '../../assets/images/why-choose-swirl.webp';
 
 const stats = [
-  { icon: Shield, value: '99.9%', label: 'Reliability', position: 'top-[8%] right-[4%]' },
-  { icon: Globe, value: '120+', label: 'Countries', position: 'top-[44%] left-[2%] sm:left-[12%]' },
-  { icon: Users, value: '10K+', label: 'Creators', position: 'top-[42%] right-[2%] sm:right-[0%]' },
-  { icon: AudioLines, value: '90M+', label: 'Voices Generated', position: 'bottom-[12%] right-[8%]' },
+  { icon: Shield, value: '4 Tools', label: 'One Studio', position: 'top-[8%] right-[4%]' },
+  { icon: Globe, value: 'Hindi', label: '& English', position: 'top-[44%] left-[2%] sm:left-[12%]' },
+  { icon: Users, value: 'No Signup', label: 'Free Demo', position: 'top-[42%] right-[2%] sm:right-[0%]' },
+  { icon: AudioLines, value: '14', label: 'AI Voices', position: 'bottom-[12%] right-[8%]' },
 ];
 
 export default function GlobeVisual() {

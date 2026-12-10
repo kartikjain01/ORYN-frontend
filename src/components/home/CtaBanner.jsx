@@ -6,7 +6,7 @@ const pills = [
   {
     icon: Globe2,
     title: 'Global Community',
-    text: '50K+ creators worldwide',
+    text: 'Used by creators worldwide',
   },
   {
     icon: Gauge,

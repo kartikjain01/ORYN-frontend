@@ -30,7 +30,7 @@ export default function AiToolsYoutubers() {
       <p>
         Modern TTS voices sound natural, with proper intonation, pacing, and emphasis. You
         write your script, paste it in, and get a clean voiceover without a single retake.
-        ORYN Engine offers 14 voices across English and Hindi — from energetic narration to
+        ORYN Engine offers 13 voices across English and Hindi — from energetic narration to
         calm explainer tones — so you can match the voice to your content style.
       </p>
       <p>

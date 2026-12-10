@@ -567,8 +567,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Text to Speech</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Turn any script into natural, expressive speech. Choose from dozens
-                    of voices and fine-tune tone, pace, and emotion to match your content.
+                    Turn any script into natural, expressive speech. Choose from 14 AI
+                    voices in English and Hindi to match your content.
                   </p>
                 </div>
 
@@ -578,8 +578,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Voice Editor</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Fine-tune pitch, speed, emphasis, and pauses. Polish any generated
-                    audio until it sounds exactly the way you want — no external software needed.
+                    Remove background noise and enhance clarity with AI-powered processing.
+                    Upload audio or record in browser — no external software needed.
                   </p>
                 </div>
 
@@ -589,8 +589,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Caption Generation</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Auto-generate accurate, timed captions from any audio or video file.
-                    Export in SRT, VTT, or plain text for social media, YouTube, or production.
+                    Auto-generate styled captions from your video and burn subtitles
+                    directly onto the footage. Perfect for social media, YouTube, or production.
                   </p>
                 </div>
               </div>

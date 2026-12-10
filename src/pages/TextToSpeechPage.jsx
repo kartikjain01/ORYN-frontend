@@ -292,7 +292,7 @@ export default function TextToSpeechPage() {
     <main className="flex-1 overflow-y-auto">
       <Helmet>
         <title>AI Text to Speech Generator | ORYN Engine</title>
-        <meta name="description" content="Turn text into natural-sounding speech with ORYN Engine. Choose from 13 AI voices in English and Hindi, adjust speed and pitch, and export as WAV or MP3." />
+        <meta name="description" content="Turn text into natural-sounding speech with ORYN Engine. Choose from 13 AI voices in English and Hindi and download your generated audio." />
         <link rel="canonical" href="https://www.orynengine.com/text-to-speech" />
       </Helmet>
       {toast && (

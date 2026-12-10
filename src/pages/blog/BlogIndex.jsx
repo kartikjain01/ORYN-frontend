@@ -32,7 +32,7 @@ const POSTS = [
   {
     slug: 'ai-voice-editor-guide',
     title: 'AI Voice Editor: Polish Audio Like a Pro',
-    excerpt: 'Learn how to use AI-powered voice editing tools to trim, adjust pitch, speed, and emotion — no DAW experience needed.',
+    excerpt: 'Learn how to use AI-powered voice editing tools to remove noise, trim audio, and enhance clarity — no DAW experience needed.',
     date: '2026-10-01',
     readTime: '6 min read',
     category: 'Voice Editor',

@@ -30,7 +30,7 @@ import GlobeVisual from './GlobeVisual';
 /* The image is informative, not decorative: these numbers exist only inside
    the PNG, so without this they exist for nobody using a screen reader. */
 const IMAGE_ALT =
-  'ORYN at a glance: 99.9% reliability, 120+ countries served, 10,000+ creators, and 90 million+ voices generated.';
+  'ORYN at a glance: 4 AI tools in one studio, Hindi and English support, free demo with no signup, and 14 AI voices.';
 
 export default function WhyChooseUs() {
   const reduceMotion = useReducedMotion();

@@ -6,7 +6,7 @@ import { Mic2, Waves, SlidersHorizontal, Captions } from 'lucide-react';
 
 const STATS = [
   { value: '4', label: 'AI Tools' },
-  { value: '50+', label: 'Voice Models' },
+  { value: '14', label: 'AI Voices' },
   { value: '99.9%', label: 'Uptime' },
   { value: '<2s', label: 'Generation' },
 ];
@@ -20,17 +20,17 @@ const TOOLS = [
   {
     icon: Waves,
     name: 'Text to Speech',
-    desc: 'Turn any script into natural, expressive speech. Choose from dozens of voices and fine-tune tone, pace, and emotion to match your content.',
+    desc: 'Turn any script into natural, expressive speech. Choose from 14 AI voices in English and Hindi to match your content.',
   },
   {
     icon: SlidersHorizontal,
     name: 'Voice Editor',
-    desc: 'Fine-tune pitch, speed, emphasis, and pauses. Polish any generated audio until it sounds exactly the way you want — no external software needed.',
+    desc: 'Remove background noise and enhance clarity with AI-powered Basic and Advanced processing. Upload audio or record in browser — no external software needed.',
   },
   {
     icon: Captions,
     name: 'Caption Generation',
-    desc: 'Generate word-level synced captions in 7 styles with Hindi and English support. Burn captions directly onto your videos in seconds.',
+    desc: 'Generate word-level synced captions in 7 styles with English, Hindi, and Hinglish support. Burn captions directly onto your videos in seconds.',
   },
 ];
 
@@ -174,7 +174,7 @@ export default function AboutPage() {
             </li>
             <li className="flex gap-3">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-              <span><strong className="text-fg font-semibold">Faster-Whisper</strong> — Drives our caption generation with fast, accurate transcription that supports multiple languages and word-level timing.</span>
+              <span><strong className="text-fg font-semibold">Faster-Whisper</strong> — Drives our caption generation with fast, accurate transcription supporting English, Hindi, and Hinglish with word-level timing.</span>
             </li>
             <li className="flex gap-3">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
@@ -275,9 +275,8 @@ export default function AboutPage() {
               <h3 className="text-[15px] font-semibold">What languages are supported?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
                 Our Text to Speech engine supports English and Hindi with 14 voice options. Caption
-                generation supports multiple languages including English and Hindi, with automatic
-                Hinglish conversion for Indian audiences. Voice cloning works with any language
-                present in the source audio.
+                generation supports English, Hindi, and Hinglish with automatic language detection.
+                Voice cloning generates speech in English and Hindi from your uploaded voice sample.
               </p>
             </div>
             <div>

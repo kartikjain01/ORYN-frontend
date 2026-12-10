@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import welcomeAudio from '../../assets/audio/welcome.mp3';
 import { attach, resume, getLevel } from '../../lib/audioAnalyser';
 import robotImg from '../../assets/images/hero-robot-optimized.webp';
@@ -74,7 +74,7 @@ export default function HeroSection() {
           {/* CTA Buttons */}
           <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-4">
             <button
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate('/voice-clone')}
               className="
                 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full font-semibold text-[13px] tracking-[0.05em] uppercase
                 text-white cursor-pointer
@@ -121,6 +121,7 @@ export default function HeroSection() {
                 ),
                 title: 'Voice Cloning',
                 desc: 'Ultra-realistic voice replication',
+                to: '/voice-clone',
               },
               {
                 icon: (
@@ -130,6 +131,7 @@ export default function HeroSection() {
                 ),
                 title: 'Text to Speech',
                 desc: 'Natural & expressive AI voices',
+                to: '/text-to-speech',
               },
               {
                 icon: (
@@ -139,6 +141,7 @@ export default function HeroSection() {
                 ),
                 title: 'Audio Editing',
                 desc: 'Precision tools for perfect sound',
+                to: '/voice-editor',
               },
               {
                 icon: (
@@ -150,19 +153,21 @@ export default function HeroSection() {
                   </svg>
                 ),
                 title: 'AI Captions',
-                desc: '7 styles, word-level sync, any language',
+                desc: '7 styles, word-level sync',
+                to: '/caption-generation',
               },
             ].map((item, i) => (
-              <div
+              <Link
                 key={i}
-                className="flex flex-col gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-sm"
+                to={item.to}
+                className="flex flex-col gap-2 p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-sm hover:bg-white/[0.08] hover:border-white/20 transition-all duration-200"
               >
                 <div className="w-9 h-9 rounded-lg bg-blue-500/15 flex items-center justify-center text-blue-400">
                   {item.icon}
                 </div>
                 <h2 className="text-[13px] font-semibold text-white">{item.title}</h2>
                 <p className="text-[11px] text-white/70 leading-relaxed">{item.desc}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

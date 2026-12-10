@@ -90,16 +90,15 @@ export default function TextToSpeechCreators() {
 
       <h2>ORYN Engine's TTS Features</h2>
       <p>
-        ORYN Engine offers a library of natural AI voices across multiple languages and accents.
+        ORYN Engine offers 13 natural AI voices in English and Hindi, powered by the Kokoro ONNX engine.
         Key features include:
       </p>
       <ul>
-        <li>Multiple voice styles — narrative, conversational, energetic, calm</li>
-        <li>Emotion control — adjust warmth, excitement, and emphasis</li>
-        <li>Speed and pitch adjustment — fine-tune the output to your needs</li>
-        <li>Built-in voice editor — trim, splice, and polish without leaving the platform</li>
-        <li>Batch generation — process multiple scripts at once</li>
-        <li>Direct export — download in MP3, WAV, or other common formats</li>
+        <li>13 distinct voices — 9 English and 4 Hindi, each with a unique tone and personality</li>
+        <li>Natural intonation — AI-generated speech with realistic pacing and emphasis</li>
+        <li>Integrated voice editor — remove background noise and enhance clarity without leaving the platform</li>
+        <li>Free demo — preview any voice before signing up</li>
+        <li>Direct export — download generated audio for use in any project</li>
       </ul>
 
       <h2>The Economics of AI Voiceover</h2>

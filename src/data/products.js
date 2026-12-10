@@ -65,8 +65,8 @@ export const products = [
     body: 'Generate natural, expressive voices in seconds with our advanced AI engine. Every word, perfectly spoken.',
     cta: { label: 'Generate Speech', to: '/text-to-speech' },
     stats: [
-      { icon: AudioLines, title: '100+ Voices', text: 'Realistic & natural' },
-      { icon: Globe, title: '70+ Languages', text: 'Speak globally' },
+      { icon: AudioLines, title: '14 AI Voices', text: 'Realistic & natural' },
+      { icon: Globe, title: 'English & Hindi', text: 'Two languages supported' },
       { icon: Zap, title: 'Ultra Fast', text: 'Results in seconds' },
     ],
     Visual: TextToSpeechVisual,
@@ -77,7 +77,7 @@ export const products = [
     badge: { icon: AudioWaveform, label: 'Voice Editor' },
     title: 'Sculpt Every',
     accent: 'Sound to Perfection.',
-    body: 'Remove noise. Enhance clarity. Adjust tone, emotion and rhythm with precision AI tools.',
+    body: 'Remove background noise and enhance clarity with AI-powered Basic and Advanced processing modes.',
     cta: { label: 'Start Editing', to: '/voice-editor' },
     stats: [
       { icon: Waves, title: 'Noise Removal', text: 'Crystal clear audio' },
@@ -96,10 +96,10 @@ export const products = [
     badge: { icon: MessageSquareText, label: 'Caption Generator' },
     title: 'Every Word.',
     accent: 'Perfectly Captured.',
-    body: 'AI-powered captions that understand context, emotion and intent. Accurate, fast and effortlessly global.',
+    body: 'AI-powered captions that understand context and intent. Accurate, fast, and beautifully styled.',
     cta: { label: 'Generate Captions', to: '/caption-generation' },
     stats: [
-      { icon: Globe, title: '100+ Languages', text: 'Global reach, no limits' },
+      { icon: Globe, title: '3 Languages', text: 'English, Hindi & Hinglish' },
       { icon: Crosshair, title: 'High Accuracy', text: 'Context-aware precision' },
       { icon: Sparkles, title: 'Auto Formatting', text: 'Clean and readable' },
     ],

@@ -122,7 +122,7 @@ export default function BestFreeTtsTools2026() {
       <p>
         ORYN Engine takes a different approach by combining TTS, voice cloning, audio enhancement,
         and caption generation into a single platform. It uses Kokoro ONNX for fast, high-quality
-        speech generation with 14 voices across English and Hindi.
+        speech generation with 13 voices across English and Hindi.
       </p>
       <p>
         <strong>Strengths:</strong> Completely free to use. No API setup — works directly in the
@@ -133,7 +133,7 @@ export default function BestFreeTtsTools2026() {
       </p>
       <p>
         <strong>Weaknesses:</strong> Fewer total voices than Google or Microsoft. Newer platform with
-        a smaller user base. Language support currently limited to English and Hindi (more coming).
+        a smaller user base. TTS supports English and Hindi; voice cloning supports 17 languages.
         Requires account creation.
       </p>
 

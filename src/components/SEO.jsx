@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 const SITE_NAME = 'ORYN Engine';
 const BASE_URL = 'https://www.orynengine.com';
 const DEFAULT_DESCRIPTION = 'Clone voices, generate speech, edit audio, and add captions — all powered by AI. The complete voice studio for creators and teams.';
-const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 
 export default function SEO({
   title,
@@ -12,6 +12,7 @@ export default function SEO({
   image = DEFAULT_IMAGE,
   type = 'website',
   noindex = false,
+  schema = null,
 }) {
   const fullTitle = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — AI Voice Studio`;
   const url = `${BASE_URL}${path}`;
@@ -34,6 +35,12 @@ export default function SEO({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
+
+      {schema && (
+        <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      )}
     </Helmet>
   );
 }
+
+export { BASE_URL, SITE_NAME };

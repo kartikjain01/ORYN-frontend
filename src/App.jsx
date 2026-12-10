@@ -4,6 +4,7 @@ import { supabase } from './supabaseClient';
 import { useProfile } from "./context/ProfileContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import AppLayout from "./components/layout/AppLayout";
+import PendingDownloadBanner from "./components/PendingDownloadBanner";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
@@ -171,8 +172,9 @@ function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      if (_event === 'SIGNED_OUT') setSession(null);
+      else if (newSession) setSession(newSession);
     });
 
     return () => subscription.unsubscribe();
@@ -303,6 +305,7 @@ function App() {
         </Routes>
 
         {showProfile && <ProfilePanel user={session?.user} />}
+        {session && <PendingDownloadBanner />}
         <CookieConsent />
       </Suspense>
     </ErrorBoundary>

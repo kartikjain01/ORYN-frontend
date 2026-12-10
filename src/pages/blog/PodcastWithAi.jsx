@@ -39,7 +39,7 @@ export default function PodcastWithAi() {
         and edit only the parts that need a human touch.
       </p>
       <p>
-        ORYN Engine's TTS supports 14 voices across English and Hindi, so you can find a voice that
+        ORYN Engine's TTS supports 13 voices across English and Hindi, so you can find a voice that
         matches your podcast's tone — authoritative for news commentary, warm for storytelling, or
         energetic for entertainment. Generate your narration, then use the voice editor to fine-tune
         pacing and emphasis.

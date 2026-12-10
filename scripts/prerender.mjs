@@ -65,23 +65,24 @@ function serve(dir) {
 }
 
 async function getBrowser() {
+  // Try local puppeteer first (works on dev machines and most CI)
   try {
-    const chromium = await import('@sparticuz/chromium');
-    const execPath = await chromium.default.executablePath();
-    console.log('Using @sparticuz/chromium');
-    return puppeteerCore.launch({
-      executablePath: execPath,
+    const puppeteer = await import('puppeteer');
+    console.log('Using local puppeteer');
+    return puppeteer.default.launch({
       headless: true,
-      args: chromium.default.args,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
   } catch {
-    // Fallback: try local puppeteer (has bundled Chromium)
+    // Fallback: @sparticuz/chromium for serverless environments (Vercel, Lambda)
     try {
-      const puppeteer = await import('puppeteer');
-      console.log('Using local puppeteer');
-      return puppeteer.default.launch({
+      const chromium = await import('@sparticuz/chromium');
+      const execPath = await chromium.default.executablePath();
+      console.log('Using @sparticuz/chromium');
+      return puppeteerCore.launch({
+        executablePath: execPath,
         headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+        args: chromium.default.args,
       });
     } catch {
       throw new Error('No browser available for prerendering');

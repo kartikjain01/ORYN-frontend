@@ -3,7 +3,7 @@ import BlogPost from './BlogPost';
 const meta = {
   slug: 'ai-voice-editor-guide',
   title: 'AI Voice Editor: Polish Audio Like a Pro',
-  description: 'Learn how to use AI-powered voice editing tools to trim, adjust pitch, speed, and emotion in your audio — no DAW experience needed.',
+  description: 'Learn how to use AI-powered voice editing tools to remove noise, trim audio, and enhance clarity — no DAW experience needed.',
   date: 'October 1, 2026',
   dateISO: '2026-10-01',
   readTime: '6 min read',
@@ -89,15 +89,15 @@ export default function VoiceEditorGuide() {
           by clicking and dragging. Cut, copy, or delete sections instantly.
         </li>
         <li>
-          <strong>Adjust properties</strong> — Select any segment and tweak pitch, speed, volume,
-          and emphasis using simple sliders
+          <strong>AI enhancement</strong> — Apply Basic or Advanced noise removal modes to clean up
+          background noise, echo, and artifacts automatically
         </li>
         <li>
           <strong>Preview in real-time</strong> — Hear your changes immediately before committing.
           A/B compare original vs. edited audio.
         </li>
         <li>
-          <strong>Export</strong> — Download in MP3, WAV, or other formats. Ready for your video
+          <strong>Export</strong> — Download your enhanced audio. Ready for your video
           editor, podcast host, or publishing platform.
         </li>
       </ol>
