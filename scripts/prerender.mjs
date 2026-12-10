@@ -69,7 +69,7 @@ async function getBrowser() {
   try {
     const puppeteer = await import('puppeteer');
     console.log('Using local puppeteer');
-    return puppeteer.default.launch({
+    return await puppeteer.default.launch({
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
@@ -79,13 +79,13 @@ async function getBrowser() {
       const chromium = await import('@sparticuz/chromium');
       const execPath = await chromium.default.executablePath();
       console.log('Using @sparticuz/chromium');
-      return puppeteerCore.launch({
+      return await puppeteerCore.launch({
         executablePath: execPath,
         headless: true,
         args: chromium.default.args,
       });
     } catch {
-      throw new Error('No browser available for prerendering');
+      return null;
     }
   }
 }
@@ -103,6 +103,11 @@ async function prerender() {
   const port = server.address().port;
 
   const browser = await getBrowser();
+  if (!browser) {
+    console.log('No browser available — skipping prerender (SPA will still work)');
+    server.close();
+    return;
+  }
   let success = 0;
   let failed = 0;
 
