@@ -29,8 +29,6 @@ import GlobeVisual from './GlobeVisual';
 
 /* The image is informative, not decorative: these numbers exist only inside
    the PNG, so without this they exist for nobody using a screen reader. */
-const IMAGE_ALT =
-  'ORYN at a glance: 4 AI tools in one studio, Hindi and English support, free demo with no signup, and 14 AI voices.';
 
 export default function WhyChooseUs() {
   const reduceMotion = useReducedMotion();
@@ -65,9 +63,9 @@ export default function WhyChooseUs() {
             {...rise(0.06)}
             className="mt-6 text-[clamp(30px,3.6vw,50px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-fg"
           >
-            Built for Creators.
+            Built for Creators,
             <br />
-            <span className="text-brand-600">Trusted</span> Worldwide.
+            <span className="text-brand-600">Educators</span> and Teams.
           </motion.h2>
 
           <motion.span
@@ -80,14 +78,15 @@ export default function WhyChooseUs() {
             {...rise(0.14)}
             className="mt-6 max-w-[44ch] text-[14.5px] leading-[1.75] text-fg-muted sm:text-base"
           >
-            ORYN combines advanced AI with a creator-first approach to deliver
-            unmatched quality, speed, and reliability you can count on.
+            Built for creators, educators and audio production teams. Access our
+            browser-based AI voice tools without installing software. Processing
+            time depends on your input and current server availability.
           </motion.p>
 
           <motion.div {...rise(0.18)} className="mt-8">
             <button
               type="button"
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate('/about')}
               className="group inline-flex items-center gap-4 rounded-full border border-line bg-card py-2 pl-2 pr-7 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_28px_-10px_rgba(16,24,40,0.18)] transition duration-200 hover:shadow-[0_1px_2px_rgba(16,24,40,0.04),0_18px_38px_-10px_rgba(37,99,235,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_6px_16px_-4px_rgba(37,99,235,0.6)]">
@@ -99,7 +98,7 @@ export default function WhyChooseUs() {
               </span>
 
               <span className="text-[15px] font-semibold text-fg">
-                See Our Impact
+                About ORYN Engine
               </span>
             </button>
           </motion.div>

@@ -114,7 +114,7 @@ export default function TermsOfUse() {
           <section>
             <h2 className="text-xl font-semibold text-slate-900">8. Service Availability</h2>
             <p className="mt-3">
-              We strive to maintain 99.9% uptime but do not guarantee uninterrupted access. We may temporarily suspend the Service for maintenance, updates, or security patches. We are not liable for any downtime or service interruptions.
+              We aim to keep the Service available but do not guarantee uninterrupted access. We may temporarily suspend the Service for maintenance, updates, or security patches. We are not liable for any downtime or service interruptions.
             </p>
           </section>
 

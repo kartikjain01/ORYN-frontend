@@ -10,42 +10,44 @@ import LandingLayout from './LandingLayout';
 import { gradioCall, gradioUpload, gradioFileUrl } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
+import { VOICE_EDITOR, EDITOR_MODES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, EVIDENCE_SAMPLES, listNames, formatSeconds } from '../../config/productSpecs';
 
 const HF_SPACE = import.meta.env.VITE_HF_ORYN_SPACE || 'https://kartikjain12345-oryn-voice-gen.hf.space';
 
-const PROCESSING_MODES = [
-  { id: 'basic', name: 'Basic', desc: 'Light noise cleanup for already-clean recordings', color: 'from-emerald-500 to-teal-600' },
-  { id: 'advanced', name: 'Advanced', desc: 'Stronger AI filtering for moderate background noise', color: 'from-blue-500 to-indigo-600' },
-];
+const MODE_COLORS = { basic: 'from-emerald-500 to-teal-600', advanced: 'from-blue-500 to-indigo-600' };
+const MODE_SHORT = { basic: 'Lighter noise reduction for steady background noise', advanced: 'Stronger noise reduction plus mains-hum filtering' };
+const PROCESSING_MODES = EDITOR_MODES.filter(m => m.demo).map(m => ({ id: m.id, name: m.name, desc: MODE_SHORT[m.id], color: MODE_COLORS[m.id] }));
 
 const USE_CASES = [
-  { title: 'Podcast Editing', desc: 'Remove background hum, mouth clicks, and ambient noise from podcast recordings before publishing.', icon: '🎙️' },
-  { title: 'Interview Cleanup', desc: 'Polish remote interview audio captured on laptops or phones with inconsistent microphone quality.', icon: '🎤' },
-  { title: 'Voiceover Polishing', desc: 'Enhance narration tracks for videos, courses, or audiobooks with professional-level noise reduction.', icon: '🎬' },
-  { title: 'Recording Enhancement', desc: 'Salvage field recordings, meeting audio, or voice memos captured in noisy environments.', icon: '📱' },
+  { title: 'Podcast Editing', desc: 'Reduce steady background noise and mains hum in podcast recordings before publishing.', icon: '🎙️' },
+  { title: 'Interview Cleanup', desc: 'Improve the clarity of remote interview audio captured on laptops or phones.', icon: '🎤' },
+  { title: 'Voiceover Cleanup', desc: 'Improve the clarity of recorded speech using supported audio processing tools for videos and courses.', icon: '🎬' },
+  { title: 'Noisy Recordings', desc: 'Process recordings with unwanted noise, while recognizing that some audio defects cannot be fully corrected.', icon: '📱' },
 ];
 
 const FEATURES = [
-  { title: 'Background Noise Removal', desc: 'Three AI processing modes — Basic, Advanced, and DeepFilter — for every level of noise cleanup.' },
-  { title: 'DeepFilter Model', desc: 'Deep neural network filtering for heavy noise and complex audio environments. Available after sign up.' },
-  { title: 'Waveform Trimmer', desc: 'Visually select and trim sections of your audio. Auto-remove repeated takes with smart trimming.' },
-  { title: 'In-Browser Recording', desc: 'Record audio directly in your browser and process it instantly — no external tools needed.' },
+  { title: 'Noise Reduction Modes', desc: `${listNames(EDITOR_MODES.map(m => m.name))} modes. The demo offers ${listNames(EDITOR_MODES.filter(m => m.demo).map(m => m.name))}.` },
+  { title: 'DeepFilter Mode', desc: 'Uses the open-source DeepFilterNet model. Apply stronger noise reduction where supported by the selected processing mode. Available after sign up.' },
+  { title: 'Waveform Trimmer', desc: 'In the registered workspace, select and trim sections of your audio on a waveform before processing.' },
+  { title: 'In-Browser Recording', desc: 'Record audio with your microphone in the browser instead of uploading a file.' },
 ];
 
 const FAQS = [
   { q: 'What audio formats are supported?', a: 'You can upload MP3 or WAV files. Recordings made in the browser are captured as WebM and converted automatically.' },
-  { q: 'What are the file size and duration limits?', a: 'The maximum file size is 50 MB and the maximum duration is 5 minutes per upload.' },
-  { q: 'What is the difference between the processing modes?', a: 'Basic applies light noise reduction for already-clean recordings. Advanced uses stronger AI filtering for moderate noise. DeepFilter uses deep neural networks for heavy noise — available after sign up.' },
-  { q: 'Do I need to create an account?', a: 'You can try the tool for free without signing up. Create an account to save your processed files and project history.' },
+  { q: 'What are the file size and duration limits?', a: `Files can be up to ${VOICE_EDITOR.maxUploadMB} MB. The registered workspace also limits recordings to ${formatSeconds(VOICE_EDITOR.maxDurationSecondsRegistered)}.` },
+  { q: 'What is the difference between the processing modes?', a: EDITOR_MODES.map(m => `${m.name}: ${m.desc}`).join(' ') },
+  { q: 'Does processing change anything besides noise?', a: `Yes. After noise reduction, every mode also runs ${listNames(VOICE_EDITOR.pipelineSteps.map(x => x.toLowerCase()))}. Silence trimming can make the output slightly shorter than the original.` },
+  { q: 'Can it fix any recording?', a: 'No. Noise reduction may affect parts of the original speech. Severe distortion, clipping and overlapping speakers may not be fully recoverable.' },
+  { q: 'Do I need to create an account?', a: `You can try ${GUEST_DAILY_LIMITS.editor} free processing runs per day without an account. Create a free account to download ${VOICE_EDITOR.outputFormat} files and keep a project history.` },
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Voice Cloning', to: '/voice-clone', desc: 'Clone any voice from a short audio sample and generate speech in 17 languages.', icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
-  { name: 'AI Text to Speech', to: '/text-to-speech', desc: 'Turn text into natural-sounding speech with 13 AI voices in English and Hindi.', icon: Waves, color: 'from-amber-500 to-orange-600' },
-  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Auto-generate styled captions and burn subtitles directly onto your video.', icon: Captions, color: 'from-violet-500 to-purple-600' },
+  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. The demo outputs English; the workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
+  { name: 'AI Text to Speech', to: '/text-to-speech', desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices in English and Hindi.`, icon: Waves, color: 'from-amber-500 to-orange-600' },
+  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style.', icon: Captions, color: 'from-violet-500 to-purple-600' },
 ];
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_FILE_SIZE = VOICE_EDITOR.maxUploadMB * 1024 * 1024;
 
 export default function VoiceEditorLanding() {
   const [file, setFile] = useState(null);
@@ -204,7 +206,7 @@ export default function VoiceEditorLanding() {
   const handleProcess = async () => {
     if (isProcessing || !canProcess) return;
     if (!canUseGuest('editor')) {
-      showToast('Daily free limit reached. Sign up for unlimited access.');
+      showToast('Daily free limit reached. Create a free account to continue.');
       setShowLoginModal(true);
       return;
     }
@@ -262,15 +264,15 @@ export default function VoiceEditorLanding() {
     <LandingLayout>
       <Helmet>
         <title>AI Voice Editor & Audio Enhancer | ORYN Engine</title>
-        <meta name="description" content="Enhance voice recordings with ORYN Engine. Remove background noise with Basic, Advanced, and DeepFilter AI processing modes — try free, no signup required." />
+        <meta name="description" content="Reduce background noise in voice recordings with Basic, Advanced and DeepFilter modes. Hear a real before-and-after example and learn what audio enhancement can and cannot fix." />
         <link rel="canonical" href="https://www.orynengine.com/voice-editor" />
         <meta property="og:title" content="AI Voice Editor & Audio Enhancer | ORYN Engine" />
-        <meta property="og:description" content="Enhance voice recordings with ORYN Engine. Explore audio cleanup, noise reduction, and voice editing tools." />
+        <meta property="og:description" content="Improve the clarity of recorded speech with supported noise reduction modes, and compare the result with the original." />
         <meta property="og:url" content="https://www.orynengine.com/voice-editor" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="AI Voice Editor & Audio Enhancer | ORYN Engine" />
-        <meta name="twitter:description" content="Enhance voice recordings with ORYN Engine." />
+        <meta name="twitter:description" content="Reduce background noise in recorded speech with ORYN Engine." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
@@ -299,7 +301,7 @@ export default function VoiceEditorLanding() {
             AI Voice Editor & Audio Enhancer
           </h1>
           <p className="mt-4 text-[15px] text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Upload a recording, choose a processing mode, and let AI enhance your audio. Remove background noise and get polished audio — no signup needed.
+            Upload or record audio and apply supported noise reduction and speech enhancement settings. Compare the original recording with the processed result before exporting.
           </p>
         </div>
       </section>
@@ -586,7 +588,7 @@ export default function VoiceEditorLanding() {
       <section className="py-20 px-6">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl font-bold text-slate-900 mb-4">Ready for the Full Experience?</h2>
-          <p className="text-[15px] text-slate-600 mb-8">Sign up to unlock the DeepFilter model for heavy noise removal, save processed files, use the waveform trimmer, and access your project history.</p>
+          <p className="text-[15px] text-slate-600 mb-8">Sign up to use DeepFilter mode, download processed files, use the waveform trimmer, and access your project history.</p>
           <Link ref={ctaBtnRef} to="/register" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[15px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
             Get Started Free <ArrowRight size={16} />
           </Link>
@@ -596,16 +598,34 @@ export default function VoiceEditorLanding() {
       {/* How It Works */}
       <section className="py-16 px-6">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How AI Audio Enhancement Works</h2>
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How audio enhancement works</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">The audio editor processes recordings using available noise reduction and speech enhancement methods. Users can preview the processed recording and determine whether further adjustments are necessary. Every mode first reduces noise, then runs the same chain: {listNames(VOICE_EDITOR.pipelineSteps.map(x => x.toLowerCase()))}. In the registered workspace an optional Final Polish step adds presence equalisation, compression and a loudness target. Output is a {VOICE_EDITOR.outputFormat} file.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">AI-Powered Noise Removal</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">ORYN Engine&apos;s AI voice editor uses advanced neural network models to separate speech from unwanted background noise. Whether you&apos;re dealing with fan hum, keyboard clicks, street noise, or echo-laden room recordings, our background noise remover intelligently identifies and suppresses noise while preserving the natural quality of the voice. Choose from three processing modes — Basic for light cleanup, Advanced for moderate noise, and DeepFilter for studio-grade noise reduction on heavily contaminated audio.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Choosing a processing mode</h2>
+          <div className="space-y-3 mb-10">
+            {EDITOR_MODES.map(m => (
+              <div key={m.id} className="rounded-xl border border-slate-200/80 bg-white p-4">
+                <h3 className="text-[15px] font-semibold text-slate-800">{m.name} {m.demo ? <span className="ml-1 text-[11px] font-medium text-emerald-600">Demo and workspace</span> : <span className="ml-1 text-[11px] font-medium text-blue-600">Workspace only</span>}</h3>
+                <p className="mt-1 text-[14px] text-slate-600 leading-[1.7]">{m.desc}</p>
+              </div>
+            ))}
+          </div>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">DeepFilter Neural Processing</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">The DeepFilter model is our most powerful audio enhancement tool, designed for professional use cases where standard noise reduction falls short. It uses a deep neural network trained on thousands of hours of noisy and clean audio pairs to reconstruct clean speech from even the most challenging recordings. Available to signed-up users, DeepFilter excels at removing complex environmental noise, overlapping sounds, and low-frequency rumble that simpler filters cannot handle — making it ideal for podcast production, field recordings, and interview cleanup.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Limitations</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-10">Noise reduction may affect parts of the original speech. Severe distortion, clipping and overlapping speakers may not be fully recoverable. Stronger modes remove more noise but are also more likely to make speech sound thin or processed, so compare the result with the original before you use it.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Waveform Trimmer and Audio Polishing</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8]">Beyond noise removal, ORYN&apos;s voice editor includes a visual waveform trimmer that lets you select and cut specific sections of your audio directly in the browser. Remove awkward pauses, repeated takes, or unwanted segments with precision. The audio polishing feature applies final-stage enhancement to produce broadcast-ready output — smoothing transitions, normalizing volume levels, and ensuring consistent audio quality throughout the file. Record, enhance, trim, and export — all in one free online audio editor without installing any software.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Before-and-after demonstration</h2>
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5">
+            <p className="text-[12.5px] text-slate-500 mb-4">Test conditions (18 December 2026): the source is a clip generated with ORYN text to speech (Michael voice), mixed with synthetic pink noise and a 50 Hz hum using FFmpeg, so ORYN owns every part of it. Each output was produced by the live ORYN backend with Final Polish off. Processing took about 25 s (Basic, including a cold server queue), 3 s (Advanced) and 5 s (DeepFilter). Outputs are 44.1 kHz WAV and about 0.8 s shorter because of silence trimming. We do not publish a quality score; listen and judge for yourself.</p>
+            <p className="text-[12.5px] font-medium text-slate-700 mb-1">{EVIDENCE_SAMPLES.editorSource.label}</p>
+            <audio controls preload="none" src={EVIDENCE_SAMPLES.editorSource.src} className="w-full mb-4" />
+            {EVIDENCE_SAMPLES.editorOutputs.map(o => (
+              <div key={o.mode} className="mb-4 last:mb-0">
+                <p className="text-[12.5px] font-medium text-slate-700 mb-1">Processed with {o.mode} mode</p>
+                <audio controls preload="none" src={o.src} className="w-full" />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -644,7 +664,7 @@ export default function VoiceEditorLanding() {
       <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-3">Explore More AI Tools</h2>
-          <p className="text-[15px] text-slate-500 text-center mb-10">Everything creators need — in one powerful studio.</p>
+          <p className="text-[15px] text-slate-500 text-center mb-10">Other tools available in the ORYN Engine workspace.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {CROSS_LINKS.map(s => (
               <Link key={s.to} to={s.to} className="group relative p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-200">
@@ -747,7 +767,7 @@ export default function VoiceEditorLanding() {
             </div>
             <p className="text-[13px] text-slate-500 mb-5">Create a free account to download your enhanced audio and unlock the full voice editor.</p>
             <div className="space-y-2.5 mb-6">
-              {['Download enhanced audio files', 'Save to your project library', 'Use the waveform trimmer', 'Smart repeat removal'].map((b) => (
+              {['Download processed audio files', 'Save to your project library', 'Use the waveform trimmer', 'Use DeepFilter mode'].map((b) => (
                 <div key={b} className="flex items-center gap-2.5">
                   <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                     <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
@@ -759,7 +779,7 @@ export default function VoiceEditorLanding() {
             <Link to="/register" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[14px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
               <UserPlus size={16} /> Create Free Account
             </Link>
-            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/login" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
+            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/register" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
           </div>
         </div>
       )}

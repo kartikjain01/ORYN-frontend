@@ -14,10 +14,10 @@ export default function HowAiVoiceCloningWorks() {
   return (
     <BlogPost meta={meta}>
       <p>
-        You upload a 30-second clip, type a sentence, and out comes audio that sounds exactly like
-        the original speaker. It feels like magic — but under the hood, AI voice cloning is a
-        sophisticated pipeline of signal processing, neural networks, and generative modeling.
-        Here's how it actually works, explained without the PhD jargon.
+        You upload a short clip, type a sentence, and out comes audio that resembles the original
+        speaker. Under the hood, AI voice cloning is a pipeline of signal processing, neural
+        networks and generative modelling. This article explains how it works in general terms. It
+        describes the field as a whole, not the internals of any one product.
       </p>
 
       <h2>Step 1: Turning Sound Into Numbers — Mel Spectrograms</h2>
@@ -78,7 +78,8 @@ export default function HowAiVoiceCloningWorks() {
         </li>
         <li>
           <strong>Vocoder</strong> — Converts the predicted mel spectrogram back into an actual
-          audio waveform. Models like HiFi-GAN can do this in real-time with high fidelity
+          audio waveform. Neural vocoders such as HiFi-GAN are fast enough for real-time use on
+          suitable hardware
         </li>
       </ul>
 
@@ -96,7 +97,7 @@ export default function HowAiVoiceCloningWorks() {
         extracts the speaker embedding and uses its existing knowledge to generate new speech.
       </p>
       <p>
-        The advantage is speed and convenience: upload a clip, get results in seconds. The trade-off
+        The advantage is convenience: no per-speaker training step is needed. The trade-off
         is that the clone may miss subtle nuances of the speaker's style, especially for unusual
         voices or accents the model hasn't encountered during training.
       </p>
@@ -108,26 +109,23 @@ export default function HowAiVoiceCloningWorks() {
         capture that speaker's unique characteristics.
       </p>
       <p>
-        The result is noticeably higher quality and better capture of speaking style, emotional
-        range, and subtle vocal habits. The trade-off is time: fine-tuning can take minutes to hours
+        This usually captures speaking style and vocal habits more closely, provided the training
+        audio is clean and varied. The trade-off is time: fine-tuning can take minutes to hours
         depending on the model and hardware.
       </p>
 
-      <h2>How Models Like Coqui XTTS Work</h2>
+      <h2>Token-Based and Cross-Lingual Models</h2>
       <p>
-        Coqui XTTS (Cross-lingual Text-to-Speech) represents the current state of the art in
-        open-source voice cloning. It uses a GPT-like autoregressive architecture — similar to how
-        large language models predict the next word, XTTS predicts the next chunk of audio.
+        Many recent open-source cloning models, such as Coqui&apos;s XTTS family, use a GPT-like
+        autoregressive architecture. A language model predicts the next audio token much as a text
+        model predicts the next word, and a decoder then turns those tokens into a waveform. Working
+        with discrete audio tokens rather than raw spectrograms makes generation cheaper.
       </p>
       <p>
-        What makes XTTS special is its cross-lingual capability. You can provide a voice sample in
-        English and generate speech in Spanish, French, Hindi, or any of its 16 supported languages
-        — all while maintaining the original speaker's voice characteristics. The model learned to
-        separate language from identity during training.
-      </p>
-      <p>
-        XTTS v2 processes audio in discrete tokens rather than raw spectrograms, which dramatically
-        reduces the computational cost and enables near-real-time generation on consumer hardware.
+        Some of these models are cross-lingual. A voice sample in one language can be used to
+        generate speech in another supported language, because the model learns to separate the
+        speaker&apos;s identity from the language being spoken. How well the voice carries over
+        varies between languages and speakers.
       </p>
 
       <h2>The Role of Training Data</h2>
@@ -142,8 +140,9 @@ export default function HowAiVoiceCloningWorks() {
         struggle with Indian English accents or tonal languages like Mandarin.
       </p>
       <p>
-        This is why ORYN Engine uses models trained on diverse, multilingual datasets — so the
-        cloning works well regardless of accent or language background.
+        In practice, this means you should test a cloning tool with your own accent and target
+        language before relying on it, rather than assuming results from English demos will carry
+        over.
       </p>
 
       <h2>Quality Factors: What Makes a Good Clone</h2>
@@ -153,8 +152,8 @@ export default function HowAiVoiceCloningWorks() {
           dramatically better results than a noisy phone recording
         </li>
         <li>
-          <strong>Sample length</strong> — More audio gives the encoder more data to work with.
-          30 seconds is the minimum; 1-2 minutes is ideal for zero-shot cloning
+          <strong>Sample length</strong> — More clean audio gives the encoder more to work with.
+          Each tool has its own minimum and maximum, so check its guidance
         </li>
         <li>
           <strong>Speaking variety</strong> — Samples that include different emotions, speeds, and
@@ -165,8 +164,9 @@ export default function HowAiVoiceCloningWorks() {
           and autoregressive generation produce more natural results
         </li>
         <li>
-          <strong>Vocoder quality</strong> — The final waveform generation step can make or break
-          naturalness. Modern neural vocoders like HiFi-GAN produce near-indistinguishable output
+          <strong>Vocoder quality</strong> — The final waveform generation step strongly affects
+          naturalness, and modern neural vocoders such as HiFi-GAN are a large improvement over
+          older methods
         </li>
       </ul>
 

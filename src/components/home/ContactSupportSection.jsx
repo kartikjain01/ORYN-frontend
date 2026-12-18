@@ -6,11 +6,51 @@ import {
   ShieldCheck,
   CheckCircle2,
   Loader2,
-  Linkedin,
-  Instagram,
   ChevronDown,
 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
+import { SOCIAL_PROFILES, validProfileUrl } from "../../config/socialLinks";
+
+/* Official brand marks, drawn inline so they render in brand colours. */
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="shrink-0">
+    <path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  </svg>
+);
+
+const XIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" className="shrink-0">
+    <path fill="#FFFFFF" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+  </svg>
+);
+
+const InstagramIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="shrink-0">
+    <defs>
+      <radialGradient id="ig-brand-gradient" cx="30%" cy="107%" r="150%">
+        <stop offset="0%" stopColor="#FDF497" />
+        <stop offset="5%" stopColor="#FDF497" />
+        <stop offset="45%" stopColor="#FD5949" />
+        <stop offset="60%" stopColor="#D6249F" />
+        <stop offset="90%" stopColor="#285AEB" />
+      </radialGradient>
+    </defs>
+    <rect x="2" y="2" width="20" height="20" rx="5.5" fill="none" stroke="url(#ig-brand-gradient)" strokeWidth="2.2" />
+    <circle cx="12" cy="12" r="4.6" fill="none" stroke="url(#ig-brand-gradient)" strokeWidth="2.2" />
+    <circle cx="17.6" cy="6.4" r="1.4" fill="url(#ig-brand-gradient)" />
+  </svg>
+);
+
+const SOCIAL_PLATFORMS = [
+  { id: 'linkedin', label: 'LinkedIn', Icon: LinkedInIcon, hover: 'hover:border-[#0A66C2] focus-visible:border-[#0A66C2]' },
+  { id: 'x', label: 'X', Icon: XIcon, hover: 'hover:border-white/70 focus-visible:border-white/70' },
+  { id: 'instagram', label: 'Instagram', Icon: InstagramIcon, hover: 'hover:border-[#D6249F] focus-visible:border-[#D6249F]' },
+];
+
+/* Only platforms with a valid official profile URL are shown. */
+const SOCIAL_LINKS = SOCIAL_PLATFORMS
+  .map(p => ({ ...p, url: validProfileUrl(p.id, SOCIAL_PROFILES[p.id]) }))
+  .filter(p => p.url);
 
 export default function ContactSupportSection() {
   const [form, setForm] = useState({ full_name: '', email: '', subject: '', message: '' });
@@ -77,30 +117,25 @@ export default function ContactSupportSection() {
               <p className="mt-2 text-sm leading-6 text-white/55">
                 Stay updated with new features, tips, and announcements.
               </p>
-              <div className="mt-5 flex gap-3">
-                <span
-                  className="flex h-11 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 text-white/30 cursor-not-allowed"
-                  title="Coming soon"
-                >
-                  <Linkedin size={16} />
-                  <span className="text-xs font-medium">LinkedIn</span>
-                </span>
-                <span
-                  className="flex h-11 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 text-white/30 cursor-not-allowed"
-                  title="Coming soon"
-                >
-                  <span className="text-sm font-bold leading-none">𝕏</span>
-                  <span className="text-xs font-medium">Twitter</span>
-                </span>
-                <span
-                  className="flex h-11 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 text-white/30 cursor-not-allowed"
-                  title="Coming soon"
-                >
-                  <Instagram size={16} />
-                  <span className="text-xs font-medium">Instagram</span>
-                </span>
-              </div>
-              <p className="mt-3 text-[11px] text-white/30">Social links coming soon</p>
+              {SOCIAL_LINKS.length > 0 ? (
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {SOCIAL_LINKS.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`ORYN Engine on ${link.label} (opens in a new tab)`}
+                      className={`inline-flex h-11 shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap rounded-2xl border border-white/10 bg-white/5 px-4 text-white/80 transition-colors duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none ${link.hover}`}
+                    >
+                      <link.Icon />
+                      <span className="text-xs font-medium">{link.label}</span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-[11px] text-white/30">Social links coming soon</p>
+              )}
             </div>
 
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition hover:bg-white/[0.06]">
@@ -147,10 +182,10 @@ export default function ContactSupportSection() {
               <h3 className="text-lg font-semibold text-white">Common Questions</h3>
               <div className="mt-4 space-y-2">
                 {[
-                  { q: 'What audio formats are supported?', a: 'We support MP3 and WAV for uploads. Generated audio is exported as WAV for maximum quality.' },
-                  { q: 'How long does voice cloning take?', a: 'Voice cloning typically takes 30–90 seconds depending on the audio length and server load.' },
-                  { q: 'Can I use generated audio commercially?', a: 'Yes — audio you generate with your own voice samples is yours to use commercially.' },
-                  { q: 'How do I upgrade or change my plan?', a: 'Plans are coming soon. During early access, all features are free and unlimited.' },
+                  { q: 'What audio formats are supported?', a: 'We support MP3 and WAV for uploads. Generated and processed audio is delivered as WAV.' },
+                  { q: 'How long does voice cloning take?', a: 'It depends on the script length, language and server load. In our own test, building a voice profile took about 5 seconds and generating one sentence about 46 seconds.' },
+                  { q: 'Can I use generated audio commercially?', a: 'Under our Terms of Use you keep ownership of what you generate. You must have the rights to your source material, including permission from anyone whose voice you clone.' },
+                  { q: 'How do I upgrade or change my plan?', a: 'Paid plans have not launched. ORYN Engine currently offers a free account; the public demos have daily limits.' },
                 ].map((item, i) => (
                   <button
                     key={i}
@@ -194,20 +229,22 @@ export default function ContactSupportSection() {
               </div>
             ) : (
               <>
-                <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
+                <div className="mb-8">
+                  {/* flex-wrap: on narrow screens the whole badge drops below
+                      the heading instead of its text wrapping. */}
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <h3 className="text-2xl font-semibold text-white">
                       Suggestion Box
                     </h3>
-                    <p className="mt-2 text-sm leading-6 text-white/55">
-                      Drop us a suggestion, idea, or anything you'd like to see
-                      in ORYN Engine. No reply needed — we read everything.
-                    </p>
-                  </div>
 
-                  <div className="hidden rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-xs text-white/50 sm:block">
-                    Anonymous OK
+                    <span className="inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/50">
+                      Anonymous OK
+                    </span>
                   </div>
+                  <p className="mt-2 text-sm leading-6 text-white/55">
+                    Drop us a suggestion, idea, or anything you'd like to see
+                    in ORYN Engine. No reply needed — we read everything.
+                  </p>
                 </div>
 
                 <form className="space-y-5" onSubmit={handleSubmit}>
@@ -278,7 +315,7 @@ export default function ContactSupportSection() {
                     <p className="text-sm text-red-400">{error}</p>
                   )}
 
-                  <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex flex-wrap gap-3 text-xs text-white/40">
                       <span className="inline-flex items-center gap-2">
                         <ShieldCheck size={14} />
@@ -293,17 +330,17 @@ export default function ContactSupportSection() {
                     <button
                       type="submit"
                       disabled={sending}
-                      className="inline-flex w-full items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-brand-500 px-6 py-3 text-sm font-medium text-white shadow-[0_8px_24px_-6px_rgba(102,154,247,0.55)] transition hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto"
+                      className="inline-flex w-full shrink-0 flex-nowrap items-center justify-center gap-2.5 whitespace-nowrap min-h-[48px] rounded-2xl bg-brand-500 px-7 py-3 text-sm font-medium text-white shadow-[0_8px_24px_-6px_rgba(102,154,247,0.55)] transition hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto sm:min-w-[168px]"
                     >
                       {sending ? (
                         <>
-                          <Loader2 size={16} className="animate-spin" />
-                          Sending...
+                          <Loader2 size={16} className="shrink-0 animate-spin" />
+                          <span className="whitespace-nowrap">Sending...</span>
                         </>
                       ) : (
                         <>
-                          <Send size={16} />
-                          Send Message
+                          <Send size={16} className="shrink-0" />
+                          <span className="whitespace-nowrap">Send Message</span>
                         </>
                       )}
                     </button>

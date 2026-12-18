@@ -5,18 +5,18 @@ import earth from '../../assets/images/earth.webp';
 const pills = [
   {
     icon: Globe2,
-    title: 'Global Community',
-    text: 'Used by creators worldwide',
+    title: 'Browser-Based',
+    text: 'Access our browser-based AI voice tools.',
   },
   {
     icon: Gauge,
-    title: 'High Performance',
-    text: 'Sub-second generation',
+    title: 'Processing Time',
+    text: 'Processing time depends on your input and current server availability.',
   },
   {
     icon: ShieldCheck,
-    title: 'Secure Platform',
-    text: 'Your data stays yours',
+    title: 'Your Account',
+    text: 'Signed-in projects are saved to your own project history.',
   },
 ];
 
@@ -68,14 +68,14 @@ export default function CtaBanner() {
             {/* ---------- LEFT: copy + actions ---------- */}
             <div>
               <h2 className="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-fg-invert sm:text-4xl lg:text-5xl">
-                Create Without Limits.
+                Create Narration and Captions.
                 <br />
-                Expand Everywhere.
+                In Your Browser.
               </h2>
 
               <p className="mt-5 max-w-[46ch] text-[15px] leading-7 text-fg-invert-muted sm:text-base">
-                Join creators and teams using ORYN Engine to clone voices,
-                generate speech, and refine audio — all in one place.
+                Try the public demonstrations, then create a free account to
+                download results and keep a project history.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -143,7 +143,7 @@ export default function CtaBanner() {
                       <span className="block text-[13px] font-medium text-fg-invert">
                         {title}
                       </span>
-                      <span className="block truncate text-[11px] text-fg-invert-muted">
+                      <span className="block text-[11px] leading-snug text-fg-invert-muted">
                         {text}
                       </span>
                     </span>

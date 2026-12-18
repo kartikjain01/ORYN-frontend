@@ -3,36 +3,37 @@ import SEO from '../../components/SEO';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import AdUnit from '../../components/AdUnit';
+import { CAPTIONS } from '../../config/productSpecs';
 
 const POSTS = [
   {
     slug: 'ai-voice-cloning-guide',
     title: 'AI Voice Cloning: Creator\'s Guide (2026)',
-    excerpt: 'Learn how AI voice cloning works, its creative applications, and how to clone your own voice in minutes with ORYN Engine.',
+    excerpt: 'How AI voice cloning works, where it is useful, what its limits are, and how to clone your own voice responsibly with ORYN Engine.',
     date: '2026-10-15',
-    readTime: '8 min read',
+    readTime: '7 min read',
     category: 'Voice Cloning',
   },
   {
     slug: 'text-to-speech-creators',
     title: 'Text-to-Speech for Creators: Voiceover Guide',
-    excerpt: 'Discover how AI-powered text-to-speech is revolutionizing content creation — from YouTube videos to podcasts and audiobooks.',
+    excerpt: 'How creators can use AI text-to-speech for videos, podcasts and courses — practical script tips, limitations, and real English and Hindi samples.',
     date: '2026-10-10',
     readTime: '6 min read',
     category: 'Text to Speech',
   },
   {
     slug: 'ai-captions-video',
-    title: 'How to Add AI Captions to Any Video (7 Styles)',
-    excerpt: 'Boost engagement by 80% with word-level synced captions. Learn how ORYN Engine makes captioning effortless.',
+    title: `How to Add AI Captions to Any Video (${CAPTIONS.styleCount} Styles)`,
+    excerpt: 'A practical guide to automatic video captions: why captions help viewers, how AI transcription works, and how to review captions before publishing.',
     date: '2026-10-05',
     readTime: '5 min read',
     category: 'Captions',
   },
   {
     slug: 'ai-voice-editor-guide',
-    title: 'AI Voice Editor: Polish Audio Like a Pro',
-    excerpt: 'Learn how to use AI-powered voice editing tools to remove noise, trim audio, and enhance clarity — no DAW experience needed.',
+    title: 'AI Voice Editor: A Practical Guide to Cleaning Up Recordings',
+    excerpt: 'How to trim recordings, reduce background noise and choose a processing mode in ORYN Engine — and what audio cleanup cannot fix.',
     date: '2026-10-01',
     readTime: '6 min read',
     category: 'Voice Editor',
@@ -40,31 +41,31 @@ const POSTS = [
   {
     slug: 'how-ai-voice-cloning-works',
     title: 'How AI Voice Cloning Works: The Tech Explained',
-    excerpt: 'A deep dive into the neural networks, mel spectrograms, and training techniques behind modern AI voice cloning systems.',
+    excerpt: 'An explainer on the mel spectrograms, speaker embeddings and synthesis models behind modern AI voice cloning systems.',
     date: '2026-09-25',
     readTime: '7 min read',
     category: 'Technology',
   },
   {
     slug: 'best-free-tts-tools-2026',
-    title: 'Best Free Text-to-Speech Tools in 2026',
-    excerpt: 'Compare the top free TTS tools available in 2026 — features, voice quality, language support, and which one fits your workflow.',
+    title: 'Free Text-to-Speech Tools in 2026: An Overview',
+    excerpt: 'An overview of selected free and open-source TTS tools based on their publicly documented features, workflows and usage options.',
     date: '2026-09-20',
-    readTime: '8 min read',
+    readTime: '7 min read',
     category: 'Text to Speech',
   },
   {
     slug: 'ai-audio-enhancement-guide',
-    title: 'AI Audio Enhancement: Clean Up Any Recording',
-    excerpt: 'Learn how AI-powered audio enhancement removes noise, echo, and silence to give you studio-quality audio from any recording.',
+    title: 'AI Audio Enhancement: How to Clean Up a Recording',
+    excerpt: 'How audio enhancement reduces noise, hum and silence — with a real before-and-after test on the ORYN backend and an honest look at its limits.',
     date: '2026-09-15',
-    readTime: '6 min read',
+    readTime: '7 min read',
     category: 'Audio Enhancement',
   },
   {
     slug: 'start-podcast-with-ai-tools',
     title: 'How to Start a Podcast Using AI Tools in 2026',
-    excerpt: 'A step-by-step guide to launching your podcast with AI-powered voice generation, editing, and captioning tools.',
+    excerpt: 'A step-by-step guide to planning, producing and promoting a podcast with AI voice, audio cleanup and captioning tools — including their limits.',
     date: '2026-09-10',
     readTime: '7 min read',
     category: 'Guides',
@@ -79,8 +80,8 @@ const POSTS = [
   },
   {
     slug: 'ai-tools-for-youtubers-2026',
-    title: 'AI Tools Every YouTuber Needs in 2026',
-    excerpt: 'The essential AI toolkit for YouTube creators — from voiceovers and captions to thumbnail generation and SEO optimization.',
+    title: 'AI Tools for YouTubers in 2026: A Practical Overview',
+    excerpt: 'An overview of AI tools for voiceovers, captions, audio cleanup, thumbnails and SEO — and where human review is still needed.',
     date: '2026-08-28',
     readTime: '7 min read',
     category: 'YouTube',
@@ -134,7 +135,7 @@ export default function BlogIndex() {
                 </p>
               </Link>
 
-              {i === 0 && (
+              {i === 2 && (
                 <div className="mt-8">
                   <AdUnit format="responsive" />
                 </div>

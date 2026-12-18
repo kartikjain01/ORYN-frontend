@@ -152,7 +152,7 @@ export default function HomePage() {
         "@type": "Organization",
         "name": "ORYN Engine",
         "url": "https://www.orynengine.com",
-        "description": "AI-powered voice studio for creators and teams. Voice cloning, text-to-speech, audio editing, and video captioning."
+        "description": "Browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning."
       },
       {
         "@type": "WebSite",
@@ -166,7 +166,7 @@ export default function HomePage() {
     <div className="relative min-h-screen overflow-x-clip bg-page text-fg">
       <SEO
         title=""
-        description="Clone voices, generate speech, edit audio, and add captions — all powered by AI. The complete voice studio for creators and teams."
+        description="ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech, audio enhancement and video captioning. Try public demos of each tool before creating an account."
         path="/"
       />
       <Helmet>

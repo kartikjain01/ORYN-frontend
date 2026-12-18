@@ -1,11 +1,12 @@
 import { Globe, Shield, Users, AudioLines } from 'lucide-react';
 import swirlImg from '../../assets/images/why-choose-swirl.webp';
+import { TTS, AVAILABLE_TOOL_COUNT } from '../../config/productSpecs';
 
 const stats = [
-  { icon: Shield, value: '4 Tools', label: 'One Studio', position: 'top-[8%] right-[4%]' },
+  { icon: Shield, value: `${AVAILABLE_TOOL_COUNT} Tools`, label: 'One Workspace', position: 'top-[8%] right-[4%]' },
   { icon: Globe, value: 'Hindi', label: '& English', position: 'top-[44%] left-[2%] sm:left-[12%]' },
-  { icon: Users, value: 'No Signup', label: 'Free Demo', position: 'top-[42%] right-[2%] sm:right-[0%]' },
-  { icon: AudioLines, value: '14', label: 'AI Voices', position: 'bottom-[12%] right-[8%]' },
+  { icon: Users, value: 'Free Demo', label: 'Before Sign-up', position: 'top-[42%] right-[2%] sm:right-[0%]' },
+  { icon: AudioLines, value: String(TTS.voiceCount), label: 'TTS Voices', position: 'bottom-[12%] right-[8%]' },
 ];
 
 export default function GlobeVisual() {
@@ -13,7 +14,8 @@ export default function GlobeVisual() {
     <div className="relative flex items-center justify-center min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]">
       <img
         src={swirlImg}
-        alt="Abstract blue light swirl representing speed and innovation"
+        alt=""
+        aria-hidden="true"
         width={1536}
         height={1024}
         loading="lazy"

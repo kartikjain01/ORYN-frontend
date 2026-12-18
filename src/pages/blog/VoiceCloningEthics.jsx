@@ -48,9 +48,18 @@ export default function VoiceCloningEthics() {
         <li><strong>A deceased person</strong> — consent from the estate or legal representative may be required depending on jurisdiction</li>
       </ul>
       <p>
-        ORYN Engine requires consent verification before processing voice cloning requests.
-        This isn't just a legal checkbox — it's a design choice that reflects how the
-        technology should be used.
+        On ORYN Engine, only upload your own voice or recordings for which you have explicit
+        permission. Do not use generated voices for impersonation, fraud, harassment or
+        misleading representations. Before an uploaded or recorded sample is processed, ORYN
+        asks you to confirm that the voice is yours or that you have the speaker&apos;s explicit
+        permission. This is a self-declaration, not identity verification, so the responsibility
+        for obtaining consent stays with you.
+      </p>
+
+      <p>
+        <strong>Note:</strong> The legal summaries below are general information, not legal advice.
+        Laws and platform rules change, so check the current text or consult a lawyer before you
+        rely on them.
       </p>
 
       <h2>Legal Landscape: India</h2>
@@ -59,13 +68,14 @@ export default function VoiceCloningEthics() {
       </p>
       <ul>
         <li>
-          <strong>Digital Personal Data Protection Act (DPDP), 2023</strong> — voice data is
-          personal data. Processing it without consent violates the act, with penalties up to
-          INR 250 crore.
+          <strong>Digital Personal Data Protection Act (DPDP), 2023</strong> — a voice recording of
+          an identifiable person is personal data. The Act generally requires a lawful basis, such as
+          consent, to process it, and sets significant financial penalties for breaches.
         </li>
         <li>
-          <strong>IT Act, Section 66D</strong> — impersonation using a communication device
-          (including AI-generated voice) can lead to 3 years imprisonment and a fine.
+          <strong>IT Act, Section 66D</strong> — cheating by personation using a computer resource
+          is punishable with imprisonment of up to three years and a fine, and can apply to fraud
+          committed with AI-generated voices.
         </li>
         <li>
           <strong>Right to Privacy (Supreme Court, 2017)</strong> — the Puttaswamy judgment
@@ -87,14 +97,16 @@ export default function VoiceCloningEthics() {
 
       <h3>European Union</h3>
       <p>
-        The EU AI Act classifies deepfake generation (including voice) as a transparency
-        obligation. Creators must disclose when content is AI-generated. GDPR also applies —
-        voice data is biometric data, requiring explicit consent for processing.
+        The EU AI Act places transparency obligations on deepfakes, including synthetic audio, so
+        AI-generated or manipulated content must generally be disclosed. GDPR also applies to voice
+        recordings as personal data. When voice is processed to identify a person, it can count as
+        biometric data, which has stricter rules.
       </p>
 
       <h2>Platform Policies</h2>
       <p>
-        Major platforms have their own rules about AI-generated voice content:
+        Major platforms have their own rules about AI-generated voice content. In summary, at the
+        time of writing:
       </p>
       <ul>
         <li><strong>YouTube</strong> — requires disclosure of synthetic content; can remove videos that impersonate real people</li>
@@ -103,8 +115,8 @@ export default function VoiceCloningEthics() {
         <li><strong>Instagram/Meta</strong> — labels AI-generated content and restricts synthetic impersonation</li>
       </ul>
       <p>
-        Even if a platform doesn't explicitly prohibit it today, policies are tightening
-        rapidly. Building your content on a foundation of consent protects you from future
+        Check each platform&apos;s current policy before you publish, because these rules are
+        updated regularly. Building your content on a foundation of consent protects you from future
         policy changes.
       </p>
 
@@ -118,8 +130,7 @@ export default function VoiceCloningEthics() {
       <p>
         Voice banking lets patients clone their voice while they still can, then use it through
         a speech synthesis device afterward. The cloned voice sounds like them, not a generic
-        computer voice. This is voice cloning at its most human — preserving identity when
-        biology takes it away.
+        computer voice.
       </p>
 
       <h2>Guidelines for Responsible Use</h2>

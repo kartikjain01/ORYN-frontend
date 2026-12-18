@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 
 const SITE_NAME = 'ORYN Engine';
 const BASE_URL = 'https://www.orynengine.com';
-const DEFAULT_DESCRIPTION = 'Clone voices, generate speech, edit audio, and add captions — all powered by AI. The complete voice studio for creators and teams.';
+const DEFAULT_DESCRIPTION = 'ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning.';
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 
 export default function SEO({

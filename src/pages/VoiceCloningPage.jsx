@@ -55,6 +55,7 @@ export default function VoiceCloningPage() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toast, setToast] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
+  const [consentGiven, setConsentGiven] = useState(false);
 
   useEffect(() => {
     getProjectsByType('voice_clone').then(rows => {
@@ -211,6 +212,7 @@ export default function VoiceCloningPage() {
 
   const uploadVoice = async () => {
     if (!file) { showToast('Please upload an audio file first'); return; }
+    if (!consentGiven) { showToast('Please confirm you own this voice or have permission to use it.'); return; }
     try {
       setLoading(true); setStatusMsg('Uploading voice...');
 
@@ -301,7 +303,7 @@ export default function VoiceCloningPage() {
   const currentStep = !file ? 1 : !cloneCompleted ? 2 : !previewText ? 3 : !generatedAudioReady ? 3 : 4;
       <Helmet>
         <title>AI Voice Cloning Online | ORYN Engine</title>
-        <meta name="description" content="Create natural-sounding AI voice clones with ORYN Engine. Upload audio or record your voice, then generate speech in 17 languages including English, Hindi, Spanish, French, German, Japanese, and more." />
+        <meta name="description" content="Generate speech from an authorized voice recording with ORYN Engine. Upload or record a sample, then choose from 17 supported output languages." />
         <link rel="canonical" href="https://www.orynengine.com/voice-clone" />
       </Helmet>
 
@@ -499,6 +501,14 @@ export default function VoiceCloningPage() {
               </div>
             )}
 
+            {/* Consent — required before a user-supplied sample is processed */}
+            {file && !cloneCompleted && (
+              <label className="mx-5 mb-3 flex items-start gap-2.5 rounded-xl border border-amber-200/70 bg-amber-50/60 px-4 py-2.5 text-[12px] leading-relaxed text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={consentGiven} onChange={e => setConsentGiven(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600" />
+                <span>I confirm this is my own voice, or I have the speaker&apos;s explicit permission to clone it. I will not use the result for impersonation, fraud or misleading content.</span>
+              </label>
+            )}
+
             {/* Clone Action */}
             {file && !cloneCompleted && (
               <div className="mx-5 mb-5 flex items-center justify-between gap-3 bg-slate-50/60 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-slate-100/60">
@@ -557,12 +567,12 @@ export default function VoiceCloningPage() {
                   onClick={e => { e.stopPropagation(); cloneCompleted && setVcLangOpen(o => !o); }}
                   className={`w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-[13px] text-slate-800 font-semibold outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer flex items-center justify-between shadow-sm hover:border-slate-400 ${!cloneCompleted ? 'opacity-40 cursor-not-allowed' : ''}`}
                 >
-                  <span>{{ en:'English',hi:'Hindi',es:'Spanish',fr:'French',de:'German',ja:'Japanese',ko:'Korean',zh:'Chinese',ar:'Arabic',pt:'Portuguese',ru:'Russian',it:'Italian',pl:'Polish',tr:'Turkish',nl:'Dutch',cs:'Czech',hu:'Hungarian' }[selectedLanguage]}</span>
+                  <span>{{ en:'English',hi:'Hindi',es:'Spanish',fr:'French',de:'German',ja:'Japanese',ko:'Korean','zh-cn':'Chinese',ar:'Arabic',pt:'Portuguese',ru:'Russian',it:'Italian',pl:'Polish',tr:'Turkish',nl:'Dutch',cs:'Czech',hu:'Hungarian' }[selectedLanguage]}</span>
                   <ChevronDown size={16} className={`text-slate-500 transition-transform duration-200 ${vcLangOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {vcLangOpen && (
                   <div className="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.12)] overflow-hidden max-h-[280px] overflow-y-auto">
-                    {[{id:'en',n:'English'},{id:'hi',n:'Hindi'},{id:'es',n:'Spanish'},{id:'fr',n:'French'},{id:'de',n:'German'},{id:'ja',n:'Japanese'},{id:'ko',n:'Korean'},{id:'zh',n:'Chinese'},{id:'ar',n:'Arabic'},{id:'pt',n:'Portuguese'},{id:'ru',n:'Russian'},{id:'it',n:'Italian'},{id:'pl',n:'Polish'},{id:'tr',n:'Turkish'},{id:'nl',n:'Dutch'},{id:'cs',n:'Czech'},{id:'hu',n:'Hungarian'}].map(l => (
+                    {[{id:'en',n:'English'},{id:'hi',n:'Hindi'},{id:'es',n:'Spanish'},{id:'fr',n:'French'},{id:'de',n:'German'},{id:'ja',n:'Japanese'},{id:'ko',n:'Korean'},{id:'zh-cn',n:'Chinese'},{id:'ar',n:'Arabic'},{id:'pt',n:'Portuguese'},{id:'ru',n:'Russian'},{id:'it',n:'Italian'},{id:'pl',n:'Polish'},{id:'tr',n:'Turkish'},{id:'nl',n:'Dutch'},{id:'cs',n:'Czech'},{id:'hu',n:'Hungarian'}].map(l => (
                       <button key={l.id} onClick={e => { e.stopPropagation(); setSelectedLanguage(l.id); setVcLangOpen(false); }}
                         className={`w-full px-4 py-2.5 text-left text-[13px] font-semibold transition-colors duration-150 flex items-center gap-2.5 ${selectedLanguage === l.id ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50'}`}>
                         {selectedLanguage === l.id && <Check size={13} className="text-blue-500" strokeWidth={3} />}
@@ -639,12 +649,12 @@ export default function VoiceCloningPage() {
                         onClick={e => { e.stopPropagation(); cloneCompleted && setVcLangOpen(o => !o); }}
                         className={`w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-[13px] text-slate-800 font-semibold outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200 cursor-pointer flex items-center justify-between shadow-sm hover:border-slate-400 ${!cloneCompleted ? 'opacity-40 cursor-not-allowed' : ''}`}
                       >
-                        <span>{{ en:'English',hi:'Hindi',es:'Spanish',fr:'French',de:'German',ja:'Japanese',ko:'Korean',zh:'Chinese',ar:'Arabic',pt:'Portuguese',ru:'Russian',it:'Italian',pl:'Polish',tr:'Turkish',nl:'Dutch',cs:'Czech',hu:'Hungarian' }[selectedLanguage]}</span>
+                        <span>{{ en:'English',hi:'Hindi',es:'Spanish',fr:'French',de:'German',ja:'Japanese',ko:'Korean','zh-cn':'Chinese',ar:'Arabic',pt:'Portuguese',ru:'Russian',it:'Italian',pl:'Polish',tr:'Turkish',nl:'Dutch',cs:'Czech',hu:'Hungarian' }[selectedLanguage]}</span>
                         <ChevronDown size={16} className={`text-slate-500 transition-transform duration-200 ${vcLangOpen ? 'rotate-180' : ''}`} />
                       </button>
                       {vcLangOpen && (
                         <div className="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.12)] overflow-hidden max-h-[280px] overflow-y-auto">
-                          {[{id:'en',n:'English'},{id:'hi',n:'Hindi'},{id:'es',n:'Spanish'},{id:'fr',n:'French'},{id:'de',n:'German'},{id:'ja',n:'Japanese'},{id:'ko',n:'Korean'},{id:'zh',n:'Chinese'},{id:'ar',n:'Arabic'},{id:'pt',n:'Portuguese'},{id:'ru',n:'Russian'},{id:'it',n:'Italian'},{id:'pl',n:'Polish'},{id:'tr',n:'Turkish'},{id:'nl',n:'Dutch'},{id:'cs',n:'Czech'},{id:'hu',n:'Hungarian'}].map(l => (
+                          {[{id:'en',n:'English'},{id:'hi',n:'Hindi'},{id:'es',n:'Spanish'},{id:'fr',n:'French'},{id:'de',n:'German'},{id:'ja',n:'Japanese'},{id:'ko',n:'Korean'},{id:'zh-cn',n:'Chinese'},{id:'ar',n:'Arabic'},{id:'pt',n:'Portuguese'},{id:'ru',n:'Russian'},{id:'it',n:'Italian'},{id:'pl',n:'Polish'},{id:'tr',n:'Turkish'},{id:'nl',n:'Dutch'},{id:'cs',n:'Czech'},{id:'hu',n:'Hungarian'}].map(l => (
                             <button key={l.id} onClick={e => { e.stopPropagation(); setSelectedLanguage(l.id); setVcLangOpen(false); }}
                               className={`w-full px-4 py-2.5 text-left text-[13px] font-semibold transition-colors duration-150 flex items-center gap-2.5 ${selectedLanguage === l.id ? 'bg-blue-50 text-blue-600' : 'text-slate-700 hover:bg-slate-50'}`}>
                               {selectedLanguage === l.id && <Check size={13} className="text-blue-500" strokeWidth={3} />}

@@ -160,7 +160,7 @@ export default function ProfilePanel() {
                 danger
                 onClick={async () => {
                   await supabase.auth.signOut();
-                  navigate('/login');
+                  navigate('/register');
                 }}
               />
             </div>

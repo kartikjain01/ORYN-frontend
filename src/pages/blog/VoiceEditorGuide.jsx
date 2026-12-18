@@ -1,9 +1,10 @@
 import BlogPost from './BlogPost';
+import { VOICE_EDITOR, EDITOR_MODES, listNames, formatSeconds } from '../../config/productSpecs';
 
 const meta = {
   slug: 'ai-voice-editor-guide',
-  title: 'AI Voice Editor: Polish Audio Like a Pro',
-  description: 'Learn how to use AI-powered voice editing tools to remove noise, trim audio, and enhance clarity — no DAW experience needed.',
+  title: 'AI Voice Editor: A Practical Guide to Cleaning Up Recordings',
+  description: 'How to use ORYN Engine\'s voice editor to trim recordings, reduce background noise and choose a processing mode, plus what audio cleanup cannot fix.',
   date: 'October 1, 2026',
   dateISO: '2026-10-01',
   readTime: '6 min read',
@@ -14,124 +15,115 @@ export default function VoiceEditorGuide() {
   return (
     <BlogPost meta={meta}>
       <p>
-        You've generated your voiceover, cloned a voice, or recorded a take — but it's not quite
-        right. Maybe the pacing is off, a word sounds flat, or there's an awkward pause. In a
-        traditional workflow, you'd fire up a DAW, learn its interface, and spend an hour on what
-        should be a two-minute fix.
+        You have recorded a voiceover, but on playback there is fan noise, a low hum or a long
+        silence before you start speaking. Fixing that in a full digital audio workstation means
+        learning its interface first. A browser-based voice editor covers the common cases with a
+        few settings.
       </p>
       <p>
-        AI voice editors change the equation. They give you precise control over your audio with
-        tools that are intuitive enough for anyone to use — no audio engineering degree required.
+        This guide explains what ORYN Engine&apos;s voice editor does, how to choose a processing
+        mode, and where automatic cleanup reaches its limits.
       </p>
 
-      <h2>What Can an AI Voice Editor Do?</h2>
-      <p>
-        Modern AI voice editors go far beyond basic trimming. Here's what's possible:
-      </p>
+      <h2>What the ORYN Voice Editor Does</h2>
       <ul>
         <li>
-          <strong>Pitch adjustment</strong> — Shift the pitch of individual words or entire
-          passages up or down without the chipmunk effect
+          <strong>Trimming</strong> — In the registered workspace, select the part of the waveform
+          you want to keep before you process it.
         </li>
         <li>
-          <strong>Speed control</strong> — Speed up or slow down sections while maintaining
-          natural speech patterns
+          <strong>Noise reduction</strong> — Choose a processing mode to reduce background noise
+          (the modes are described below).
         </li>
         <li>
-          <strong>Emphasis and emotion</strong> — Make specific words sound more excited, calm,
-          urgent, or serious
+          <strong>Processing chain</strong> — After noise removal, every recording goes
+          through: {listNames(VOICE_EDITOR.pipelineSteps).toLowerCase()}.
         </li>
         <li>
-          <strong>Pause editing</strong> — Add, remove, or adjust pauses between sentences for
-          better rhythm and pacing
+          <strong>Final polish (optional)</strong> — An extra pass in the registered workspace that
+          adds presence and brightness, applies further compression and sets a consistent loudness.
         </li>
         <li>
-          <strong>Noise removal</strong> — Clean up background noise, mouth clicks, and
-          breathing sounds automatically
-        </li>
-        <li>
-          <strong>Waveform trimming</strong> — Visually select and cut sections with
-          frame-accurate precision
+          <strong>Before-and-after listening</strong> — Play the original and processed audio in
+          the browser before you download.
         </li>
       </ul>
-
-      <h2>Why Voice Editing Matters for Creators</h2>
-
-      <h3>First Impressions Are Audio</h3>
       <p>
-        Your audience judges quality in the first 3 seconds. A voiceover with awkward pacing,
-        inconsistent volume, or unnatural pauses screams "amateur" — even if the content is
-        excellent. Quick editing passes catch the issues that listeners notice subconsciously.
+        The editor does not change pitch, speed or emotion, and it does not regenerate individual
+        words. For those changes, edit your script and regenerate it in Text to Speech or Voice
+        Cloning.
       </p>
 
-      <h3>Consistency Across Content</h3>
+      <h2>Choosing a Processing Mode</h2>
+      <ul>
+        {EDITOR_MODES.map(m => (
+          <li key={m.id}>
+            <strong>{m.name}</strong>{m.demo ? '' : ' (registered workspace)'} — {m.desc}
+          </li>
+        ))}
+      </ul>
       <p>
-        If you're producing a series — podcast episodes, course modules, video chapters — the
-        voice needs to feel consistent. Editing lets you match speed, energy, and tone across
-        recordings made on different days or with different source material.
+        Start with the gentlest mode that removes the noise you can hear. Stronger noise reduction
+        can make speech sound thin or slightly robotic, especially on quiet consonants.
       </p>
 
-      <h3>Fixing Without Re-Recording</h3>
-      <p>
-        Sometimes you catch a pronunciation issue or an awkward inflection after the fact.
-        With AI editing, you can fix a single word without re-recording the entire take. The AI
-        regenerates just that segment to match the surrounding audio seamlessly.
-      </p>
-
-      <h2>How to Edit Voice in ORYN Engine</h2>
+      <h2>How to Edit a Recording in ORYN Engine</h2>
       <ol>
         <li>
-          <strong>Import your audio</strong> — Upload any audio file, or work directly with
-          output from Voice Cloning or Text to Speech
+          <strong>Add your audio</strong> — Upload {listNames(VOICE_EDITOR.inputFormats)} (up
+          to {VOICE_EDITOR.maxUploadMB} MB, or {formatSeconds(VOICE_EDITOR.maxDurationSecondsRegistered)} in
+          the registered workspace), or record in the browser.
         </li>
         <li>
-          <strong>Visual waveform editing</strong> — See your audio as a waveform. Select regions
-          by clicking and dragging. Cut, copy, or delete sections instantly.
+          <strong>Trim (registered workspace)</strong> — Use the waveform to cut away the parts you do not need.
         </li>
         <li>
-          <strong>AI enhancement</strong> — Apply Basic or Advanced noise removal modes to clean up
-          background noise, echo, and artifacts automatically
+          <strong>Choose settings</strong> — Turn on noise removal and pick a mode.
         </li>
         <li>
-          <strong>Preview in real-time</strong> — Hear your changes immediately before committing.
-          A/B compare original vs. edited audio.
+          <strong>Process and compare</strong> — Listen to the original and processed versions.
+          If speech sounds damaged, try a gentler mode.
         </li>
         <li>
-          <strong>Export</strong> — Download your enhanced audio. Ready for your video
-          editor, podcast host, or publishing platform.
+          <strong>Download</strong> — Registered users can download the result (generated
+          as {VOICE_EDITOR.outputFormat}).
         </li>
       </ol>
 
-      <h2>Common Voice Editing Workflows</h2>
+      <h2>Common Workflows</h2>
 
-      <h3>Podcast Post-Production</h3>
+      <h3>Podcast Clean-Up</h3>
       <p>
-        Remove filler words ("um", "uh"), tighten pauses between thoughts, normalize volume
-        levels across speakers, and add intro/outro music. What used to take 45 minutes in
-        Audacity now takes 5 minutes.
+        Process each speaker&apos;s track separately if you can. Noise reduction works best on a
+        single voice, and you can choose a different mode for each track.
       </p>
 
-      <h3>YouTube Voiceover Polish</h3>
+      <h3>Voiceover for Video</h3>
       <p>
-        Speed up slow sections to maintain energy, emphasize key points for retention, and
-        ensure the voiceover pacing matches your visual cuts. The result is a tighter, more
-        engaging video.
+        Trim the dead air at the start and end, apply Basic mode to a reasonably quiet recording,
+        and check the result on headphones before placing it in your video editor.
       </p>
 
-      <h3>AI Voice Fine-Tuning</h3>
+      <h3>Phone or Laptop Recordings</h3>
       <p>
-        Generated voices sometimes need a human touch. Slow down a sentence the AI rushed
-        through, add a pause for dramatic effect, or adjust the emotion on a specific phrase.
-        The voice editor bridges the gap between "good enough" and "exactly right."
+        Built-in microphones pick up fan and keyboard noise. Advanced or DeepFilter mode can reduce
+        this, but the result will not sound like a recording made with a good microphone in a
+        quiet room.
       </p>
 
-      <h2>Tips for Better Voice Editing</h2>
+      <h2>Limitations</h2>
+      <p>
+        Noise reduction may affect parts of the original speech. Severe distortion, clipping and
+        overlapping speakers may not be fully recoverable. The most effective fix is still a quieter
+        room and a microphone placed close to the speaker.
+      </p>
+
+      <h2>Tips for Better Results</h2>
       <ul>
-        <li>Edit in short sessions — ear fatigue makes you miss issues after 30+ minutes</li>
-        <li>Listen on multiple devices — headphones, laptop speakers, phone — before finalizing</li>
-        <li>Keep your original file untouched — always edit a copy so you can go back</li>
-        <li>Less is more — subtle adjustments sound natural; heavy edits sound processed</li>
-        <li>Match the energy of your content — a tutorial needs different pacing than a hype reel</li>
+        <li>Keep an untouched copy of the original recording</li>
+        <li>Process once with suitable settings, rather than running the same file through several times</li>
+        <li>Listen on headphones and on a phone speaker before you publish</li>
+        <li>Record at a sensible level. Audio that is too quiet has more noise to remove, and audio that is too loud may clip.</li>
       </ul>
     </BlogPost>
   );

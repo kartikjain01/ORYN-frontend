@@ -2,62 +2,69 @@ import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ChevronDown } from 'lucide-react';
 
+import {
+  TTS, VOICE_CLONE, VOICE_EDITOR, EDITOR_MODES, CAPTIONS, CAPTION_STYLES, PLANS, GUEST_DAILY_LIMITS,
+  listNames, captionStyleNames, cloneLanguageNames, formatSeconds,
+} from '../../config/productSpecs';
+
+/* Every value below comes from src/config/productSpecs.js. Do not add
+   speed, accuracy or model claims here unless they have been verified. */
 const faqs = [
   {
     q: 'What is ORYN Engine?',
-    a: 'ORYN Engine is an AI voice studio where you can clone your voice, convert text to speech, edit audio, and generate captions for videos. It runs on our own backend using Whisper ASR and custom TTS models.',
+    a: 'ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning. Public demonstrations let you try each tool before creating an account.',
   },
   {
     q: 'How does voice cloning work?',
-    a: 'You upload a voice sample, and our AI builds a voice profile from your vocal characteristics using XTTS v2. Once built, you can type any text and it will speak in your cloned voice in English or Hindi.',
+    a: `You upload or record an authorized voice sample (${listNames(VOICE_CLONE.inputFormats)}, up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and ${VOICE_CLONE.maxUploadMB} MB). ORYN builds a voice profile from it, then generates speech from your script. The public demo outputs ${listNames(cloneLanguageNames('demo'))}; the registered workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages. Results are similar to the reference voice, not an exact copy.`,
   },
   {
     q: 'How does caption generation work?',
-    a: 'Upload a video file (MP4, WebM, MOV) and select a caption style. Our backend uses faster-whisper to transcribe the speech, generates ASS subtitles with your chosen template, and burns them into the video using FFmpeg.',
+    a: `Upload a video (${listNames(CAPTIONS.inputFormats)}) and select a caption style. Speech is transcribed with ${CAPTIONS.transcriptionEngine}, an ASS subtitle file is generated from your chosen template, and the captions are burned into the video using FFmpeg.`,
   },
   {
     q: 'What caption styles are available?',
-    a: 'We offer 7 styles: CapCut (clean white text), Hormozi (bold pop text), Minimal (subtle overlay), Podcast (speaker-focused), Cinematic Multilayer (layered animated captions), Glass, and Archive. The free demo includes 3 styles — sign up for all 7.',
+    a: `There are ${CAPTIONS.styleCount} styles: ${listNames(CAPTION_STYLES.map(s => `${s.name} (${s.desc.toLowerCase()})`))}. The free demo includes ${listNames(captionStyleNames(true))}.`,
   },
   {
     q: 'What languages does transcription support?',
-    a: 'Auto-detect, English, Hindi, and Hinglish. The system uses faster-whisper with language detection and can transliterate Hindi script to Roman Hinglish automatically.',
+    a: `${listNames(CAPTIONS.languages)}. Accuracy depends on audio clarity, background noise, accents and overlapping speech, so review captions before publishing. For videos that mix languages, select the language manually rather than relying on auto-detect.`,
   },
   {
     q: 'What is the Text to Speech feature?',
-    a: 'Type or paste text and generate natural-sounding audio using 14 AI voices in English and Hindi. The free demo lets you preview generated speech. Sign up to download audio for use in videos, podcasts, or any project.',
+    a: `Type or paste a script and generate speech with ${TTS.voiceCount} AI voices (${TTS.englishVoiceCount} English, ${TTS.hindiVoiceCount} Hindi). The free demo offers ${TTS.demoVoiceCount} voices and lets you preview the result; sign up to download ${TTS.outputFormat} audio.`,
   },
   {
     q: 'What does the Voice Editor do?',
-    a: 'The voice editor removes background noise and enhances clarity using two AI processing modes — Basic for light cleanup and Advanced for stronger noise reduction. Upload MP3 or WAV files, or record directly in the browser.',
+    a: `It reduces background noise and processes recorded speech. The demo offers ${listNames(EDITOR_MODES.filter(m => m.demo).map(m => m.name))} modes; the registered workspace adds ${listNames(EDITOR_MODES.filter(m => !m.demo).map(m => m.name))}. Upload ${listNames(VOICE_EDITOR.inputFormats)} files or record in the browser. Some defects, such as clipping or overlapping speakers, cannot be fully corrected.`,
   },
   {
     q: 'Is there a file size or duration limit?',
-    a: 'Caption videos can be up to 2 minutes long and 50 MB. Voice cloning accepts audio up to 2 minutes and 25 MB — a clear 30–60 second sample produces the best results. TTS supports up to 300 characters per generation in the free demo.',
+    a: `Captions: demo videos up to ${formatSeconds(CAPTIONS.demo.maxDurationSeconds)} and ${CAPTIONS.demo.maxUploadMB} MB; registered videos up to ${formatSeconds(CAPTIONS.registered.maxDurationSeconds)} and ${CAPTIONS.registered.maxUploadMB} MB. Voice cloning: reference audio up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and ${VOICE_CLONE.maxUploadMB} MB. Voice Editor: up to ${VOICE_EDITOR.maxUploadMB} MB (${formatSeconds(VOICE_EDITOR.maxDurationSecondsRegistered)} in the workspace). Text to speech: ${TTS.maxCharsDemo} characters in the demo, ${TTS.maxCharsRegistered.toLocaleString()} when signed in.`,
+  },
+  {
+    q: 'Are there usage limits on the free demo?',
+    a: `Yes. Without an account, each browser can run ${GUEST_DAILY_LIMITS.tts} text-to-speech, ${GUEST_DAILY_LIMITS.clone} voice cloning, ${GUEST_DAILY_LIMITS.editor} voice editor and ${GUEST_DAILY_LIMITS.caption} caption generations per day.`,
   },
   {
     q: 'Do I need to install anything?',
-    a: 'No. ORYN Engine is fully web-based. Just sign up and start using all tools directly in your browser — no downloads, plugins, or desktop apps required.',
+    a: 'No. ORYN Engine runs in your web browser. Microphone recording requires browser permission.',
   },
   {
-    q: 'Can I use my cloned voice for YouTube videos?',
-    a: 'Yes. Once your voice is cloned, you can generate speech for YouTube narration, shorts, podcasts, courses, or any content. The output audio is yours to use anywhere.',
-  },
-  {
-    q: 'How accurate is the transcription?',
-    a: 'We use faster-whisper (based on OpenAI Whisper) which achieves near-human accuracy for English. Hindi and Hinglish accuracy depends on audio clarity, but our balanced mode handles most real-world recordings well.',
+    q: 'Can I use a cloned voice in my videos?',
+    a: 'Only if the voice is your own or you have the speaker\'s explicit permission. Do not use generated voices for impersonation, fraud, harassment or misleading content, and review each clip before publishing. See our Terms of Use.',
   },
   {
     q: 'Can I export captions separately?',
-    a: 'The free demo lets you preview your captioned video. Sign up to download the MP4 with burned-in subtitles or export the ASS subtitle file for use in editors like Premiere Pro or DaVinci Resolve.',
+    a: 'The free demo lets you preview your captioned video. Registered users can download the MP4 with burned-in captions or an ASS subtitle file for use in other video editors.',
   },
   {
     q: 'Is ORYN Engine free to use?',
-    a: 'We offer a free plan with basic access to all tools. For higher usage limits, faster processing, and priority support, paid plans are available. Check the Upgrade page for details.',
+    a: `${PLANS.summary} The free account includes all four available tools.`,
   },
   {
-    q: 'How long does voice cloning take?',
-    a: 'Building a voice profile takes about 1-3 minutes depending on the length of your audio sample. Once built, generating new speech with your cloned voice takes 30-60 seconds on the free tier.',
+    q: 'How long does processing take?',
+    a: 'Processing time depends on input length, the selected model or mode, and current server availability. The servers can take longer to respond when they have been idle.',
   },
 ];
 
@@ -87,7 +94,7 @@ export default function TrustedBy() {
           Frequently Asked Questions
         </h2>
         <p className="mt-3 text-center text-[15px] text-fg-muted">
-          Everything you need to know about ORYN Engine.
+          Answers about ORYN Engine's tools, limits and responsible use.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-x-30 gap-y-0 lg:grid-cols-2">

@@ -1,9 +1,10 @@
 import BlogPost from './BlogPost';
+import { TTS, EVIDENCE_SAMPLES } from '../../config/productSpecs';
 
 const meta = {
   slug: 'text-to-speech-creators',
   title: 'Text-to-Speech for Creators: Voiceover Guide',
-  description: 'Discover how AI-powered text-to-speech is revolutionizing content creation — from YouTube videos to podcasts and audiobooks.',
+  description: 'How creators can use AI text-to-speech for videos, podcasts and courses: practical script tips, limitations, and ORYN Engine\'s English and Hindi voices.',
   date: 'October 10, 2026',
   dateISO: '2026-10-10',
   readTime: '6 min read',
@@ -14,103 +15,113 @@ export default function TextToSpeechCreators() {
   return (
     <BlogPost meta={meta}>
       <p>
-        Content creation is a volume game. Whether you're running a YouTube channel, producing a
-        podcast, or building an online course, the bottleneck is almost always the same: recording
-        audio takes time, editing takes more time, and re-recording mistakes takes even more.
+        Recording narration takes time. You set up the microphone, record, fix mistakes and record
+        again whenever the script changes. Text-to-speech (TTS) lets you generate narration from a
+        written script, so changing the script means regenerating the audio rather than recording
+        it again.
       </p>
       <p>
-        AI-powered text-to-speech (TTS) eliminates that bottleneck entirely. Write your script,
-        pick a voice, and generate broadcast-quality audio in seconds. Here's how modern TTS is
-        changing the game for creators.
+        This guide covers where TTS fits in a creator workflow, how to write scripts that synthesise
+        well, and what to expect from current tools.
       </p>
 
-      <h2>Why TTS in 2025 Is Nothing Like What You Remember</h2>
+      <h2>How Modern TTS Differs from Older Systems</h2>
       <p>
-        If your mental model of text-to-speech is the robotic voice from early GPS devices, it's
-        time for an update. Modern neural TTS produces speech that's expressive, natural, and often
-        indistinguishable from human recordings.
+        Older TTS systems joined pre-recorded speech fragments together, which is why they sounded
+        choppy. Modern neural TTS models generate the audio waveform directly and produce much
+        smoother speech, with more natural pauses at punctuation.
       </p>
       <p>
-        Today's models understand context, emphasis, and phrasing. They pause at commas, emphasize
-        key words, and adjust their tone based on the content. A question sounds like a question. An
-        exclamation sounds excited. The uncanny valley of synthetic speech has been largely bridged.
+        They are not perfect. Names, abbreviations, numbers and borrowed words are often
+        mispronounced, and emotional delivery is limited compared with a human performer. Plan to
+        listen to everything you generate.
       </p>
 
       <h2>Use Cases for Creators</h2>
 
-      <h3>YouTube & Video Content</h3>
+      <h3>Video Narration</h3>
       <p>
-        Generate voiceovers for explainer videos, listicles, tutorials, and more. TTS lets you
-        produce videos faster — write the script, generate the voice, sync it with your visuals.
-        Many successful faceless YouTube channels rely entirely on AI voices.
+        Generate voiceovers for explainers, tutorials and product walkthroughs. Because the voice
+        comes from text, you can lock the edit to the audio and regenerate single lines when the
+        script changes.
       </p>
 
-      <h3>Podcasts & Audio Content</h3>
+      <h3>Podcast Segments</h3>
       <p>
-        Create podcast intros, ad reads, or entire episodes from scripts. TTS is particularly
-        useful for repurposing written content — turn your blog posts into a podcast feed
-        automatically.
+        TTS works for short, scripted segments such as intros, sponsor reads or summaries. Long
+        conversational episodes still benefit from real voices.
       </p>
 
-      <h3>E-Learning & Courses</h3>
+      <h3>E-Learning and Courses</h3>
       <p>
-        Online course creators can generate hours of narration from their lesson scripts. When
-        you need to update a lesson, just edit the text and regenerate — no re-recording needed.
+        Course creators can update a lesson by editing the text and regenerating it, so narration
+        does not fall out of date when the material changes.
       </p>
 
-      <h3>Audiobooks</h3>
+      <h3>Audiobooks and Long-Form Reading</h3>
       <p>
-        Self-published authors can create audiobook versions of their work without the cost of
-        hiring a narrator. AI voices now meet the quality standards of major audiobook platforms.
+        Some authors use TTS for drafts or accessible versions of their work. Audiobook
+        distributors have their own rules about AI narration, so check the requirements of the
+        platform you plan to publish on.
       </p>
 
-      <h2>How to Get the Best Results</h2>
+      <h2>How to Get Better Results</h2>
       <ul>
         <li>
-          <strong>Write for the ear, not the eye</strong> — Short sentences, simple words, and
-          conversational tone produce the most natural results
+          <strong>Write for the ear</strong> — Short sentences and conversational wording synthesise
+          more naturally than dense written prose.
         </li>
         <li>
-          <strong>Use punctuation strategically</strong> — Commas create pauses, em dashes create
-          emphasis, and ellipses create dramatic pauses
+          <strong>Use punctuation deliberately</strong> — Commas and full stops control where the
+          voice pauses.
         </li>
         <li>
-          <strong>Break long content into chunks</strong> — Generate audio in sections of 500-1000
-          words for the most consistent quality
+          <strong>Generate in sections</strong> — Split long scripts into paragraphs, so you can
+          regenerate one part without redoing the rest.
         </li>
         <li>
-          <strong>Experiment with voices</strong> — Different voices suit different content types.
-          A warm, low voice works for tutorials; an energetic voice works for listicles
+          <strong>Spell difficult words phonetically</strong> — If a name is mispronounced, try an
+          alternative spelling that sounds right.
         </li>
         <li>
-          <strong>Post-process with a voice editor</strong> — Adjust speed, trim silences, and add
-          effects to polish the final output
+          <strong>Compare voices</strong> — Generate the same paragraph with two or three voices
+          before choosing one for a whole project.
         </li>
       </ul>
 
-      <h2>ORYN Engine's TTS Features</h2>
+      <h2>Text to Speech in ORYN Engine</h2>
       <p>
-        ORYN Engine offers 13 natural AI voices in English and Hindi, powered by the Kokoro ONNX engine.
-        Key features include:
+        The ORYN Engine registered workspace offers {TTS.voiceCount} voices: {TTS.englishVoiceCount} English
+        and {TTS.hindiVoiceCount} Hindi.
       </p>
       <ul>
-        <li>13 distinct voices — 9 English and 4 Hindi, each with a unique tone and personality</li>
-        <li>Natural intonation — AI-generated speech with realistic pacing and emphasis</li>
-        <li>Integrated voice editor — remove background noise and enhance clarity without leaving the platform</li>
-        <li>Free demo — preview any voice before signing up</li>
-        <li>Direct export — download generated audio for use in any project</li>
+        <li>Language and voice selection for English and Hindi</li>
+        <li>Up to {TTS.maxCharsRegistered.toLocaleString()} characters per generation, typed or loaded from a .txt file</li>
+        <li>In-browser preview, with downloads for registered users (audio is generated as {TTS.outputFormat})</li>
+        <li>A public demo with {TTS.demoVoiceCount} voices and {TTS.maxCharsDemo} characters, with no account required</li>
+        <li>The separate Voice Editor tool, for noise reduction on recorded audio</li>
       </ul>
-
-      <h2>The Economics of AI Voiceover</h2>
+      <p>Here are two unedited outputs generated on 18 December 2026:</p>
       <p>
-        Professional voice actors charge $100-$500+ per finished minute of audio. For a 10-minute
-        YouTube video, that's $1,000-$5,000 per video. At one video per week, you're looking at
-        $50,000-$250,000 per year just in voice talent.
+        {EVIDENCE_SAMPLES.ttsEnglish.voice} ({EVIDENCE_SAMPLES.ttsEnglish.language}): &ldquo;{EVIDENCE_SAMPLES.ttsEnglish.text}&rdquo;
       </p>
+      <audio controls preload="none" src={EVIDENCE_SAMPLES.ttsEnglish.src} className="mb-5 w-full" />
       <p>
-        AI TTS reduces this to a fraction of the cost while giving you unlimited revisions, instant
-        turnaround, and complete creative control. The math makes it a no-brainer for independent
-        creators and small teams.
+        {EVIDENCE_SAMPLES.ttsHindi.voice} ({EVIDENCE_SAMPLES.ttsHindi.language}): &ldquo;{EVIDENCE_SAMPLES.ttsHindi.text}&rdquo;
+      </p>
+      <audio controls preload="none" src={EVIDENCE_SAMPLES.ttsHindi.src} className="mb-5 w-full" />
+      <p>
+        In this test, each request took 13–18 seconds from submission to finished file, including
+        server queue time. Processing time depends on text length and server availability.
+      </p>
+
+      <h2>Cost and Trade-Offs</h2>
+      <p>
+        TTS can greatly reduce the time and cost of producing scripted narration, especially when
+        content is updated often. The trade-off is performance. A professional voice actor brings
+        interpretation, emotion and direction that synthetic voices do not fully reproduce. Many
+        creators use TTS for drafts, updates and high-volume informational content, and hire human
+        narrators for flagship work.
       </p>
     </BlogPost>
   );

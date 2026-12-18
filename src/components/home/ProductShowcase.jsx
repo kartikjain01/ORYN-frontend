@@ -161,18 +161,26 @@ function ProductShowcase({ product, progress, index, last }) {
 
           {/* actions */}
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <button
-              onClick={() => navigate(product.cta.to ?? '/register')}
-              className={`group inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full px-7 text-[15px] font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${t.cta}`}
-            >
-              {product.cta.label}
-              <ArrowRight
-                size={17}
-                className="transition-transform duration-200 group-hover:translate-x-0.5"
-              />
-            </button>
-
-            {/* Placeholder for future demo link */}
+            {product.planned ? (
+              /* Planned tools have no working generator yet, so there is
+                 no action — only an honest status label. */
+              <span
+                className={`inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border px-7 text-[15px] font-semibold ${t.badge}`}
+              >
+                Planned — not yet available
+              </span>
+            ) : (
+              <button
+                onClick={() => navigate(product.cta.to)}
+                className={`group inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full px-7 text-[15px] font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${t.cta}`}
+              >
+                {product.cta.label}
+                <ArrowRight
+                  size={17}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              </button>
+            )}
           </div>
 
           {/* stats */}

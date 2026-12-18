@@ -3,34 +3,28 @@ import SEO from '../components/SEO';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { Mic2, Waves, SlidersHorizontal, Captions } from 'lucide-react';
-
-const STATS = [
-  { value: '4', label: 'AI Tools' },
-  { value: '14', label: 'AI Voices' },
-  { value: '99.9%', label: 'Uptime' },
-  { value: '<2s', label: 'Generation' },
-];
+import { TTS, VOICE_CLONE, EDITOR_MODES, CAPTIONS, PLANS, AVAILABLE_TOOL_COUNT, listNames } from '../config/productSpecs';
 
 const TOOLS = [
   {
     icon: Mic2,
     name: 'Voice Cloning',
-    desc: 'Clone any voice from a short audio sample. Produce realistic replicas for dubbing, narration, or character design — all from your browser.',
+    desc: `Create a synthetic voice using an authorized voice recording. The public demo outputs English; the registered workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`,
   },
   {
     icon: Waves,
     name: 'Text to Speech',
-    desc: 'Turn any script into natural, expressive speech. Choose from 14 AI voices in English and Hindi to match your content.',
+    desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices (${TTS.englishVoiceCount} English, ${TTS.hindiVoiceCount} Hindi).`,
   },
   {
     icon: SlidersHorizontal,
     name: 'Voice Editor',
-    desc: 'Remove background noise and enhance clarity with AI-powered Basic and Advanced processing. Upload audio or record in browser — no external software needed.',
+    desc: `Reduce background noise in recorded speech with ${listNames(EDITOR_MODES.map(m => m.name))} modes, and compare the result with the original.`,
   },
   {
     icon: Captions,
     name: 'Caption Generation',
-    desc: 'Generate word-level synced captions in 7 styles with English, Hindi, and Hinglish support. Burn captions directly onto your videos in seconds.',
+    desc: `Transcribe speech in short videos (${listNames(CAPTIONS.languages.slice(1))}) and apply one of ${CAPTIONS.styleCount} caption styles. Review the transcript before publishing.`,
   },
 ];
 
@@ -39,7 +33,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-page text-fg">
       <SEO
         title="About"
-        description="ORYN Engine is a free AI-powered voice platform for creators. Clone voices, generate speech, edit audio, and add captions — all in one place."
+        description="About ORYN Engine: an AI audio and captioning platform for voice generation, authorized voice cloning, audio enhancement and video captioning. Our mission, technology, team and responsible AI practices."
         path="/about"
       />
       <Navbar />
@@ -57,53 +51,29 @@ export default function AboutPage() {
 
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">About ORYN Engine</h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
-          A free AI-powered voice platform built for the next generation of creators.
+          ORYN Engine is an AI-powered audio and captioning platform designed to simplify common
+          content creation workflows. The platform brings together voice generation, authorized
+          voice cloning, audio enhancement and automatic video captioning within a browser-based
+          workspace.
         </p>
 
         {/* MISSION */}
         <section className="mt-14">
           <h2 className="text-xl font-bold tracking-tight">Our Mission</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            ORYN Engine is built for the next generation of creators. We believe every voice
-            deserves to be heard — whether you're producing podcasts, building characters for
-            games, localizing content across languages, or bringing stories to life. Our
-            AI-powered tools give you studio-grade voice production without the studio.
-          </p>
-          <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            We're committed to making professional audio creation accessible to everyone —
-            independent filmmakers, educators, small content teams, and solo creators who
-            don't have access to expensive recording setups or voice talent.
+            Our mission is to make audio production and captioning tools more accessible to
+            independent creators, educators and small teams.
           </p>
         </section>
 
-        {/* VISION */}
+        {/* DEVELOPMENT APPROACH */}
         <section className="mt-14">
-          <h2 className="text-xl font-bold tracking-tight">Our Vision</h2>
+          <h2 className="text-xl font-bold tracking-tight">Development Approach</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            We envision a world where language and budget are never barriers to creating
-            great content. A YouTuber in a small town should have the same audio production
-            quality as a studio in Mumbai or Los Angeles. A student building their first
-            podcast should have access to the same AI tools as a media company.
+            ORYN Engine integrates speech synthesis, transcription and audio processing
+            technologies into a unified interface. The platform is maintained and improved
+            according to technical testing, feature requirements and user feedback.
           </p>
-          <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            ORYN Engine is working towards becoming the go-to open audio workspace for
-            creators everywhere — expanding to more languages, more voices, real-time
-            collaboration, and deeper integrations with the tools creators already use.
-            We're building for a future where anyone with a story can tell it in any voice,
-            in any language, and reach any audience.
-          </p>
-        </section>
-
-        {/* STATS */}
-        <section className="mt-14">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {STATS.map((s) => (
-              <div key={s.label} className="rounded-2xl border border-line bg-card p-5 text-center">
-                <p className="text-2xl font-bold text-brand-600">{s.value}</p>
-                <p className="mt-1 text-[12px] uppercase tracking-wider text-fg-muted">{s.label}</p>
-              </div>
-            ))}
-          </div>
         </section>
 
         {/* CORE TOOLS */}
@@ -126,30 +96,31 @@ export default function AboutPage() {
         <section className="mt-14">
           <h2 className="text-xl font-bold tracking-tight">How It Works</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            ORYN Engine runs entirely in your browser. There's no software to download, no
-            plugins to install, and no complicated setup. Sign up with Google, pick a tool,
-            and start creating in under a minute.
+            ORYN Engine runs in your web browser; the AI processing happens on our servers. Each
+            tool has a public demonstration you can try without an account, with daily usage
+            limits and preview-only results. A free account removes the demo cap, unlocks the full
+            set of voices, styles and modes, and lets you download results.
           </p>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-line bg-card p-5">
               <p className="text-2xl font-bold text-brand-600">1</p>
-              <h3 className="mt-2 text-sm font-semibold">Sign Up Free</h3>
+              <h3 className="mt-2 text-sm font-semibold">Try a Demo</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Create your account with Google in one click. No credit card, no trial period — just instant access.
+                Open any tool page and try the public demonstration before signing up.
               </p>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
               <p className="text-2xl font-bold text-brand-600">2</p>
-              <h3 className="mt-2 text-sm font-semibold">Choose Your Tool</h3>
+              <h3 className="mt-2 text-sm font-semibold">Create a Free Account</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Pick from Voice Cloning, Text to Speech, Voice Editor, or Caption Generation based on what you need.
+                Sign up with email or Google. {PLANS.summary}
               </p>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
               <p className="text-2xl font-bold text-brand-600">3</p>
-              <h3 className="mt-2 text-sm font-semibold">Create & Download</h3>
+              <h3 className="mt-2 text-sm font-semibold">Generate & Review</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Generate your audio or captions, preview the result, and download in your preferred format.
+                Generate audio or captions, preview the result, and review it before you publish.
               </p>
             </div>
           </div>
@@ -159,71 +130,76 @@ export default function AboutPage() {
         <section className="mt-14">
           <h2 className="text-xl font-bold tracking-tight">Our Technology</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            ORYN Engine is powered by state-of-the-art open-source AI models. We don't build
-            black-box proprietary systems — we carefully select, optimize, and deploy the best
-            open-source models available, so you get cutting-edge quality without vendor lock-in.
+            ORYN Engine combines open-source speech and audio technologies with its own
+            processing pipeline. Components we can name publicly:
           </p>
           <ul className="mt-5 space-y-3 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
             <li className="flex gap-3">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-              <span><strong className="text-fg font-semibold">Kokoro ONNX</strong> — Our primary text-to-speech engine, delivering natural and expressive speech across 14 English and Hindi voices with low latency.</span>
+              <span><strong className="text-fg font-semibold">faster-whisper</strong>: speech recognition for caption generation, with word-level timings.</span>
             </li>
             <li className="flex gap-3">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-              <span><strong className="text-fg font-semibold">Coqui XTTS v2</strong> — Powers our voice cloning system. Upload a short audio sample and generate speech in any cloned voice with remarkable accuracy.</span>
+              <span><strong className="text-fg font-semibold">DeepFilterNet</strong>: neural noise suppression used by the Voice Editor&apos;s DeepFilter mode. The Basic and Advanced modes use filtering and spectral noise reduction.</span>
             </li>
             <li className="flex gap-3">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-              <span><strong className="text-fg font-semibold">Faster-Whisper</strong> — Drives our caption generation with fast, accurate transcription supporting English, Hindi, and Hinglish with word-level timing.</span>
+              <span><strong className="text-fg font-semibold">FFmpeg</strong>: audio and video processing, including burning captions into exported videos.</span>
             </li>
             <li className="flex gap-3">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-              <span><strong className="text-fg font-semibold">DeepFilterNet</strong> — Handles audio enhancement, removing background noise, echo, and artifacts to give you clean, studio-quality output.</span>
+              <span><strong className="text-fg font-semibold">Speech synthesis and voice cloning</strong>: open-source neural text-to-speech and voice cloning models hosted on our servers.</span>
             </li>
+          </ul>
+        </section>
+
+        {/* CURRENT FEATURES */}
+        <section className="mt-14">
+          <h2 className="text-xl font-bold tracking-tight">What Is Available Today</h2>
+          <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
+            {AVAILABLE_TOOL_COUNT} tools are available: Voice Cloning, Text to Speech, Voice Editor and
+            Caption Generation. A Storyboard tool and a Video Editor are planned but not available,
+            and no release dates have been announced.
+          </p>
+        </section>
+
+        {/* RESPONSIBLE AI */}
+        <section className="mt-14">
+          <h2 className="text-xl font-bold tracking-tight">Responsible AI Practices</h2>
+          <ul className="mt-4 space-y-3 text-[15px] leading-[1.85] text-fg/85 max-w-2xl list-disc pl-5">
+            <li>Voice cloning is intended only for your own voice or voices you have explicit permission to use. The public demo asks you to confirm this before an uploaded or recorded sample is processed, and its built-in sample voices are synthetic.</li>
+            <li>Generated voices must not be used for impersonation, fraud, harassment or misleading representations. See our <Link to="/terms" className="text-brand-600 hover:underline">Terms of Use</Link>.</li>
+            <li>We describe output quality as it is: results can differ from the reference voice, transcripts can contain errors, and noise reduction cannot fix every recording. Review outputs before publishing.</li>
+            <li>We do not publish accuracy or speed statistics we have not measured.</li>
           </ul>
         </section>
 
         {/* USE CASES */}
         <section className="mt-14">
-          <h2 className="text-xl font-bold tracking-tight">Who Uses ORYN Engine</h2>
-          <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            Our platform serves a wide range of creators and professionals who need high-quality audio without the complexity or cost of traditional production tools.
-          </p>
+          <h2 className="text-xl font-bold tracking-tight">Who ORYN Engine Is For</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-line bg-card p-5">
-              <h3 className="text-sm font-semibold">YouTube Creators</h3>
+              <h3 className="text-sm font-semibold">Video Creators</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Generate consistent voiceovers for videos, add auto-captions for accessibility and engagement, and enhance recorded audio without expensive equipment.
+                Draft voiceovers, clean up recorded narration, and add captions to short videos.
               </p>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
               <h3 className="text-sm font-semibold">Podcasters</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Clean up interview audio, generate intro and outro narration, and create episode transcripts with accurate timestamps.
+                Reduce background noise in recordings and generate short intro or outro narration.
               </p>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
-              <h3 className="text-sm font-semibold">Educators & Course Creators</h3>
+              <h3 className="text-sm font-semibold">Educators</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Produce professional narration for online courses, add multi-language captions to lecture recordings, and maintain a consistent voice across all modules.
+                Generate English or Hindi narration for lessons and caption short lecture clips.
               </p>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
-              <h3 className="text-sm font-semibold">Indie Game Developers</h3>
+              <h3 className="text-sm font-semibold">Small Teams</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Create character dialogue without hiring voice actors for every line, clone voices for consistency, and generate thousands of variations on a limited budget.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-card p-5">
-              <h3 className="text-sm font-semibold">Social Media Managers</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Produce short-form video voiceovers at scale, add trending caption styles to Reels and TikToks, and turn blog posts into audio content.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-card p-5">
-              <h3 className="text-sm font-semibold">Accessibility Advocates</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-fg-muted">
-                Add captions to any video for hearing-impaired audiences, generate audio versions of written content for visually impaired users, and make content multilingual.
+                Keep voice, audio clean-up and captioning in one browser-based workspace.
               </p>
             </div>
           </div>
@@ -233,21 +209,24 @@ export default function AboutPage() {
         <section className="mt-14">
           <h2 className="text-xl font-bold tracking-tight">Who We Are</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            We're a small team of developers and creators based in Jaipur, India, passionate
-            about making AI voice tools accessible to everyone. ORYN Engine started as a side
-            project — we wanted a simple, free platform to generate voiceovers and clone voices
-            without the price tags and complexity of existing solutions.
+            We&apos;re a small team of developers and creators based in Jaipur, India. ORYN Engine
+            started as a side project: we wanted a simple, free platform to generate voiceovers
+            and clone our own voices without the cost and complexity of existing tools.
           </p>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            Today, ORYN Engine offers four integrated tools — Text to Speech, Voice Cloning,
-            Voice Editor, and Caption Generation — all in one workspace. We use open-source AI
-            models and deploy on modern cloud infrastructure to keep the platform fast, reliable,
-            and completely free for creators.
+            Text to Speech, Voice Cloning, Voice Editor and Caption Generation are now available
+            in one workspace. We pitched ORYN Engine at Rajasthan AI Builders (RAIB) in July 2026,
+            and we continue to improve the platform based on testing and user feedback.
           </p>
+        </section>
+
+        {/* CONTACT */}
+        <section className="mt-14">
+          <h2 className="text-xl font-bold tracking-tight">Contact and Support</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            We pitched at Rajasthan AI Builders (RAIB) in July 2026 alongside working startups
-            and creators, and we're continuously improving the platform based on feedback from our
-            growing community of users.
+            Email <a href="mailto:orynengine@gmail.com" className="text-brand-600 hover:underline">orynengine@gmail.com</a> for
+            support, privacy requests or to report misuse of a cloned voice. Signed-in users can also
+            send feedback from each tool.
           </p>
         </section>
 
@@ -258,49 +237,48 @@ export default function AboutPage() {
             <div>
               <h3 className="text-[15px] font-semibold">Is ORYN Engine really free?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                Yes. All four tools — Voice Cloning, Text to Speech, Voice Editor, and Caption
-                Generation — are completely free to use. We believe creators shouldn't have to
-                pay premium prices just to produce quality audio content.
+                Yes. {PLANS.summary} All four available tools can be used with a free account.
+                The public demonstrations have daily limits.
               </p>
             </div>
             <div>
               <h3 className="text-[15px] font-semibold">Do I need to install anything?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                No. ORYN Engine runs entirely in your browser. Just sign up and start creating.
-                All AI processing happens on our cloud servers, so it works on any device with
-                a modern web browser.
+                No. ORYN Engine runs in your browser, and the AI processing happens on our
+                servers. Recording from a microphone requires browser permission.
               </p>
             </div>
             <div>
               <h3 className="text-[15px] font-semibold">What languages are supported?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                Our Text to Speech engine supports English and Hindi with 14 voice options. Caption
-                generation supports English, Hindi, and Hinglish with automatic language detection.
-                Voice cloning generates speech in English and Hindi from your uploaded voice sample.
+                Text to Speech supports English and Hindi with {TTS.voiceCount} voices. Caption
+                generation supports {listNames(CAPTIONS.languages.slice(1))}, with optional
+                auto-detection. Voice cloning outputs English in the public demo and offers{' '}
+                {VOICE_CLONE.languagesRegistered.length} output languages in the registered workspace.
               </p>
             </div>
             <div>
               <h3 className="text-[15px] font-semibold">How does voice cloning work? Is it safe?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                Voice cloning uses AI to learn the characteristics of a voice from a short audio
-                sample (30 seconds to 2 minutes). We take responsible use seriously — our platform
-                includes consent verification to prevent misuse. You should only clone voices you
-                have explicit permission to use.
+                Voice cloning builds a voice profile from a reference recording of up to 2 minutes
+                and generates speech with similar characteristics. The result is not an exact copy.
+                Only clone your own voice or a voice you have explicit permission to use; the public
+                demo asks you to confirm this before processing an uploaded or recorded sample.
               </p>
             </div>
             <div>
               <h3 className="text-[15px] font-semibold">What audio formats can I export?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                You can download generated audio in MP3 and WAV formats. Captioned videos are
-                exported as MP4 files with captions burned directly onto the video.
+                Generated and processed audio is delivered as WAV. Captioned videos are exported as
+                MP4 files with captions burned in, or as an ASS subtitle file.
               </p>
             </div>
             <div>
               <h3 className="text-[15px] font-semibold">Can I use ORYN Engine for commercial projects?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                Yes. Audio and captions you generate with ORYN Engine are yours to use in any
-                project — YouTube videos, podcasts, online courses, games, social media content,
-                and more. There are no licensing restrictions on your output.
+                Under our Terms of Use you retain ownership of the content you upload and generate.
+                You are responsible for having the rights to your source material, including
+                permission from anyone whose voice you clone.
               </p>
             </div>
           </div>
@@ -310,7 +288,7 @@ export default function AboutPage() {
         <section className="mt-16 rounded-2xl border border-line bg-card p-8 text-center">
           <h3 className="text-xl font-bold">Ready to create?</h3>
           <p className="mt-2 text-[15px] text-fg-muted">
-            Start using ORYN Engine for free — no credit card required.
+            Try a public demonstration, or create a free account.
           </p>
           <Link
             to="/register"

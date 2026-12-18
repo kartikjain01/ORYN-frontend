@@ -1,9 +1,10 @@
 import BlogPost from './BlogPost';
+import { CAPTIONS, CAPTION_STYLES, captionStyleNames, listNames, formatSeconds } from '../../config/productSpecs';
 
 const meta = {
   slug: 'ai-captions-video',
-  title: 'How to Add AI Captions to Any Video (7 Styles)',
-  description: 'Boost engagement by 80% with word-level synced captions. Learn how ORYN Engine makes captioning effortless.',
+  title: `How to Add AI Captions to Any Video (${CAPTIONS.styleCount} Styles)`,
+  description: 'A practical guide to automatic video captions: why captions help viewers, how AI transcription works, and how to caption a video with ORYN Engine.',
   date: 'October 5, 2026',
   dateISO: '2026-10-05',
   readTime: '5 min read',
@@ -14,109 +15,125 @@ export default function AiCaptionsVideo() {
   return (
     <BlogPost meta={meta}>
       <p>
-        Captions aren't optional anymore. 85% of Facebook videos are watched without sound. Instagram
-        Reels with captions get 40% more views. YouTube's algorithm actively favors captioned content.
-        If your videos don't have captions, you're leaving reach and engagement on the table.
+        Captions help viewers follow video content when they are unable to listen to the audio.
+        People watch videos on public transport, in shared offices and late at night, and many
+        viewers are deaf or hard of hearing. A written version of the dialogue keeps your message
+        available in all of those situations.
       </p>
       <p>
-        The problem? Manually captioning a 10-minute video takes 1-2 hours. Auto-generated captions
-        from platforms are often inaccurate and always ugly. That's where AI-powered caption generation
-        comes in.
+        Writing captions by hand is slow: every line has to be typed and then timed against the
+        audio. Automatic speech recognition removes most of that work, but the output still needs a
+        human review before it is published. This guide explains how the process works and how to
+        do it in ORYN Engine.
       </p>
 
-      <h2>Why Captions Matter More Than Ever</h2>
+      <h2>Why Captions Are Worth Adding</h2>
       <ul>
         <li>
-          <strong>Accessibility</strong> — 466 million people worldwide have disabling hearing loss.
-          Captions make your content accessible to everyone.
+          <strong>Accessibility</strong> — Captions make spoken content available to viewers who are
+          deaf or hard of hearing, and to anyone watching in a noisy environment.
         </li>
         <li>
-          <strong>Silent browsing</strong> — Most social media is consumed on mute, especially in
-          public spaces. No captions = no message.
+          <strong>Silent viewing</strong> — Captions can make short-form videos easier to
+          understand, particularly when viewers are watching without sound.
         </li>
         <li>
-          <strong>SEO</strong> — Search engines can't watch your video, but they can read your
-          captions. Captioned videos rank higher.
+          <strong>Search</strong> — Accessible transcripts and descriptive text may help search
+          engines understand video content, but adding captions does not guarantee higher rankings.
         </li>
         <li>
-          <strong>Comprehension</strong> — Studies show captions improve information retention by
-          up to 80%, even for hearing viewers.
+          <strong>Comprehension</strong> — Captions provide a written representation of speech,
+          which may help viewers follow dialogue and unfamiliar terminology.
         </li>
         <li>
-          <strong>Global reach</strong> — Multi-language captions let you reach audiences in
-          languages you don't even speak.
+          <strong>Accents and audio quality</strong> — When a speaker has an unfamiliar accent or
+          the recording is imperfect, text on screen gives viewers a second way to follow along.
         </li>
       </ul>
 
       <h2>The Problem with Manual Captioning</h2>
       <p>
-        Traditional captioning workflows are painful. You either transcribe by hand (tedious and
-        slow), use platform auto-captions (inaccurate with no styling), or pay a service ($1-$3 per
-        minute of video). For a creator posting daily, none of these scale.
+        Traditional captioning means either transcribing by hand, relying on a platform&apos;s
+        built-in automatic captions (which usually offer little or no styling), or hiring a
+        captioning service. For creators who publish frequently, manual transcription and timing
+        quickly become the slowest part of the edit.
       </p>
 
       <h2>How AI Captioning Works</h2>
       <p>
-        Modern AI captioning uses speech recognition models that transcribe audio with near-human
-        accuracy. But transcription is just the beginning — the real value is in:
+        An automatic captioning tool runs a speech recognition model over the audio track. ORYN
+        Engine uses {CAPTIONS.transcriptionEngine}, an implementation of the open-source Whisper
+        speech recognition model. The pipeline has three stages:
       </p>
       <ol>
         <li>
-          <strong>Word-level timing</strong> — Each word is synced precisely to when it's spoken,
-          enabling smooth word-by-word highlight animations
+          <strong>Transcription</strong> — The audio is converted to text, with a timestamp for each
+          word.
         </li>
         <li>
-          <strong>Speaker detection</strong> — Automatically identify who's speaking in multi-person
-          content
+          <strong>Grouping</strong> — Words are grouped into short caption lines so viewers are not
+          shown too much text at once.
         </li>
         <li>
-          <strong>Punctuation and formatting</strong> — AI adds proper punctuation, line breaks,
-          and sentence boundaries
-        </li>
-        <li>
-          <strong>Style rendering</strong> — Apply visual styles that match your brand, from
-          minimalist subtitles to bold animated captions
+          <strong>Rendering</strong> — A visual style is applied and the captions are burned into the
+          video, or written to a subtitle file.
         </li>
       </ol>
 
-      <h2>7 Caption Styles in ORYN Engine</h2>
+      <h2>Caption Accuracy</h2>
       <p>
-        ORYN Engine offers seven distinct caption styles, each designed for different platforms
-        and content types:
+        Automatic transcription accuracy depends on audio clarity, background noise, accents,
+        overlapping speech and the supported transcription language. Generated captions should be
+        reviewed before publication.
+      </p>
+      <p>
+        Mixed-language speech is a known weak spot. In an internal test on 18 December 2026, we sent
+        a short clip containing one English sentence followed by one Hindi sentence to ORYN&apos;s
+        transcription service in auto-detect mode. It returned the English sentence correctly but
+        left out the Hindi sentence. If your video mixes languages, select the language manually
+        where possible and check the transcript line by line.
+      </p>
+
+      <h2>The {CAPTIONS.styleCount} Caption Styles in ORYN Engine</h2>
+      <p>
+        These are the caption templates available in the registered workspace. The public demo
+        includes {CAPTIONS.demoStyleCount} of them: {listNames(captionStyleNames(true))}.
       </p>
       <ol>
-        <li><strong>Clean Minimal</strong> — Simple white text, perfect for professional and corporate content</li>
-        <li><strong>Bold Pop</strong> — Large, bold text with word-by-word color highlights for Reels and TikTok</li>
-        <li><strong>Neon Glow</strong> — Glowing text effect for music, nightlife, and entertainment content</li>
-        <li><strong>Typewriter</strong> — Characters appear one by one for storytelling and documentary style</li>
-        <li><strong>Karaoke</strong> — Words highlight in sequence, great for lyric videos and educational content</li>
-        <li><strong>Boxed</strong> — Text in colored boxes for high-contrast readability on any background</li>
-        <li><strong>Handwritten</strong> — Casual, handwritten font style for personal and lifestyle content</li>
+        {CAPTION_STYLES.map(s => (
+          <li key={s.id}><strong>{s.name}</strong> — {s.desc}</li>
+        ))}
       </ol>
+      <p>
+        In the workspace you can also change caption position (top, centre or bottom), font, text
+        and highlight colour, and the maximum number of words per caption line.
+      </p>
 
       <h2>How to Add Captions with ORYN Engine</h2>
       <ol>
-        <li><strong>Upload your video</strong> — Drag and drop any video file. Supports all major formats.</li>
-        <li><strong>Auto-transcribe</strong> — AI generates an accurate transcript with word-level timing in seconds.</li>
-        <li><strong>Choose a style</strong> — Pick from 7 pre-built styles or customize colors, fonts, and animations.</li>
-        <li><strong>Edit if needed</strong> — Fix any words, adjust timing, or change formatting inline.</li>
-        <li><strong>Export</strong> — Download your captioned video as MP4 with burned-in subtitles, or export an ASS subtitle file for use in external editors.</li>
+        <li>
+          <strong>Upload your video</strong> — Supported formats are {listNames(CAPTIONS.inputFormats)}.
+          In the registered workspace, videos can be up to {formatSeconds(CAPTIONS.registered.maxDurationSeconds)} long
+          and {CAPTIONS.registered.maxUploadMB} MB. The public demo accepts videos up to {formatSeconds(CAPTIONS.demo.maxDurationSeconds)} and {CAPTIONS.demo.maxUploadMB} MB.
+        </li>
+        <li><strong>Choose a language</strong> — {listNames(CAPTIONS.languages)}.</li>
+        <li><strong>Choose a style</strong> — Pick one of the templates above and adjust position, font and colours.</li>
+        <li><strong>Generate and review</strong> — Watch the preview and read the transcript carefully.</li>
+        <li><strong>Correct mistakes</strong> — In the registered workspace, edit misrecognised words in the transcript and re-render the video.</li>
+        <li><strong>Export</strong> — Registered users can download {listNames(CAPTIONS.exportFormatsRegistered)}. The public demo is preview-only.</li>
       </ol>
-
-      <h2>Multi-Language Support</h2>
       <p>
-        ORYN Engine's transcription supports English, Hindi, and Hinglish with automatic language
-        detection. Upload your video and the system identifies the spoken language, generates
-        accurate word-level captions, and lets you edit the transcript before rendering.
+        Real screenshots and a rendered example video for this guide will be added once they have
+        been produced with the live service.
       </p>
 
-      <h2>Tips for Maximum Engagement</h2>
+      <h2>Tips for Readable Captions</h2>
       <ul>
-        <li>Keep captions to 2 lines maximum — more than that overwhelms the viewer</li>
-        <li>Use bold/color highlights for key words to guide attention</li>
-        <li>Position captions in the lower third but above any platform UI elements</li>
-        <li>Match caption style to your brand — consistency builds recognition</li>
-        <li>Always review auto-generated captions before publishing — accuracy matters for credibility</li>
+        <li>Keep captions to two lines at most, so viewers are not reading large blocks of text</li>
+        <li>Use highlight colours sparingly, for key words only</li>
+        <li>Position captions where platform buttons and overlays will not cover them</li>
+        <li>Use the same style across a series so your videos look consistent</li>
+        <li>Always review automatic captions before publishing, especially names, numbers and technical terms</li>
       </ul>
     </BlogPost>
   );

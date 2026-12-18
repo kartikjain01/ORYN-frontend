@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import welcomeAudio from '../../assets/audio/welcome.mp3';
 import { attach, resume, getLevel } from '../../lib/audioAnalyser';
 import robotImg from '../../assets/images/hero-robot-optimized.webp';
+import { TTS, CAPTIONS } from '../../config/productSpecs';
 
 export default function HeroSection() {
   const audioRef = useRef(null);
@@ -120,7 +121,7 @@ export default function HeroSection() {
                   </svg>
                 ),
                 title: 'Voice Cloning',
-                desc: 'Ultra-realistic voice replication',
+                desc: 'Speech from an authorized voice sample',
                 to: '/voice-clone',
               },
               {
@@ -130,7 +131,7 @@ export default function HeroSection() {
                   </svg>
                 ),
                 title: 'Text to Speech',
-                desc: 'Natural & expressive AI voices',
+                desc: `${TTS.voiceCount} voices in English and Hindi`,
                 to: '/text-to-speech',
               },
               {
@@ -140,7 +141,7 @@ export default function HeroSection() {
                   </svg>
                 ),
                 title: 'Audio Editing',
-                desc: 'Precision tools for perfect sound',
+                desc: 'Reduce background noise in recordings',
                 to: '/voice-editor',
               },
               {
@@ -153,7 +154,7 @@ export default function HeroSection() {
                   </svg>
                 ),
                 title: 'AI Captions',
-                desc: '7 styles, word-level sync',
+                desc: `${CAPTIONS.styleCount} caption styles for short videos`,
                 to: '/caption-generation',
               },
             ].map((item, i) => (

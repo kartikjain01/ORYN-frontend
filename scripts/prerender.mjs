@@ -123,7 +123,16 @@ async function prerender() {
         timeout: 20000,
       });
       await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));
-      const html = await page.content();
+      let html = await page.content();
+      // Helmet adds the page's own <title> ahead of the static fallback
+      // title from index.html. Keep only the first so each prerendered
+      // page has exactly one, page-specific title.
+      let seenTitle = false;
+      html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/g, (m) => {
+        if (seenTitle) return '';
+        seenTitle = true;
+        return m;
+      });
       const outDir = join(DIST, route === '/' ? '' : route);
       mkdirSync(outDir, { recursive: true });
       writeFileSync(join(outDir, 'index.html'), html);

@@ -108,7 +108,7 @@ function TermsContent() {
         8. Service Availability
       </h4>
       <p>
-        We strive to maintain 99.9% uptime but do not guarantee uninterrupted access. We may temporarily suspend the Service for maintenance, updates, or security patches. We are not liable for any downtime or service interruptions.
+        We aim to keep the Service available but do not guarantee uninterrupted access. We may temporarily suspend the Service for maintenance, updates, or security patches. We are not liable for any downtime or service interruptions.
       </p>
 
       <h4 className="mt-8 text-xl font-semibold text-black">

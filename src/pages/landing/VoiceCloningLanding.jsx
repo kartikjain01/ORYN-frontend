@@ -10,41 +10,47 @@ import LandingLayout from './LandingLayout';
 import { gradioCall, gradioUpload, gradioFileUrl } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
+import { VOICE_CLONE, TTS, EVIDENCE_SAMPLES, GUEST_DAILY_LIMITS, cloneLanguageNames, listNames, formatSeconds } from '../../config/productSpecs';
 
 const HF_SPACE = import.meta.env.VITE_HF_ORYN_SPACE || 'https://kartikjain12345-oryn-voice-gen.hf.space';
 
+/* Sample references are synthetic recordings generated with ORYN's own
+   TTS voices (not real people), so the demo never clones a person who
+   has not consented. */
 const SAMPLE_VOICES = [
-  { id: 'james', name: 'James', desc: 'Deep, confident narration voice', tag: 'Male · English', color: 'from-blue-500 to-indigo-600', audio: '/audio/sample-james.mp3' },
-  { id: 'aria', name: 'Aria', desc: 'Warm, expressive storytelling voice', tag: 'Female · English', color: 'from-violet-500 to-purple-600', audio: '/audio/sample-aria.mp3' },
-  { id: 'rohan', name: 'Rohan', desc: 'Energetic, natural conversational voice', tag: 'Male · Hindi', color: 'from-emerald-500 to-teal-600', audio: '/audio/sample-rohan.mp3' },
+  { id: 'michael-ref', name: 'Michael', desc: 'Synthetic reference made with ORYN TTS', tag: 'Male · English', color: 'from-blue-500 to-indigo-600', audio: '/audio/reference-michael.mp3' },
+  { id: 'bella-ref', name: 'Bella', desc: 'Synthetic reference made with ORYN TTS', tag: 'Female · English', color: 'from-violet-500 to-purple-600', audio: '/audio/reference-bella.mp3' },
+  { id: 'omega-ref', name: 'Omega', desc: 'Synthetic Hindi reference made with ORYN TTS', tag: 'Male · Hindi', color: 'from-emerald-500 to-teal-600', audio: '/audio/reference-omega.mp3' },
 ];
 
 const SAMPLE_TEXT = 'Welcome to ORYN Engine. Hear your cloned voice speak with natural AI synthesis.';
-const MAX_FILE_SIZE = 25 * 1024 * 1024;
-const MAX_DURATION = 120;
-const MAX_TEXT = 200;
+const MAX_FILE_SIZE = VOICE_CLONE.maxUploadMB * 1024 * 1024;
+const MAX_DURATION = VOICE_CLONE.maxReferenceSeconds;
+const MAX_TEXT = VOICE_CLONE.maxCharsDemo;
+const REGISTERED_LANGS = cloneLanguageNames('registered');
+const DEMO_LANGS = cloneLanguageNames('demo');
 
 const USE_CASES = [
   { title: 'Video Narration', desc: 'Produce consistent voiceovers for YouTube, social media, or training videos without re-recording.', icon: '🎬' },
-  { title: 'Multilingual Content', desc: 'Generate speech in 17 languages — English, Hindi, Spanish, French, German, Japanese, and more — from a single voice sample.', icon: '🌍' },
-  { title: 'Podcast Production', desc: 'Clone a host voice to quickly produce intros, outros, or corrections without a live recording session.', icon: '🎙️' },
-  { title: 'Content Creation', desc: 'Scale audio content for courses, audiobooks, or marketing materials using a cloned voice.', icon: '📚' },
+  { title: 'Multilingual Content', desc: `In the registered workspace, choose an output language from ${REGISTERED_LANGS.length} supported options. Pronunciation quality varies by language and reference recording.`, icon: '🌍' },
+  { title: 'Podcast Production', desc: 'With the host\'s permission, generate short intros, outros or corrections. Review every clip before publishing.', icon: '🎙️' },
+  { title: 'Course Narration', desc: 'Draft narration for lessons and explainers using your own voice, then re-record any lines that need a more natural delivery.', icon: '📚' },
 ];
 
-const LANGUAGES = ['English', 'Hindi'];
 
 const FAQS = [
   { q: 'What audio formats are supported for voice cloning?', a: 'ORYN Engine accepts MP3 and WAV files. You can also record your voice directly in the browser using your microphone.' },
-  { q: 'How long does the voice sample need to be?', a: 'Audio samples can be up to 2 minutes long and no larger than 25 MB. A clear 30–60 second sample usually produces the best results.' },
-  { q: 'Which languages can the cloned voice speak?', a: 'You can generate speech in 17 languages including English, Hindi, Gujarati, Spanish, French, German, Japanese, Korean, Chinese, Arabic, Portuguese, Russian, Italian, Tamil, Telugu, Bengali, and Marathi.' },
+  { q: 'How long can the voice sample be?', a: `Reference recordings can be up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} long and ${VOICE_CLONE.maxUploadMB} MB. We have not published a minimum length; a clear recording of one speaker matters more than length.` },
+  { q: 'Which languages can the cloned voice speak?', a: `The public demo generates ${listNames(DEMO_LANGS)} speech only. In the registered workspace you can choose from ${REGISTERED_LANGS.length} output languages: ${listNames(REGISTERED_LANGS)}. Quality varies by language.` },
   { q: 'Can I download the cloned audio?', a: 'The demo lets you preview your cloned voice. Create a free account to download audio files.' },
-  { q: 'Does ORYN Engine remove background noise?', a: 'The cloning engine processes your audio for best quality automatically. For dedicated noise removal, try the AI Voice Editor.' },
+  { q: 'Does ORYN Engine remove background noise?', a: 'The reference recording is cleaned before the voice profile is built, but heavy noise, music or overlapping speakers will still reduce quality. For separate noise reduction, try the Voice Editor.' },
+  { q: 'Whose voice can I clone?', a: 'Only your own voice, or a voice you have explicit permission to use. The demo asks you to confirm this before an uploaded or recorded sample is processed.' },
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Text to Speech', to: '/text-to-speech', desc: 'Turn text into natural-sounding speech with 13 AI voices in English and Hindi.', icon: Waves, color: 'from-amber-500 to-orange-600' },
-  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Remove background noise and enhance recordings with AI-powered processing.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
-  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Auto-generate styled captions and burn subtitles directly onto your video.', icon: Captions, color: 'from-violet-500 to-purple-600' },
+  { name: 'AI Text to Speech', to: '/text-to-speech', desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices in English and Hindi.`, icon: Waves, color: 'from-amber-500 to-orange-600' },
+  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in recorded speech and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
+  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style.', icon: Captions, color: 'from-violet-500 to-purple-600' },
 ];
 
 export default function VoiceCloningLanding() {
@@ -88,6 +94,7 @@ export default function VoiceCloningLanding() {
   const [outputDuration, setOutputDuration] = useState(0);
   const [outputCurrentTime, setOutputCurrentTime] = useState(0);
   const [voiceId, setVoiceId] = useState(null);
+  const [consentGiven, setConsentGiven] = useState(false);
 
   const fileInputRef = useRef(null);
   const outputAudioRef = useRef(null);
@@ -253,8 +260,12 @@ export default function VoiceCloningLanding() {
   const handleClone = async (autoGenerate = false) => {
     if (isCloning) return;
     if (!canUseGuest('clone')) {
-      showToast('Daily free limit reached. Sign up for unlimited access.');
+      showToast('Daily free limit reached. Create a free account to continue.');
       setShowLoginModal(true);
+      return;
+    }
+    if (!selectedSample && !consentGiven) {
+      showToast('Please confirm you own this voice or have permission to use it.');
       return;
     }
     setIsCloning(true); setCloneProgress(0); setCloneStatus('Uploading voice...');
@@ -338,15 +349,15 @@ export default function VoiceCloningLanding() {
     <LandingLayout>
       <Helmet>
         <title>AI Voice Cloning Online | ORYN Engine</title>
-        <meta name="description" content="Try AI voice cloning for free — no login required. Upload audio or record your voice, clone it, and generate speech in 17 languages." />
+        <meta name="description" content="Try AI voice cloning in your browser. Upload or record an authorized voice sample, generate English speech in the free demo, and learn how cloning works, its limits and responsible use." />
         <link rel="canonical" href="https://www.orynengine.com/voice-clone" />
         <meta property="og:title" content="AI Voice Cloning Online | ORYN Engine" />
-        <meta property="og:description" content="Try AI voice cloning for free. Upload audio, clone voices, and generate speech in 17 languages." />
+        <meta property="og:description" content="Try AI voice cloning with an authorized voice sample. Learn how it works, recording tips, limitations and responsible use." />
         <meta property="og:url" content="https://www.orynengine.com/voice-clone" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="AI Voice Cloning Online | ORYN Engine" />
-        <meta name="twitter:description" content="Try AI voice cloning for free — no signup needed." />
+        <meta name="twitter:description" content="Try AI voice cloning with an authorized voice sample, directly in your browser." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
@@ -375,7 +386,7 @@ export default function VoiceCloningLanding() {
             AI Voice Cloning Online
           </h1>
           <p className="mt-4 text-[15px] text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Upload a voice sample or pick from our demos, enter your text, and hear your cloned voice speak. Full quality in 17 languages — no signup needed.
+            Upload or record a voice sample you are authorized to use, or pick a synthetic sample voice, then enter your text and preview the result. Try voice cloning using the languages available in the public demonstration. Additional supported languages and usage limits are available within the full workspace.
           </p>
         </div>
       </section>
@@ -528,6 +539,18 @@ export default function VoiceCloningLanding() {
                     </>
                   )}
                 </div>
+
+                {voiceTab !== 'samples' && (
+                  <label className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-[12px] leading-relaxed text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consentGiven}
+                      onChange={(e) => setConsentGiven(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                    />
+                    <span>I confirm this is my own voice, or I have the speaker&apos;s explicit permission to clone it. I will not use the result for impersonation, fraud or misleading content.</span>
+                  </label>
+                )}
 
                 {/* Text Input */}
                 <div ref={textAreaRef} className="mb-5">
@@ -688,15 +711,31 @@ export default function VoiceCloningLanding() {
         </div>
       </section>
 
-      {/* ── Supported Languages ── */}
+      {/* ── Supported Languages and Limits (from src/config/productSpecs.js) ── */}
       <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/40">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Supported Languages</h2>
-          <p className="text-[15px] text-slate-600 mb-8">Clone a voice and generate speech in English or Hindi.</p>
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {LANGUAGES.map(lang => (
-              <span key={lang} className="px-4 py-2 rounded-xl bg-white border border-slate-200/80 text-[13px] font-medium text-slate-700 shadow-sm">{lang}</span>
-            ))}
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Supported Languages and Limits</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
+              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Public demonstration</h3>
+              <ul className="space-y-2 text-[13.5px] text-slate-600 leading-relaxed">
+                <li>Output language: {listNames(DEMO_LANGS)}</li>
+                <li>Reference audio: {listNames(VOICE_CLONE.inputFormats)} upload or in-browser recording, up to {formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and {VOICE_CLONE.maxUploadMB} MB</li>
+                <li>Script length: up to {VOICE_CLONE.maxCharsDemo} characters</li>
+                <li>Usage: {GUEST_DAILY_LIMITS.clone} generations per day in this browser</li>
+                <li>Output: preview only ({VOICE_CLONE.outputFormat} audio); download requires an account</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
+              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Registered workspace</h3>
+              <ul className="space-y-2 text-[13.5px] text-slate-600 leading-relaxed">
+                <li>Output languages ({REGISTERED_LANGS.length}): {listNames(REGISTERED_LANGS)}</li>
+                <li>Reference audio: same format and size limits as the demo</li>
+                <li>Script length: up to {VOICE_CLONE.maxCharsRegistered} characters per generation</li>
+                <li>Voice profiles and generated clips are saved to your project history</li>
+                <li>Download: {VOICE_CLONE.outputFormat} audio</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -704,16 +743,33 @@ export default function VoiceCloningLanding() {
       {/* ── How It Works ── */}
       <section className="py-16 px-6">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How AI Voice Cloning Works</h2>
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How voice cloning works</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-6">ORYN Engine processes an authorized voice recording to generate speech with similar vocal characteristics. The result depends on the quality of the reference recording, pronunciation, supported language and synthesis model.</p>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">In practice there are three steps. Your reference recording is uploaded to ORYN&apos;s processing server and cleaned. A voice profile is built from it. Your script is then synthesized with that profile and returned as a WAV file you can preview. In our own test on 18 December 2026, with a 17-second synthetic reference, uploading took about 3 seconds, building the profile about 5 seconds, and generating one sentence about 46 seconds. Times vary with script length, language and server load.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Step 1 — Upload a Voice Sample</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">To clone a voice online, start by uploading a short audio clip of the target voice. ORYN Engine&apos;s AI voice cloning model analyzes the unique vocal characteristics — tone, pitch, cadence, and pronunciation patterns — from as little as 10 seconds of clear speech. Our free voice cloning tool supports MP3 and WAV formats, making it easy to get started with any recording you already have. For the best results, use a clean recording with minimal background noise so the AI can accurately capture the speaker&apos;s natural voice signature.</p>
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 mb-10">
+            <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Real example</h3>
+            <p className="text-[12.5px] text-slate-500 mb-4">Both clips are genuine outputs from the ORYN backend. The reference is synthetic, so no real person&apos;s voice was cloned.</p>
+            <p className="text-[12.5px] font-medium text-slate-700 mb-1">{EVIDENCE_SAMPLES.cloneReference.label}</p>
+            <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneReference.src} className="w-full mb-4" />
+            <p className="text-[12.5px] font-medium text-slate-700 mb-1">Cloned output: &ldquo;{EVIDENCE_SAMPLES.cloneOutput.text}&rdquo;</p>
+            <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneOutput.src} className="w-full" />
+          </div>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Step 2 — Enter Text and Generate Speech</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">Once the voice is cloned, type or paste the text you want converted to speech. Our AI text-to-speech engine processes your input and generates high-quality audio that sounds like the cloned voice. ORYN supports 17 languages including English, Hindi, Gujarati, Spanish, French, German, Japanese, Korean, and more — with automatic language detection, so you can create multilingual voice content without switching tools. The AI voice generator handles natural prosody, sentence-level intonation, and contextual pauses to produce speech that sounds human rather than robotic.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Recording recommendations</h2>
+          <ul className="list-disc pl-5 space-y-2 text-[14.5px] text-slate-600 leading-[1.8] mb-10">
+            <li>Use a recording with one clearly audible speaker.</li>
+            <li>Minimize background music and environmental noise.</li>
+            <li>Avoid recordings containing overlapping conversations.</li>
+            <li>Use a recording that you own or have permission to use.</li>
+            <li>Preview the generated audio before using it in a published project.</li>
+          </ul>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Step 3 — Download and Use</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8]">Preview your generated voice clone in the browser and download the output audio file when you&apos;re satisfied. Use cloned voices for content creation, voiceovers, podcast intros, audiobook narration, e-learning modules, or personalized voice assistants. ORYN Engine is built for creators, marketers, and developers who need realistic AI-generated speech at scale. Every voice clone is processed securely, and your audio files are stored in your personal project history for easy access and re-generation.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Limitations</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-10">Voice cloning does not guarantee an exact reproduction of a person&apos;s voice. Generated speech may contain differences in pronunciation, pacing, tone and emotional expression. Names, abbreviations and mixed-language sentences are the most common sources of errors, so listen to the full clip before you use it.</p>
+
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Responsible use</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8]">Only upload your own voice or recordings for which you have explicit permission. Do not use generated voices for impersonation, fraud, harassment or misleading representations. When you upload or record a sample, the demo asks you to confirm that you have this permission before it is processed. Read the <Link to="/blog/voice-cloning-ethics-legal-guide" className="text-blue-600 hover:underline">voice cloning ethics guide</Link> and our <Link to="/terms" className="text-blue-600 hover:underline">Terms of Use</Link> for more detail.</p>
         </div>
       </section>
 
@@ -737,7 +793,7 @@ export default function VoiceCloningLanding() {
       <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-3">Explore More AI Tools</h2>
-          <p className="text-[15px] text-slate-500 text-center mb-10">Everything creators need — in one powerful studio.</p>
+          <p className="text-[15px] text-slate-500 text-center mb-10">Other tools available in the ORYN Engine workspace.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {CROSS_LINKS.map(s => (
               <Link key={s.to} to={s.to} className="group relative p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-200">
@@ -839,7 +895,7 @@ export default function VoiceCloningLanding() {
             </div>
             <p className="text-[13px] text-slate-500 mb-5">Create a free account to download your generated audio and unlock the full voice studio.</p>
             <div className="space-y-2.5 mb-6">
-              {['Download generated audio files', 'Save voice profiles to your library', 'Unlimited generations', 'Manage your projects'].map((b) => (
+              {['Download generated audio files', 'Save voice profiles to your library', `Choose from ${REGISTERED_LANGS.length} output languages`, 'Manage your projects'].map((b) => (
                 <div key={b} className="flex items-center gap-2.5">
                   <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                     <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
@@ -851,7 +907,7 @@ export default function VoiceCloningLanding() {
             <Link to="/register" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[14px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
               <UserPlus size={16} /> Create Free Account
             </Link>
-            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/login" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
+            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/register" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
           </div>
         </div>
       )}

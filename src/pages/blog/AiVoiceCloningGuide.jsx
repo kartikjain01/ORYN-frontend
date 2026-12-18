@@ -1,12 +1,13 @@
 import BlogPost from './BlogPost';
+import { VOICE_CLONE, cloneLanguageNames, listNames, formatSeconds } from '../../config/productSpecs';
 
 const meta = {
   slug: 'ai-voice-cloning-guide',
   title: 'AI Voice Cloning: Creator\'s Guide (2026)',
-  description: 'Learn how AI voice cloning works, its creative applications, and how to clone your own voice in minutes with ORYN Engine.',
+  description: 'How AI voice cloning works, where it is useful, what its limits are, and how to clone your own voice responsibly with ORYN Engine.',
   date: 'October 15, 2026',
   dateISO: '2026-10-15',
-  readTime: '8 min read',
+  readTime: '7 min read',
   category: 'Voice Cloning',
 };
 
@@ -14,109 +15,113 @@ export default function AiVoiceCloningGuide() {
   return (
     <BlogPost meta={meta}>
       <p>
-        AI voice cloning has transformed how creators produce content. Whether you're a YouTuber, podcaster,
-        game developer, or marketer, the ability to create a digital replica of any voice opens up incredible
-        creative possibilities — all without booking studio time or hiring voice actors for every project.
+        AI voice cloning lets creators generate new speech in a voice similar to a reference
+        recording. Used with permission, it can save a lot of re-recording. A narrator can fix a
+        mispronounced word in a tutorial, or update a course module, without setting up the
+        microphone again.
       </p>
 
       <h2>What Is AI Voice Cloning?</h2>
       <p>
-        Voice cloning uses deep learning models to analyze a sample of someone's speech and create a synthetic
-        version that sounds remarkably similar. Modern systems can capture not just the tone and pitch, but also
-        speaking style, cadence, and even emotional range.
+        Voice cloning uses a speech synthesis model that has been trained on many speakers. When you
+        give it a short reference recording, it estimates the characteristics of that voice, such as
+        pitch range, timbre and speaking style, and uses them when generating speech from new text.
       </p>
       <p>
-        Unlike traditional text-to-speech that sounds robotic, cloned voices maintain the natural warmth and
-        personality of the original speaker. The technology has advanced to the point where cloned speech is
-        often indistinguishable from real recordings.
+        The result is similar to the reference speaker, not an exact copy. Pronunciation, pacing,
+        tone and emotional expression can all differ from how the person would actually say the
+        line, and the quality of the reference recording has a large effect on the output.
       </p>
 
       <h2>How Does Voice Cloning Work?</h2>
-      <p>The process involves three key stages:</p>
       <ol>
         <li>
-          <strong>Audio Analysis</strong> — The AI model processes your voice sample, extracting features
-          like pitch contour, formant frequencies, speaking rate, and spectral characteristics.
+          <strong>Reference analysis</strong> — The system processes your recording and extracts a
+          compact representation of the voice, often called a speaker embedding or voice profile.
         </li>
         <li>
-          <strong>Model Training</strong> — A neural network learns to map these features into a voice
-          embedding — a compact representation of what makes your voice unique.
+          <strong>Synthesis</strong> — When you enter new text, the model generates speech
+          conditioned on that voice profile.
         </li>
         <li>
-          <strong>Synthesis</strong> — When you provide new text, the model generates speech using your
-          voice embedding, producing audio that sounds like you said those words.
+          <strong>Review</strong> — You listen to the result and adjust the script (punctuation,
+          spelling of names, sentence length) if something sounds wrong.
         </li>
       </ol>
-
-      <h2>Creative Applications</h2>
-      <h3>Content Creation</h3>
       <p>
-        Clone your own voice and generate voiceovers from scripts without re-recording. Perfect for
-        YouTube channels, online courses, and podcasts where you need consistent narration but don't
-        want to spend hours in front of a microphone.
+        Modern systems usually do not retrain a whole model for each voice. They adapt from a short
+        sample, which is why a clean minute of audio can be enough.
       </p>
 
-      <h3>Localization & Translation</h3>
+      <h2>Where Voice Cloning Is Useful</h2>
+      <h3>Corrections and Updates</h3>
       <p>
-        Create versions of your content in 17 languages — including English, Hindi, Spanish, French, German,
-        Japanese, and more — while keeping your original voice. This is a game-changer for multilingual
-        creators targeting global audiences.
+        Regenerate a sentence in your own voice when a script changes, instead of re-recording a
+        whole section.
+      </p>
+
+      <h3>Other Languages</h3>
+      <p>
+        In the ORYN Engine registered workspace, a cloned voice can generate speech
+        in {VOICE_CLONE.languagesRegistered.length} languages: {listNames(cloneLanguageNames('registered'))}.
+        The public demo generates English only. Results vary by language, so a native speaker should
+        review any non-English output before it is published.
       </p>
 
       <h3>Accessibility</h3>
       <p>
-        Help people who have lost their voice due to medical conditions retain their vocal identity.
-        Voice banking — recording and cloning a voice before surgery or illness — is becoming
-        increasingly common.
+        Voice banking, where someone records their voice in advance, can help people who expect to
+        lose the ability to speak keep a synthetic voice that resembles their own.
       </p>
 
-      <h3>Gaming & Interactive Media</h3>
+      <h3>Prototyping Dialogue</h3>
       <p>
-        Generate thousands of dialogue lines for game characters without booking voice actors for
-        every variation. Indie developers can now create fully voiced games on limited budgets.
+        Game and animation teams can use cloned or synthetic voices for temporary dialogue while a
+        script is still changing. They should still get the speaker&apos;s permission and agree
+        terms with them before using it in a final product.
       </p>
 
       <h2>How to Clone Your Voice with ORYN Engine</h2>
-      <p>
-        ORYN Engine makes voice cloning accessible to anyone. Here's how to get started:
-      </p>
       <ol>
         <li>
-          <strong>Record or upload a sample</strong> — You need just 30 seconds to 2 minutes of clear
-          speech. A quiet room and decent microphone make a big difference.
+          <strong>Record or upload a sample</strong> — Upload {listNames(VOICE_CLONE.inputFormats)} (up
+          to {formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and {VOICE_CLONE.maxUploadMB} MB), or record
+          in the browser. In practice, 30–60 seconds of clear speech from a single speaker is a good
+          starting point.
         </li>
         <li>
-          <strong>Let the AI process</strong> — ORYN Engine's model analyzes your recording and creates
-          your voice profile in under a minute.
+          <strong>Build the voice profile</strong> — ORYN processes the sample. Processing time
+          depends on the recording and on current server availability.
         </li>
         <li>
-          <strong>Generate speech</strong> — Type or paste any text, select your cloned voice, and
-          generate natural-sounding audio instantly.
+          <strong>Generate speech</strong> — Enter your text (up to {VOICE_CLONE.maxCharsRegistered} characters
+          per generation in the workspace, {VOICE_CLONE.maxCharsDemo} in the demo), choose the output
+          language and generate.
         </li>
         <li>
-          <strong>Edit and export</strong> — Use the built-in voice editor to fine-tune pacing, emphasis,
-          and emotion, then export in your preferred format.
+          <strong>Preview and download</strong> — Listen to the result in the browser. Registered
+          users can download the audio.
         </li>
       </ol>
 
-      <h2>Tips for the Best Results</h2>
+      <h2>Tips for Better Results</h2>
       <ul>
-        <li>Record in a quiet environment — background noise degrades clone quality significantly</li>
-        <li>Speak naturally at your normal pace — don't try to enunciate differently than usual</li>
-        <li>Include a range of emotions and sentence types in your sample</li>
-        <li>Use a good quality microphone — even a modern smartphone in a quiet room works well</li>
-        <li>Longer samples (1-2 minutes) produce more accurate clones than the minimum 30 seconds</li>
+        <li>Record in a quiet room. Background noise and room echo reduce clone quality.</li>
+        <li>Use a recording with one speaker only, with no music or overlapping voices.</li>
+        <li>Speak naturally, at your normal pace.</li>
+        <li>A modern smartphone held close to your mouth in a quiet room is usually better than a good microphone in an echoey room.</li>
+        <li>Check names, abbreviations and numbers in the output. These are the most common sources of errors.</li>
       </ul>
 
       <h2>Ethics and Responsible Use</h2>
       <p>
-        Voice cloning is a powerful technology that comes with responsibility. Always get explicit
-        consent before cloning someone else's voice. ORYN Engine includes safeguards and requires
-        consent verification for voice cloning to prevent misuse.
+        Only upload your own voice or recordings for which you have explicit permission. Do not use
+        generated voices for impersonation, fraud, harassment or misleading representations. If you
+        publish cloned speech, consider telling your audience that it is AI-generated.
       </p>
       <p>
-        The technology should be used to create, not to deceive. Responsible use ensures this
-        incredible tool remains available for legitimate creative and accessibility purposes.
+        For a longer discussion of consent and the law, read our{' '}
+        <a href="/blog/voice-cloning-ethics-legal-guide">voice cloning ethics and legal guide</a>.
       </p>
     </BlogPost>
   );

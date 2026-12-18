@@ -9,44 +9,49 @@ import {
 import LandingLayout from './LandingLayout';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
+import { CAPTIONS, CAPTION_STYLES as ALL_STYLES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, captionStyleNames, listNames, formatSeconds } from '../../config/productSpecs';
 
 const HF_CAPTION_SPACE = import.meta.env.VITE_HF_CAPTION_SPACE || 'https://kartikjain12345-oryn-caption-engine.hf.space';
 
-const CAPTION_STYLES = [
-  { id: 'hormozi', name: 'Hormozi', desc: 'Bold pop text with word emphasis', color: 'from-red-500 to-rose-600' },
-  { id: 'capcut', name: 'CapCut', desc: 'Clean white text with a cinematic feel', color: 'from-blue-500 to-indigo-600' },
-  { id: 'minimal', name: 'Minimal', desc: 'Small, subtle text overlay', color: 'from-slate-500 to-slate-700' },
-];
+const STYLE_COLORS = { hormozi: 'from-red-500 to-rose-600', capcut: 'from-blue-500 to-indigo-600', minimal: 'from-slate-500 to-slate-700' };
+const CAPTION_STYLES = ['hormozi', 'capcut', 'minimal'].map(id => {
+  const st = ALL_STYLES.find(x => x.id === id);
+  return { id, name: st.name, desc: st.desc, color: STYLE_COLORS[id] };
+});
+const ALL_STYLE_NAMES = captionStyleNames();
+const DEMO_STYLE_NAMES = captionStyleNames(true);
+const LANGS = listNames(CAPTIONS.languages.slice(1));
 
 const USE_CASES = [
-  { title: 'Social Media Reels', desc: 'Add engaging, animated captions to Instagram Reels, TikToks, and YouTube Shorts for maximum reach.', icon: '📱' },
-  { title: 'YouTube Videos', desc: 'Burn professional subtitles directly into your videos for viewers who watch without sound.', icon: '🎬' },
-  { title: 'Course Content', desc: 'Generate accurate captions for educational videos, making lessons accessible to all learners.', icon: '📚' },
-  { title: 'Podcast Clips', desc: 'Turn podcast highlights into captioned video clips ready for social media sharing.', icon: '🎙️' },
+  { title: 'Short-Form Video', desc: `Add styled captions to vertical clips up to ${formatSeconds(CAPTIONS.registered.maxDurationSeconds)} long, so viewers can follow along without sound.`, icon: '📱' },
+  { title: 'YouTube Videos', desc: 'Burn captions into short videos, or export an ASS subtitle file to use in your own editor.', icon: '🎬' },
+  { title: 'Course Content', desc: 'Caption short lesson clips, then review technical terms in the transcript before publishing.', icon: '📚' },
+  { title: 'Podcast Clips', desc: 'Caption short podcast highlights for sharing as video.', icon: '🎙️' },
 ];
 
 const FEATURES = [
-  { title: 'AI-Powered Transcription', desc: 'Automatic speech-to-text with support for English, Hindi, and Hinglish.' },
-  { title: '7 Caption Styles', desc: 'From clean minimal text to bold Hormozi-style pop captions, CapCut overlays, and cinematic templates.' },
-  { title: 'Transcript Editing', desc: 'Edit individual words in the generated transcript and re-render without re-uploading.' },
-  { title: 'MP4 & ASS Export', desc: 'Download with burned-in captions or export an ASS subtitle file for external editors.' },
+  { title: 'Automatic Transcription', desc: `Speech-to-text using ${CAPTIONS.transcriptionEngine}, with ${LANGS} or auto-detect.` },
+  { title: `${CAPTIONS.styleCount} Caption Styles`, desc: `${listNames(ALL_STYLE_NAMES)}. The demo includes ${listNames(DEMO_STYLE_NAMES)}.` },
+  { title: 'Transcript Editing', desc: 'In the registered workspace, correct individual words in the transcript and re-render without re-uploading.' },
+  { title: 'MP4 & ASS Export', desc: `Registered accounts can download ${listNames(CAPTIONS.exportFormatsRegistered)}.` },
 ];
 
 const FAQS = [
-  { q: 'What video formats are supported?', a: 'ORYN Engine accepts MP4, WebM, and MOV files up to 2 minutes long and 50 MB in size.' },
+  { q: 'What video formats and sizes are supported?', a: `${listNames(CAPTIONS.inputFormats)}. Public demonstration: videos up to ${formatSeconds(CAPTIONS.demo.maxDurationSeconds)} and ${CAPTIONS.demo.maxUploadMB} MB. Registered workspace: videos up to ${formatSeconds(CAPTIONS.registered.maxDurationSeconds)} and ${CAPTIONS.registered.maxUploadMB} MB.` },
   { q: 'Is this a subtitle generator or a social media caption writer?', a: 'This is a video subtitle and caption generator. It transcribes speech in your video and burns styled captions directly onto the footage — not a social media post caption tool.' },
-  { q: 'Which languages are supported?', a: 'The engine auto-detects English, Hindi, and Hinglish in your video.' },
+  { q: 'Which languages are supported?', a: `${LANGS}. The demo uses auto-detect; in the workspace you can also select the language manually. In our test, auto-detect on a clip mixing an English and a Hindi sentence transcribed only the English sentence, so choose the language manually for mixed-language videos.` },
+  { q: 'How accurate are the captions?', a: 'Automatic transcription accuracy depends on audio clarity, background noise, accents, overlapping speech and the supported transcription language. Generated captions should be reviewed before publication.' },
   { q: 'Can I edit the captions after they are generated?', a: 'Transcript editing and re-rendering are available after creating a free account.' },
   { q: 'What export options are available?', a: 'The demo lets you preview your captioned video. Create a free account to download MP4 files and export ASS subtitles.' },
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Voice Cloning', to: '/voice-clone', desc: 'Clone any voice from a short audio sample and generate speech in 17 languages.', icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
-  { name: 'AI Text to Speech', to: '/text-to-speech', desc: 'Turn text into natural-sounding speech with 13 AI voices in English and Hindi.', icon: Waves, color: 'from-amber-500 to-orange-600' },
-  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Remove background noise and enhance recordings with AI-powered processing.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
+  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. The demo outputs English; the workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
+  { name: 'AI Text to Speech', to: '/text-to-speech', desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices in English and Hindi.`, icon: Waves, color: 'from-amber-500 to-orange-600' },
+  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in recorded speech and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
 ];
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_FILE_SIZE = CAPTIONS.demo.maxUploadMB * 1024 * 1024;
 
 export default function CaptionGenerationLanding() {
   const [file, setFile] = useState(null);
@@ -152,14 +157,26 @@ export default function CaptionGenerationLanding() {
   }, [guideStep, generateComplete]);
 
   const validateAndSetFile = useCallback((f) => {
-    if (f.size > MAX_FILE_SIZE) { showToast(`File too large (${(f.size / 1024 / 1024).toFixed(0)} MB). Max 50 MB.`); return; }
-    setFile(f); setFileName(f.name); setVideoPreviewUrl(URL.createObjectURL(f)); setGenerateComplete(false); setGenerateProgress(0); setGenerateStatus('');
+    if (f.size > MAX_FILE_SIZE) { showToast(`File too large (${(f.size / 1024 / 1024).toFixed(0)} MB). Max ${CAPTIONS.demo.maxUploadMB} MB.`); return; }
+    const url = URL.createObjectURL(f);
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => {
+      if (isFinite(v.duration) && v.duration > CAPTIONS.demo.maxDurationSeconds) {
+        showToast(`Video too long. Max ${formatSeconds(CAPTIONS.demo.maxDurationSeconds)}.`);
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setFile(f); setFileName(f.name); setVideoPreviewUrl(url); setGenerateComplete(false); setGenerateProgress(0); setGenerateStatus('');
+    };
+    v.onerror = () => { setFile(f); setFileName(f.name); setVideoPreviewUrl(url); setGenerateComplete(false); setGenerateProgress(0); setGenerateStatus(''); };
+    v.src = url;
   }, [showToast]);
 
   const handleGenerate = async () => {
     if (isGenerating || !canGenerate) return;
     if (!canUseGuest('caption')) {
-      showToast('Daily free limit reached. Sign up for unlimited access.');
+      showToast('Daily free limit reached. Create a free account to continue.');
       setShowLoginModal(true);
       return;
     }
@@ -280,15 +297,15 @@ export default function CaptionGenerationLanding() {
     <LandingLayout>
       <Helmet>
         <title>AI Caption Generator for Videos | ORYN Engine</title>
-        <meta name="description" content="Add styled captions to your videos with ORYN Engine. Choose from 3 caption styles with auto language detection — free, no signup." />
+        <meta name="description" content={`Transcribe speech in short videos and apply caption styles. Compare demo and workspace limits, the ${CAPTIONS.styleCount} supported styles, export formats and caption accuracy factors.`} />
         <link rel="canonical" href="https://www.orynengine.com/caption-generation" />
         <meta property="og:title" content="AI Caption Generator for Videos | ORYN Engine" />
-        <meta property="og:description" content="Add styled captions to your videos with ORYN Engine. AI-powered transcription with customizable caption styles." />
+        <meta property="og:description" content="Automatic transcription and timed, styled captions for short videos, with a transcript you can review and correct." />
         <meta property="og:url" content="https://www.orynengine.com/caption-generation" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="AI Caption Generator for Videos | ORYN Engine" />
-        <meta name="twitter:description" content="Add styled captions to your videos with ORYN Engine." />
+        <meta name="twitter:description" content="Automatic transcription and styled captions for short videos." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
@@ -317,8 +334,13 @@ export default function CaptionGenerationLanding() {
             AI Caption Generator for Videos
           </h1>
           <p className="mt-4 text-[15px] text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Upload a video, pick a caption style, and let AI transcribe and burn styled captions onto your footage. 3 styles, auto language detection — no signup needed.
+            ORYN Engine automatically transcribes spoken audio and creates timed captions for supported video formats. Users can select available styles, preview the output and correct transcription errors using supported editing features.
           </p>
+          {CAPTIONS.renderingNotice && (
+            <p role="status" className="mt-4 mx-auto max-w-xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
+              Service notice: caption video rendering is currently experiencing errors and may fail. We are working on a fix. Transcription is not affected.
+            </p>
+          )}
         </div>
       </section>
 
@@ -530,15 +552,30 @@ export default function CaptionGenerationLanding() {
       <section className="py-16 px-6">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How AI Caption Generation Works</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">The audio track of your video is transcribed with {CAPTIONS.transcriptionEngine}, an open-source speech recognition engine, producing word-level timings. Those timings are turned into an ASS subtitle file using the caption style you choose, and FFmpeg burns the captions into a new MP4. In the registered workspace you can edit the transcript and render again without re-uploading.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">AI Speech-to-Text Transcription</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">ORYN Engine&apos;s AI caption generator starts by analyzing the audio track of your uploaded video using state-of-the-art automatic speech recognition. The AI transcription engine accurately converts spoken words to text, handling natural speech patterns, varied accents, and multiple languages including English, Hindi, and Hinglish. Unlike basic subtitle generators, our AI understands context and punctuation, producing clean transcripts that require minimal manual editing — saving hours of manual captioning work.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Caption accuracy</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">Automatic transcription accuracy depends on audio clarity, background noise, accents, overlapping speech and the supported transcription language. Generated captions should be reviewed before publication. In our own test on 18 December 2026, a clip containing one English sentence followed by one Hindi sentence was transcribed in auto-detect mode: the English sentence was transcribed correctly (with &ldquo;ORYN&rdquo; spelled &ldquo;Orin&rdquo;), but the Hindi sentence was missing from the output. For mixed-language videos, select the language manually and check the transcript.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Professional Caption Styles</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">Choose from seven professionally designed caption templates — CapCut, Hormozi, Minimal, Podcast, Cinematic, Glass, and Reveal — each crafted for different content styles. Whether you&apos;re creating TikTok videos, YouTube shorts, Instagram reels, or professional presentations, there&apos;s a style that matches your brand. Customize font size, text color, highlight color, word count per caption, and positioning. Our auto caption generator renders the styled text directly onto your video, producing a ready-to-upload MP4 file with burned-in subtitles.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Caption styles</h2>
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 mb-8">
+            <table className="w-full text-left text-[13.5px] text-slate-600">
+              <thead className="bg-slate-50 text-slate-800"><tr><th className="p-3 font-semibold">Style</th><th className="p-3 font-semibold">Look</th><th className="p-3 font-semibold">Available in</th></tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                {ALL_STYLES.map(st => (
+                  <tr key={st.id}><td className="p-3 font-medium text-slate-800">{st.name}</td><td className="p-3">{st.desc}</td><td className="p-3">{st.demo ? 'Demo and workspace' : 'Workspace only'}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Edit, Re-Render, and Export</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8]">After generating captions, review and edit every word in the transcript editor. Fix any misheard words, adjust timing, or change phrasing — then re-render the video with your corrections without re-uploading the original file. Signed-up users can rotate videos, manage multiple caption projects, and download both the captioned video and ASS subtitle files. ORYN&apos;s free online caption generator supports videos up to 2 minutes and 200 MB, making it perfect for social media clips, promotional videos, educational content, and short-form video production.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Limits and supported output formats</h2>
+          <ul className="list-disc pl-5 space-y-2 text-[14.5px] text-slate-600 leading-[1.8]">
+            <li>Input formats: {listNames(CAPTIONS.inputFormats)}.</li>
+            <li>Public demonstration: videos up to {formatSeconds(CAPTIONS.demo.maxDurationSeconds)} and {CAPTIONS.demo.maxUploadMB} MB, {CAPTIONS.demoStyleCount} styles, auto-detect language, {GUEST_DAILY_LIMITS.caption} videos per day in this browser, preview only.</li>
+            <li>Registered workspace: videos up to {formatSeconds(CAPTIONS.registered.maxDurationSeconds)} and {CAPTIONS.registered.maxUploadMB} MB, all {CAPTIONS.styleCount} styles, manual language selection, font, colour, position and word-count options, and transcript editing.</li>
+            <li>Downloads (registered): {listNames(CAPTIONS.exportFormatsRegistered)}.</li>
+          </ul>
         </div>
       </section>
 
@@ -577,7 +614,7 @@ export default function CaptionGenerationLanding() {
       <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-3">Explore More AI Tools</h2>
-          <p className="text-[15px] text-slate-500 text-center mb-10">Everything creators need — in one powerful studio.</p>
+          <p className="text-[15px] text-slate-500 text-center mb-10">Other tools available in the ORYN Engine workspace.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {CROSS_LINKS.map(s => (
               <Link key={s.to} to={s.to} className="group relative p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-200">
@@ -679,7 +716,7 @@ export default function CaptionGenerationLanding() {
             </div>
             <p className="text-[13px] text-slate-500 mb-5">Create a free account to download your captioned video and unlock the full caption studio.</p>
             <div className="space-y-2.5 mb-6">
-              {['Download captioned videos', 'Edit transcripts and re-render', 'All 3 caption styles', 'Export MP4 & ASS files'].map((b) => (
+              {['Download captioned videos', 'Edit transcripts and re-render', `All ${CAPTIONS.styleCount} caption styles`, 'Export MP4 & ASS files'].map((b) => (
                 <div key={b} className="flex items-center gap-2.5">
                   <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                     <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
@@ -691,7 +728,7 @@ export default function CaptionGenerationLanding() {
             <Link to="/register" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[14px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
               <UserPlus size={16} /> Create Free Account
             </Link>
-            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/login" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
+            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/register" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
           </div>
         </div>
       )}

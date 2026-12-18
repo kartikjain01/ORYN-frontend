@@ -773,7 +773,7 @@ export default function TextToSpeechPage() {
                 </div>
                 <div className="p-3 sm:p-4 rounded-xl bg-blue-50/60 border border-blue-100/60">
                   <p className="font-semibold text-slate-800 mb-1">2. Configure Settings</p>
-                  <p>Adjust speed to match your desired output. Audio is exported as high-quality WAV.</p>
+                  <p>Choose a voice that matches the language of your script. Generated audio is delivered as a WAV file.</p>
                 </div>
                 <div className="p-3 sm:p-4 rounded-xl bg-blue-50/60 border border-blue-100/60">
                   <p className="font-semibold text-slate-800 mb-1">3. Generate & Export</p>

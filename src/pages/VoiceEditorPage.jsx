@@ -279,7 +279,7 @@ export default function VoiceEditorPage() {
     <main className="flex-1 overflow-y-auto">
       <Helmet>
         <title>AI Voice Editor & Audio Enhancer | ORYN Engine</title>
-        <meta name="description" content="Enhance voice recordings with ORYN Engine. Remove background noise, trim audio, and polish recordings with AI-powered processing." />
+        <meta name="description" content="Reduce background noise in voice recordings with ORYN Engine. Trim audio, choose a processing mode and compare the result with the original." />
         <link rel="canonical" href="https://www.orynengine.com/voice-editor" />
       </Helmet>
       {toast && (
@@ -528,11 +528,11 @@ export default function VoiceEditorPage() {
                 </div>
               )}
 
-              {/* Smart Trim */}
+              {/* Final Polish — sent to the backend as youtube_polish */}
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[13px] font-semibold text-slate-800">Smart Trim</p>
-                  <p className="text-[11px] text-slate-400">Auto-remove repeated takes</p>
+                  <p className="text-[13px] font-semibold text-slate-800">Final Polish</p>
+                  <p className="text-[11px] text-slate-400">Extra presence, compression and loudness pass</p>
                 </div>
                 <button onClick={() => setEnableSmartTrim(!enableSmartTrim)}
                   className={`relative w-10 h-[22px] rounded-full transition-all duration-200 ${enableSmartTrim ? 'bg-blue-500' : 'bg-slate-300'}`}>
@@ -750,7 +750,7 @@ export default function VoiceEditorPage() {
                 </div>
                 <div className="p-3 sm:p-4 rounded-xl bg-blue-50/60 border border-blue-100/60">
                   <p className="font-semibold text-slate-800 mb-1">2. Configure Processing</p>
-                  <p>Enable noise removal and choose a processing mode. Enable audio polishing for premium enhancement.</p>
+                  <p>Enable noise removal and choose a processing mode. Turn on Final Polish for an extra presence, compression and loudness pass.</p>
                 </div>
                 <div className="p-3 sm:p-4 rounded-xl bg-blue-50/60 border border-blue-100/60">
                   <p className="font-semibold text-slate-800 mb-1">3. Process & Export</p>

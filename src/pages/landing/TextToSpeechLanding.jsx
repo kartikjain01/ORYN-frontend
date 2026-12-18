@@ -10,43 +10,45 @@ import LandingLayout from './LandingLayout';
 import { gradioCall, gradioFileUrl } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
+import { TTS, TTS_VOICES, TTS_DEMO_VOICE_IDS, VOICE_CLONE, GUEST_DAILY_LIMITS, EVIDENCE_SAMPLES, LANGUAGE_NAMES, listNames } from '../../config/productSpecs';
 
 const HF_SPACE = import.meta.env.VITE_HF_ORYN_SPACE || 'https://kartikjain12345-oryn-voice-gen.hf.space';
 
-const VOICES = [
-  { id: 'michael', name: 'Michael', tag: 'Male · English', color: 'from-blue-500 to-indigo-600', audio: '/audio/sample-james.mp3' },
-  { id: 'bella', name: 'Bella', tag: 'Female · English', color: 'from-rose-400 to-pink-600', audio: '/audio/sample-aria.mp3' },
-  { id: 'omega', name: 'Omega', tag: 'Male · Hindi', color: 'from-amber-500 to-orange-600', audio: '/audio/sample-rohan.mp3' },
-  { id: 'alpha', name: 'Alpha', tag: 'Female · Hindi', color: 'from-cyan-500 to-blue-600', audio: '/audio/sample-aria.mp3' },
-];
+/* Preview clips are real outputs of each voice from the ORYN backend. */
+const VOICE_COLORS = ['from-blue-500 to-indigo-600', 'from-rose-400 to-pink-600', 'from-amber-500 to-orange-600', 'from-cyan-500 to-blue-600'];
+const VOICES = TTS_DEMO_VOICE_IDS.map((id, i) => {
+  const v = TTS_VOICES.find(x => x.id === id);
+  return { id, name: v.name, lang: v.language, tag: `${v.gender} · ${LANGUAGE_NAMES[v.language]}`, color: VOICE_COLORS[i], audio: `/audio/preview-${id}.mp3` };
+});
 
-const SAMPLE_TEXT = 'Welcome to ORYN Engine, the next generation AI voice studio. This sample demonstrates what natural AI-generated speech sounds like with our advanced synthesis technology.';
-const MAX_TEXT = 300;
+const SAMPLE_TEXT = 'Welcome to ORYN Engine. This sample shows what the selected AI voice sounds like. Edit this text to hear your own script.';
+const MAX_TEXT = TTS.maxCharsDemo;
 
 const USE_CASES = [
   { title: 'Video Narration', desc: 'Generate voiceovers for YouTube videos, tutorials, and social media content without a recording session.', icon: '🎬' },
-  { title: 'Podcast Intros', desc: 'Create consistent intro and outro audio for your podcast episodes in seconds.', icon: '🎙️' },
-  { title: 'E-Learning', desc: 'Produce narrated lessons and training materials at scale across multiple voices.', icon: '📚' },
+  { title: 'Podcast Intros', desc: 'Create a consistent intro and outro for podcast episodes, and regenerate them when the script changes.', icon: '🎙️' },
+  { title: 'E-Learning', desc: 'Draft narration for lessons and presentations, then review pronunciation of technical terms before publishing.', icon: '📚' },
   { title: 'Accessibility', desc: 'Convert written content to audio for visually impaired audiences or on-the-go listening.', icon: '♿' },
 ];
 
-const AVAILABLE_VOICES = {
-  English: ['Bella', 'Sarah', 'Nova', 'Sky', 'Michael', 'Echo', 'Adam', 'Eric', 'Liam'],
-  Hindi: ['Omega', 'Psi', 'Alpha', 'Beta'],
-};
+const AVAILABLE_VOICES = TTS.languages.reduce((acc, code) => {
+  acc[LANGUAGE_NAMES[code]] = TTS_VOICES.filter(v => v.language === code).map(v => v.name);
+  return acc;
+}, {});
+const DEMO_VOICE_NAMES = VOICES.map(v => v.name);
 
 const FAQS = [
-  { q: 'What languages does the text-to-speech tool support?', a: 'The free demo includes 4 AI voices in English and Hindi. Create a free account to access all 13 voices.' },
-  { q: 'What is the maximum text length?', a: 'The free demo supports up to 300 characters per generation. Sign up for longer text and file upload support.' },
-  { q: 'Can I download the generated audio?', a: 'The demo lets you preview generated speech. Create a free account to download your audio files.' },
-  { q: 'How many voices are available?', a: 'The demo includes 4 voices. Create a free account to access all 13 voices across English and Hindi.' },
-  { q: 'Is there a cost to use the tool?', a: 'The demo is completely free with no signup. Create a free account for additional features and higher limits.' },
+  { q: 'What languages does the text-to-speech tool support?', a: `English and Hindi. Choose a voice for the language of your script; pronunciation quality may vary depending on the selected voice and language.` },
+  { q: 'What is the maximum text length?', a: `The free demo supports up to ${TTS.maxCharsDemo} characters per generation. The registered workspace supports up to ${TTS.maxCharsRegistered.toLocaleString()} characters and .txt file upload.` },
+  { q: 'Can I download the generated audio?', a: `The demo lets you preview generated speech. Create a free account to download your audio as a ${TTS.outputFormat} file.` },
+  { q: 'How many voices are available?', a: `The demo includes ${TTS.demoVoiceCount} voices (${listNames(DEMO_VOICE_NAMES)}). A free account gives access to all ${TTS.voiceCount}: ${TTS.englishVoiceCount} English and ${TTS.hindiVoiceCount} Hindi.` },
+  { q: 'Is there a cost to use the tool?', a: `No. The demo is free without an account (${GUEST_DAILY_LIMITS.tts} generations per day in one browser), and the registered workspace is free. Paid plans have not launched.` },
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Voice Cloning', to: '/voice-clone', desc: 'Clone any voice from a short audio sample and generate speech in 17 languages.', icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
-  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Remove background noise and enhance recordings with AI-powered processing.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
-  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Auto-generate styled captions and burn subtitles directly onto your video.', icon: Captions, color: 'from-violet-500 to-purple-600' },
+  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. The demo outputs English; the workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
+  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in recorded speech and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
+  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style.', icon: Captions, color: 'from-violet-500 to-purple-600' },
 ];
 
 export default function TextToSpeechLanding() {
@@ -121,7 +123,7 @@ export default function TextToSpeechLanding() {
     { ref: textAreaRef, title: 'Your Text is Ready', desc: "We've pre-filled a sample script. Feel free to edit it or paste your own.", position: 'bottom' },
     { ref: actionBtnRef, title: 'Generate Speech', desc: "Hit this button and your text will be converted to speech instantly.", position: 'top' },
     { ref: outputPanelRef, title: 'Get Your Audio', desc: 'Preview the result here, then download. Sign up to save projects.', position: 'left' },
-    { ref: ctaBtnRef, title: 'Ready for More?', desc: 'Sign up for free to access all 13 voices, save projects, and export in multiple formats.', position: 'top' },
+    { ref: ctaBtnRef, title: 'Ready for More?', desc: `Sign up for free to access all ${TTS.voiceCount} voices, save projects, and download ${TTS.outputFormat} audio.`, position: 'top' },
   ];
 
   const canAdvanceGuide = guideStep === 0 ? voiceReady : guideStep === 2 ? false : true;
@@ -175,7 +177,7 @@ export default function TextToSpeechLanding() {
   const handleGenerate = async () => {
     if (isGenerating || !canGenerate) return;
     if (!canUseGuest('tts')) {
-      showToast(`Daily free limit reached (${guestUsageLeft('tts')} left). Sign up for unlimited access.`);
+      showToast(`Daily free limit reached (${guestUsageLeft('tts')} left). Sign up for a free account to continue.`);
       setShowLoginModal(true);
       return;
     }
@@ -188,7 +190,7 @@ export default function TextToSpeechLanding() {
       setGenerateStatus('Synthesizing voice...');
 
       const resultData = await gradioCall(HF_SPACE, 'generate_tts', [
-        text.replace(/\n/g, ' '), selectedVoice, 'guest', 'en',
+        text.replace(/\n/g, ' '), selectedVoice, 'guest', VOICES.find(v => v.id === selectedVoice)?.lang || 'en',
       ]);
 
       setGenerateProgress(85);
@@ -233,15 +235,15 @@ export default function TextToSpeechLanding() {
     <LandingLayout>
       <Helmet>
         <title>AI Text to Speech Generator | ORYN Engine</title>
-        <meta name="description" content="Turn text into natural-sounding speech with ORYN Engine. Try 4 AI voices in English and Hindi for free — no signup required." />
+        <meta name="description" content={`Convert written scripts into English or Hindi speech. Try ${TTS.demoVoiceCount} AI voices free, learn how to choose a voice, prepare a script and understand generation limits.`} />
         <link rel="canonical" href="https://www.orynengine.com/text-to-speech" />
         <meta property="og:title" content="AI Text to Speech Generator | ORYN Engine" />
-        <meta property="og:description" content="Turn text into natural-sounding speech with ORYN Engine. Explore AI voice generation for narration, videos, and voiceovers." />
+        <meta property="og:description" content="Convert written scripts into spoken audio for narration, lessons and presentations using supported AI voices." />
         <meta property="og:url" content="https://www.orynengine.com/text-to-speech" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="AI Text to Speech Generator | ORYN Engine" />
-        <meta name="twitter:description" content="Turn text into natural-sounding speech with ORYN Engine." />
+        <meta name="twitter:description" content="Convert written scripts into spoken audio using supported AI voices." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
@@ -270,7 +272,7 @@ export default function TextToSpeechLanding() {
             AI Text to Speech Generator
           </h1>
           <p className="mt-4 text-[15px] text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Convert any text into natural-sounding speech. Choose from 4 AI voices in English and Hindi, and download high-quality audio — no signup needed.
+            Convert written scripts into spoken audio using supported AI voices. Try {TTS.demoVoiceCount} English and Hindi voices here without an account; preview the result and adjust your script when necessary.
           </p>
         </div>
       </section>
@@ -469,7 +471,7 @@ export default function TextToSpeechLanding() {
       <section className="py-20 px-6">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl font-bold text-slate-900 mb-4">Ready for the Full Experience?</h2>
-          <p className="text-[15px] text-slate-600 mb-8">Sign up to access all 13 voices, save projects, and download your generated audio.</p>
+          <p className="text-[15px] text-slate-600 mb-8">Sign up to access all {TTS.voiceCount} voices, save projects, and download your generated audio.</p>
           <Link ref={ctaBtnRef} to="/register" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[15px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
             Get Started Free <ArrowRight size={16} />
           </Link>
@@ -480,23 +482,50 @@ export default function TextToSpeechLanding() {
       <section className="py-16 px-6">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How AI Text to Speech Works</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">You choose a language and voice, enter a script, and ORYN Engine sends it to its speech synthesis server. The server returns a {TTS.outputFormat} audio file that you can preview in the browser. Generate audio using supported AI speech synthesis models, then generate narration that can be reviewed and edited for your project.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Natural-Sounding AI Voices</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">ORYN Engine offers 13 distinct AI text-to-speech voices, each trained to deliver realistic, human-like speech. Unlike traditional TTS tools that sound flat and robotic, our AI voice generator uses deep learning models to produce natural intonation, proper sentence rhythm, and contextual emphasis. Whether you need a professional narrator voice for your YouTube videos, a warm conversational tone for podcasts, or a clear instructional voice for e-learning courses, our free text-to-speech tool delivers studio-quality results instantly.</p>
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 mb-10">
+            <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Real output examples</h3>
+            <p className="text-[12.5px] text-slate-500 mb-4">Generated with the ORYN backend on 18 December 2026. End-to-end time, including the server queue, was about 18 seconds for the English clip and 13 seconds for the Hindi clip.</p>
+            {[EVIDENCE_SAMPLES.ttsEnglish, EVIDENCE_SAMPLES.ttsHindi].map(sm => (
+              <div key={sm.src} className="mb-4 last:mb-0">
+                <p className="text-[12.5px] font-medium text-slate-700 mb-1">{sm.language} · {sm.voice}: &ldquo;{sm.text}&rdquo;</p>
+                <audio controls preload="none" src={sm.src} className="w-full" />
+              </div>
+            ))}
+          </div>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Multilingual Speech Generation</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">Generate AI speech in English and Hindi with automatic language detection. ORYN&apos;s text-to-speech engine intelligently identifies the language of your input text and applies the correct pronunciation model — no manual configuration required. This makes it ideal for creating bilingual content, Hindi voiceovers, English narration, or mixed-language scripts common in Indian media production. The AI handles Hinglish naturally, switching between languages mid-sentence just like a native speaker would.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Choosing a voice</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">Select a supported voice based on the language and intended purpose of your recording. Preview the generated audio to determine whether the pronunciation, tone and pacing are suitable. English voices are designed for English scripts and Hindi voices for Hindi scripts; pronunciation quality may vary depending on the selected voice and language.</p>
 
-          <h3 className="text-[17px] font-semibold text-slate-800 mb-2">Per-Sentence Prosody Control</h3>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8]">Fine-tune how your AI-generated speech sounds with per-sentence prosody controls. Adjust speed, pitch, and emphasis at the sentence level to match the exact tone your content needs. This feature sets ORYN apart from basic online text-to-speech converters — you get granular control over the final output without editing audio manually. Combined with our multi-threaded generation pipeline and crossfade audio stitching, even long-form text converts to seamless, broadcast-ready audio in seconds.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Preparing your script</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">Use clear punctuation and divide long passages into manageable sections. Review unusual names, abbreviations and technical terms, as these may require pronunciation adjustments. Line breaks are treated as spaces, so use full stops and commas to create pauses.</p>
+
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Generation limitations</h2>
+          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-10">Speech synthesis may not accurately reproduce every accent, emotional expression or pronunciation. Processing time depends on the text length, model and service availability. Preview generated speech and adjust your script when necessary.</p>
+
+          <h2 className="text-xl font-bold text-slate-900 mb-4">Supported languages and limits</h2>
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80">
+            <table className="w-full text-left text-[13.5px] text-slate-600">
+              <thead className="bg-slate-50 text-slate-800"><tr><th className="p-3 font-semibold"></th><th className="p-3 font-semibold">Free demo</th><th className="p-3 font-semibold">Registered account</th></tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr><td className="p-3 font-medium text-slate-800">Voices</td><td className="p-3">{TTS.demoVoiceCount} ({listNames(DEMO_VOICE_NAMES)})</td><td className="p-3">{TTS.voiceCount} ({TTS.englishVoiceCount} English, {TTS.hindiVoiceCount} Hindi)</td></tr>
+                <tr><td className="p-3 font-medium text-slate-800">Languages</td><td className="p-3" colSpan={2}>{listNames(TTS.languages.map(c => LANGUAGE_NAMES[c]))}</td></tr>
+                <tr><td className="p-3 font-medium text-slate-800">Maximum input</td><td className="p-3">{TTS.maxCharsDemo} characters</td><td className="p-3">{TTS.maxCharsRegistered.toLocaleString()} characters, or a .txt file up to {TTS.maxTxtUploadKB} KB</td></tr>
+                <tr><td className="p-3 font-medium text-slate-800">Usage</td><td className="p-3">{GUEST_DAILY_LIMITS.tts} generations per day in this browser</td><td className="p-3">No daily demo cap</td></tr>
+                <tr><td className="p-3 font-medium text-slate-800">Download</td><td className="p-3">Preview only</td><td className="p-3">{TTS.outputFormat} audio</td></tr>
+                <tr><td className="p-3 font-medium text-slate-800">Speech controls</td><td className="p-3" colSpan={2}>{listNames(TTS.controls)} selection</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       {/* Available Voices */}
       <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/40">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-6">13 AI Voices Available</h2>
-          <p className="text-[15px] text-slate-600 text-center mb-8">Choose from a variety of natural-sounding voices across English and Hindi.</p>
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-6">{TTS.voiceCount} AI Voices Available</h2>
+          <p className="text-[15px] text-slate-600 text-center mb-8">All voices are available in the registered workspace. The demo includes {listNames(DEMO_VOICE_NAMES)}.</p>
           {Object.entries(AVAILABLE_VOICES).map(([lang, voices]) => (
             <div key={lang} className="mb-6 last:mb-0">
               <h3 className="text-[15px] font-semibold text-slate-800 mb-3">{lang} ({voices.length} voices)</h3>
@@ -530,7 +559,7 @@ export default function TextToSpeechLanding() {
       <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-3">Explore More AI Tools</h2>
-          <p className="text-[15px] text-slate-500 text-center mb-10">Everything creators need — in one powerful studio.</p>
+          <p className="text-[15px] text-slate-500 text-center mb-10">Other tools available in the ORYN Engine workspace.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {CROSS_LINKS.map(s => (
               <Link key={s.to} to={s.to} className="group relative p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-0.5 transition-all duration-200">
@@ -633,7 +662,7 @@ export default function TextToSpeechLanding() {
             </div>
             <p className="text-[13px] text-slate-500 mb-5">Create a free account to download your generated audio and unlock the full voice studio.</p>
             <div className="space-y-2.5 mb-6">
-              {['Download generated audio files', 'Access all 13 AI voices', 'Save projects to your library', 'Longer text and batch generation'].map((b) => (
+              {['Download generated audio files', `Access all ${TTS.voiceCount} AI voices`, 'Save projects to your library', `Up to ${TTS.maxCharsRegistered.toLocaleString()} characters per generation`].map((b) => (
                 <div key={b} className="flex items-center gap-2.5">
                   <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                     <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
@@ -645,7 +674,7 @@ export default function TextToSpeechLanding() {
             <Link to="/register" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[14px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
               <UserPlus size={16} /> Create Free Account
             </Link>
-            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/login" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
+            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/register" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
           </div>
         </div>
       )}

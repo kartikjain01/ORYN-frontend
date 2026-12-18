@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useProfile } from "../../context/ProfileContext";
 import ContactSupportSection from "../home/ContactSupportSection";
+import { TTS, CAPTIONS, AVAILABLE_TOOL_COUNT } from "../../config/productSpecs";
 
 const navItems = [
   { name: 'Features', sectionId: 'features', type: 'scroll' },
@@ -34,6 +35,14 @@ export default function Navbar({ user }) {
   const [showAbout, setShowAbout] = useState(false);
   const [showContact, setShowContact] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  /* Panel bodies mount on first open only. Until then the closed panels
+     contribute no text to the page, so every route's HTML is led by its
+     own content instead of the same repeated About/Feedback copy. The
+     shells stay mounted, so the slide-in/out transitions are unchanged. */
+  const [aboutMounted, setAboutMounted] = useState(false);
+  const [contactMounted, setContactMounted] = useState(false);
+  if (showAbout && !aboutMounted) setAboutMounted(true);
+  if (showContact && !contactMounted) setContactMounted(true);
   const [hoveredNav, setHoveredNav] = useState(null);
 
   /* What the bar is currently sitting on top of. `tone` picks the glass
@@ -492,6 +501,7 @@ export default function Navbar({ user }) {
           <div className="absolute right-[-40px] top-[-40px] h-[220px] w-[220px] rounded-full bg-blue-500/15 blur-[90px]" />
           <div className="absolute right-[120px] top-[80px] h-[160px] w-[160px] rounded-full bg-indigo-500/12 blur-[80px]" />
 
+          {aboutMounted && (
           <div className="relative z-10 flex h-full flex-col">
             <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 sm:px-8">
               <div>
@@ -503,9 +513,8 @@ export default function Navbar({ user }) {
                   About Our Platform
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-white/55">
-                  A premium voice AI workspace for creators to clone voices,
-                  generate natural speech, and edit audio with a modern, fast,
-                  and simple experience.
+                  A browser-based AI workspace for voice cloning, text-to-speech,
+                  audio enhancement and video captioning.
                 </p>
               </div>
 
@@ -522,27 +531,31 @@ export default function Navbar({ user }) {
 
               {/* MISSION */}
               <div className="mb-8 rounded-3xl border border-white/10 bg-gradient-to-br from-brand-500/10 to-transparent p-6">
-                <p className="text-xs uppercase tracking-[0.18em] text-brand-400">Our Mission</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-[#93c5fd]">Our Mission</p>
                 <p className="mt-3 text-[15px] leading-7 text-white/75">
                   ORYN Engine is built for the next generation of creators. We believe
                   every voice deserves to be heard — whether you're producing podcasts,
-                  building characters for games, localizing content across languages, or
-                  bringing stories to life. Our AI-powered tools give you studio-grade
-                  voice production without the studio.
+                  creating characters for games, reaching audiences across languages, or
+                  bringing stories to life. Our AI-powered tools simplify voice production,
+                  audio enhancement and video captioning, giving you more freedom to focus
+                  on your creativity.
                 </p>
               </div>
 
               {/* STATS */}
               <div className="mb-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { value: '4', label: 'AI Tools' },
-                  { value: '50+', label: 'Voice Models' },
-                  { value: '99.9%', label: 'Uptime' },
-                  { value: '<2s', label: 'Generation' },
+                  { value: String(AVAILABLE_TOOL_COUNT), label: 'Available Tools' },
+                  { value: String(TTS.voiceCount), label: 'TTS Voices' },
+                  { value: 'EN · HI', label: 'TTS Languages' },
+                  { value: String(CAPTIONS.styleCount), label: 'Caption Styles' },
                 ].map((s) => (
                   <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center">
-                    <p className="text-xl font-bold text-brand-400">{s.value}</p>
-                    <p className="mt-1 text-[11px] uppercase tracking-wider text-white/45">{s.label}</p>
+                    {/* text-brand-400 has no theme token (only 100/500/600 exist),
+                        so it generated no CSS and the value inherited the page's
+                        dark text colour. Use the light blue accent explicitly. */}
+                    <p className="text-xl font-bold text-[#93c5fd]">{s.value}</p>
+                    <p className="mt-1 text-[11px] uppercase tracking-wider text-white/60">{s.label}</p>
                   </div>
                 ))}
               </div>
@@ -556,8 +569,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Voice Cloning</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Clone any voice from a short audio sample. Produce realistic replicas
-                    for dubbing, narration, or character design — all from your browser.
+                    Generate speech from an authorized voice recording. Output quality
+                    depends on the recording, language and model.
                   </p>
                 </div>
 
@@ -567,8 +580,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Text to Speech</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Turn any script into natural, expressive speech. Choose from 14 AI
-                    voices in English and Hindi to match your content.
+                    Convert written scripts into spoken audio with {TTS.voiceCount} AI
+                    voices in English and Hindi.
                   </p>
                 </div>
 
@@ -578,8 +591,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Voice Editor</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Remove background noise and enhance clarity with AI-powered processing.
-                    Upload audio or record in browser — no external software needed.
+                    Reduce background noise in recorded speech. Upload audio or record
+                    in the browser, then compare the result with the original.
                   </p>
                 </div>
 
@@ -589,8 +602,8 @@ export default function Navbar({ user }) {
                   </div>
                   <h3 className="text-base font-semibold text-white">Caption Generation</h3>
                   <p className="mt-2 text-sm leading-6 text-white/55">
-                    Auto-generate styled captions from your video and burn subtitles
-                    directly onto the footage. Perfect for social media, YouTube, or production.
+                    Transcribe speech in short videos and burn styled captions into the
+                    footage. Review the transcript before publishing.
                   </p>
                 </div>
               </div>
@@ -601,9 +614,9 @@ export default function Navbar({ user }) {
                 <div className="mt-5 grid gap-4 sm:grid-cols-4">
                   {[
                     { step: '01', title: 'Upload', desc: 'Drop in audio, video, or type your script directly.' },
-                    { step: '02', title: 'Configure', desc: 'Pick a voice, set tone and style, adjust parameters.' },
-                    { step: '03', title: 'Generate', desc: 'AI processes your input and produces studio-quality output.' },
-                    { step: '04', title: 'Export', desc: 'Download, share, or send directly to your project.' },
+                    { step: '02', title: 'Configure', desc: 'Pick a voice, mode or caption style.' },
+                    { step: '03', title: 'Generate', desc: 'Processing time depends on your input and server availability.' },
+                    { step: '04', title: 'Review', desc: 'Preview the result, then download it with a free account.' },
                   ].map((s) => (
                     <div key={s.step} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                       <p className="text-xs uppercase tracking-[0.18em] text-brand-500/70">Step {s.step}</p>
@@ -629,33 +642,29 @@ export default function Navbar({ user }) {
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-brand-500/60" />
-                      Game developers and storytellers
+                      Educators and course creators
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-brand-500/60" />
-                      Agencies and localization teams
+                      Small audio and video teams
                     </li>
                   </ul>
                 </div>
 
                 <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-                  <p className="text-sm font-medium text-white">Coming soon</p>
+                  <p className="text-sm font-medium text-white">Planned</p>
                   <ul className="mt-4 space-y-3 text-sm text-white/55">
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" />
-                      AI video generation from text prompts
+                      Storyboard tool (planned)
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" />
-                      Multi-language voice support
+                      Video editor (planned)
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" />
-                      Real-time voice emotion control
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" />
-                      Voice-to-voice style transfer
+                      No release dates announced
                     </li>
                   </ul>
                 </div>
@@ -665,7 +674,7 @@ export default function Navbar({ user }) {
             <div className="border-t border-white/10 px-6 py-4 sm:px-8">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-white/35">
-                  ORYN Engine v{__APP_VERSION__} — Creator-first AI voice studio
+                  ORYN Engine v{__APP_VERSION__} — browser-based AI audio workspace
                 </p>
                 <button
                   onClick={() => setShowAbout(false)}
@@ -676,6 +685,7 @@ export default function Navbar({ user }) {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -702,6 +712,7 @@ export default function Navbar({ user }) {
         >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(37,99,235,0.12),rgba(102,154,247,0.06),transparent_42%)]" />
 
+          {contactMounted && (
           <div className="relative z-10 flex h-full flex-col">
             <div className="flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-8">
               <div>
@@ -726,6 +737,7 @@ export default function Navbar({ user }) {
               <ContactSupportSection />
             </div>
           </div>
+          )}
         </div>
       </div>
     </>
