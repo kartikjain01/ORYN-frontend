@@ -18,6 +18,7 @@ export function ServiceCrossLinks({ current }) {
   const services = [
     { name: 'AI Voice Cloning', to: '/voice-clone', desc: 'Clone any voice with AI' },
     { name: 'AI Text to Speech', to: '/text-to-speech', desc: 'Turn text into natural speech' },
+    { name: 'AI Speech to Text', to: '/speech-to-text', desc: 'Transcribe audio to text instantly' },
     { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Enhance and clean up audio' },
     { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Add captions to your videos' },
   ];

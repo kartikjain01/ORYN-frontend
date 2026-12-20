@@ -25,6 +25,7 @@ const topMenu = [
   { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { name: "Voice Clone", icon: Mic2, path: "/voice-clone" },
   { name: "Text to Speech", icon: Headphones, path: "/text-to-speech" },
+  { name: "Speech to Text", icon: AudioLines, path: "/speech-to-text" },
   { name: "Voice Editor", icon: SlidersHorizontal, path: "/voice-editor" },
   { name: "Captions", icon: Captions, path: "/caption-generation" },
 ];

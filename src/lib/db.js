@@ -24,6 +24,7 @@ const TYPE_TAG_MAP = {
   tts: { tag: 'TTS', tagColor: 'bg-indigo-600' },
   voice_editor: { tag: 'Voice Editor', tagColor: 'bg-cyan-600' },
   captions: { tag: 'Captions', tagColor: 'bg-amber-600' },
+  stt: { tag: 'Speech to Text', tagColor: 'bg-teal-600' },
   video: { tag: 'Video', tagColor: 'bg-cyan-600' },
 };
 
@@ -38,7 +39,7 @@ const VOICE_COLORS = [
   { playColor: 'bg-pink-50', iconColor: 'text-pink-500' },
 ];
 
-const PROJECT_COLS = 'id,title,type,thumbnail_url,output_url,duration_seconds,views,status,created_at,updated_at';
+const PROJECT_COLS = 'id,title,type,thumbnail_url,output_url,duration_seconds,views,status,created_at,updated_at,metadata';
 const PROJECT_COLS_STATS = 'type,duration_seconds,file_size_bytes';
 const VOICE_COLS = 'id,name,type,voice_id,audio_url,duration_seconds,created_at';
 const VOICE_COLS_STATS = 'type,duration_seconds';
@@ -104,6 +105,7 @@ export function mapProject(row) {
     outputUrl: row.output_url,
     status: row.status,
     type: row.type,
+    metadata: row.metadata || {},
   };
 }
 
@@ -318,13 +320,14 @@ export async function getUsageStats() {
   const { data: projects } = await supabase
     .from('projects').select('type').eq('user_id', user.id);
 
-  const stats = { voiceClone: 0, tts: 0, voiceEditor: 0, captions: 0 };
+  const stats = { voiceClone: 0, tts: 0, voiceEditor: 0, captions: 0, stt: 0 };
 
   (projects || []).forEach(p => {
     if (p.type === 'voice_clone') stats.voiceClone++;
     if (p.type === 'tts') stats.tts++;
     if (p.type === 'voice_editor') stats.voiceEditor++;
     if (p.type === 'captions') stats.captions++;
+    if (p.type === 'stt') stats.stt++;
   });
 
   stats.total = (projects || []).length;
@@ -343,8 +346,8 @@ export async function getAnalyticsData() {
   const pList = projects || [];
   const vList = voices || [];
 
-  const byType = { voice_clone: 0, tts: 0, voice_editor: 0, captions: 0 };
-  const minutesByType = { voice_clone: 0, tts: 0, voice_editor: 0, captions: 0 };
+  const byType = { voice_clone: 0, tts: 0, voice_editor: 0, captions: 0, stt: 0 };
+  const minutesByType = { voice_clone: 0, tts: 0, voice_editor: 0, captions: 0, stt: 0 };
   let totalMinutes = 0;
 
   const monthStart = new Date();

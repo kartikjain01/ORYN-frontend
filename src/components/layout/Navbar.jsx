@@ -10,6 +10,7 @@ import {
   Waves,
   SlidersHorizontal,
   Captions,
+  AudioLines,
 } from 'lucide-react';
 import { useProfile } from "../../context/ProfileContext";
 import ContactSupportSection from "../home/ContactSupportSection";
@@ -560,7 +561,7 @@ export default function Navbar({ user }) {
                 ))}
               </div>
 
-              {/* CORE TOOLS — 4 cards including Captions */}
+              {/* CORE TOOLS — 5 cards */}
               <p className="mb-4 text-xs uppercase tracking-[0.18em] text-white/40">Core Tools</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition hover:bg-white/[0.06]">
@@ -604,6 +605,17 @@ export default function Navbar({ user }) {
                   <p className="mt-2 text-sm leading-6 text-white/55">
                     Transcribe speech in short videos and burn styled captions into the
                     footage. Review the transcript before publishing.
+                  </p>
+                </div>
+
+                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition hover:bg-white/[0.06]">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/15">
+                    <AudioLines size={22} className="text-brand-500" />
+                  </div>
+                  <h3 className="text-base font-semibold text-white">Speech to Text</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/55">
+                    Transcribe audio to text with AI. Supports multiple languages
+                    with auto-detection — useful for meetings, podcasts, and subtitles.
                   </p>
                 </div>
               </div>

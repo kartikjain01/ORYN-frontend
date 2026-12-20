@@ -4,12 +4,12 @@ const plans = [
   {
     name: "Free",
     description: "Get started with basic AI voice tools.",
-    features: ["5 voice clones per month", "10 minutes TTS generation", "Basic voice editor", "500 MB storage", "Community support"],
+    features: ["5 voice clones per month", "10 minutes TTS generation", "Basic voice editor", "Speech to text transcription", "500 MB storage", "Community support"],
   },
   {
     name: "Pro",
     description: "For creators and professionals who need more.",
-    features: ["Unlimited voice clones", "120 minutes TTS generation", "Advanced voice editor + effects", "Caption generation", "10 GB storage", "Priority support", "API access"],
+    features: ["Unlimited voice clones", "120 minutes TTS generation", "Advanced voice editor + effects", "Caption generation", "Unlimited speech to text", "10 GB storage", "Priority support", "API access"],
     popular: true,
   },
   {

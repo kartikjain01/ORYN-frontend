@@ -21,6 +21,14 @@ const features = [
     btnColor: "border-blue-200 text-blue-600 hover:bg-blue-50",
   },
   {
+    title: "Speech to Text",
+    description: "Transcribe audio into accurate text in 99+ languages.",
+    path: "/speech-to-text",
+    icon: "stt",
+    cardBg: "bg-gradient-to-br from-cyan-100/70 via-cyan-50/40 to-teal-100/50",
+    btnColor: "border-cyan-200 text-cyan-600 hover:bg-cyan-50",
+  },
+  {
     title: "Voice Editor",
     description: "Edit voice parameters like pitch, tone, speed, emotion.",
     path: "/voice-editor",
@@ -90,6 +98,23 @@ function Icon3D({ type }) {
         <rect x="62" y="34" width="5" height="36" rx="2.5" fill="#0f766e" opacity="0.25"/>
         <rect x="62" y="54" width="5" height="16" rx="2.5" fill="white" opacity="0.4"/>
         <circle cx="64.5" cy="54" r="6" fill="white" opacity="0.9"/>
+      </svg>
+    );
+  }
+
+  if (type === "stt") {
+    return (
+      <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="18" width="60" height="64" rx="14" fill="#67e8f9"/>
+        <rect x="24" y="21" width="18" height="8" rx="4" fill="white" opacity="0.2"/>
+        <rect x="30" y="38" width="40" height="4" rx="2" fill="white" opacity="0.8"/>
+        <rect x="30" y="47" width="34" height="4" rx="2" fill="white" opacity="0.6"/>
+        <rect x="30" y="56" width="38" height="4" rx="2" fill="white" opacity="0.5"/>
+        <rect x="30" y="65" width="24" height="4" rx="2" fill="white" opacity="0.4"/>
+        <circle cx="72" cy="70" r="14" fill="#06b6d4"/>
+        <rect x="68" y="60" width="8" height="14" rx="4" fill="white" opacity="0.85"/>
+        <path d="M64 70a8 8 0 0016 0" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.7"/>
+        <line x1="72" y1="78" x2="72" y2="82" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
       </svg>
     );
   }

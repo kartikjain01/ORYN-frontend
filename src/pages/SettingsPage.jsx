@@ -785,6 +785,11 @@ export default function SettingsPage() {
                     color: 'bg-indigo-500',
                   },
                   {
+                    label: 'Speech to Text',
+                    value: usageStats?.stt ?? 0,
+                    color: 'bg-teal-500',
+                  },
+                  {
                     label: 'Voice Editor',
                     value: usageStats?.voiceEditor ?? 0,
                     color: 'bg-cyan-500',

@@ -4,6 +4,7 @@ Allow: /voice-clone
 Allow: /text-to-speech
 Allow: /voice-editor
 Allow: /caption-generation
+Allow: /speech-to-text
 Allow: /about
 Allow: /privacy
 Allow: /terms

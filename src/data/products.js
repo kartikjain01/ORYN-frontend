@@ -62,6 +62,9 @@ export const products = [
     id: 'text-to-speech',
     tone: 'dark',
     badge: { icon: AudioLines, label: 'Text to Speech' },
+    extraBadges: [
+      { icon: Mic, label: 'Speech to Text' },
+    ],
     title: 'Turn Text into',
     accent: 'Spoken Audio.',
     body: 'Convert written scripts into spoken audio using supported AI voices. Generate narration for videos, educational materials, podcasts and presentations.',

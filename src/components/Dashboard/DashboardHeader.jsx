@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, Bell, Plus, X, Mic2, Headphones, SlidersHorizontal, Captions, Sparkles, ArrowRight, Check } from "lucide-react";
+import { Search, Bell, Plus, X, Mic2, Headphones, SlidersHorizontal, Captions, AudioLines, Sparkles, ArrowRight, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../context/NotificationContext";
 
@@ -33,6 +33,16 @@ const PROJECT_TOOLS = [
     gradient: 'from-emerald-500 to-teal-500',
     lightBg: 'from-emerald-50 to-teal-50',
     shadowColor: 'rgba(16,185,129,0.3)',
+  },
+  {
+    id: 'speech-to-text',
+    name: 'Speech to Text',
+    description: 'Transcribe audio to text instantly',
+    icon: AudioLines,
+    path: '/speech-to-text',
+    gradient: 'from-teal-500 to-cyan-500',
+    lightBg: 'from-teal-50 to-cyan-50',
+    shadowColor: 'rgba(20,184,166,0.3)',
   },
   {
     id: 'caption-generation',

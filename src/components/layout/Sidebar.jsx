@@ -5,6 +5,7 @@ import {
   Type,
   SlidersHorizontal,
   Captions,
+  AudioLines,
   Star,
   Settings,
   Menu,
@@ -103,6 +104,13 @@ export default function Sidebar() {
                 label="Captions"
                 onClick={() => setMobileOpen(false)}
               />
+
+              <MobileNavItem
+                to="/speech-to-text"
+                Icon={AudioLines}
+                label="Speech to Text"
+                onClick={() => setMobileOpen(false)}
+              />
             </nav>
           </div>
 
@@ -147,6 +155,12 @@ export default function Sidebar() {
               to="/caption-generation"
               Icon={Captions}
               label="Captions"
+            />
+
+            <SideNavIcon
+              to="/speech-to-text"
+              Icon={AudioLines}
+              label="Speech to Text"
             />
           </nav>
 

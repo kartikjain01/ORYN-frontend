@@ -1,5 +1,6 @@
 const LIMITS = {
   tts: 3,
+  stt: 3,
   clone: 2,
   editor: 3,
   caption: 2,

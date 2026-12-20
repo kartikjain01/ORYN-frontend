@@ -6,17 +6,19 @@ export default function PlanCard() {
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    getUsageStats().then(setStats).catch(() => setStats({ voiceClone: 0, tts: 0, voiceEditor: 0, captions: 0, total: 0 }));
+    getUsageStats().then(setStats).catch(() => setStats({ voiceClone: 0, tts: 0, voiceEditor: 0, captions: 0, stt: 0, total: 0 }));
   }, []);
 
   const usage = stats ? [
     { name: "Voice Clone", value: stats.voiceClone, color: "bg-blue-600" },
     { name: "TTS Generated", value: stats.tts, color: "bg-indigo-500" },
+    { name: "Speech to Text", value: stats.stt, color: "bg-teal-500" },
     { name: "Voice Editor", value: stats.voiceEditor, color: "bg-cyan-500" },
     { name: "Captions", value: stats.captions, color: "bg-amber-500" },
   ] : [
     { name: "Voice Clone", value: "—", color: "bg-blue-600" },
     { name: "TTS Generated", value: "—", color: "bg-indigo-500" },
+    { name: "Speech to Text", value: "—", color: "bg-teal-500" },
     { name: "Voice Editor", value: "—", color: "bg-cyan-500" },
     { name: "Captions", value: "—", color: "bg-amber-500" },
   ];

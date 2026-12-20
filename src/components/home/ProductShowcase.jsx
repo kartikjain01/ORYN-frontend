@@ -138,12 +138,26 @@ function ProductShowcase({ product, progress, index, last }) {
       >
         {/* ---------------- LEFT: copy ---------------- */}
         <div>
-          <span
-            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${t.badge}`}
-          >
-            <BadgeIcon size={14} strokeWidth={2} />
-            {product.badge.label}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${t.badge}`}
+            >
+              <BadgeIcon size={14} strokeWidth={2} />
+              {product.badge.label}
+            </span>
+            {product.extraBadges?.map((eb) => {
+              const EbIcon = eb.icon;
+              return (
+                <span
+                  key={eb.label}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${t.badge}`}
+                >
+                  <EbIcon size={14} strokeWidth={2} />
+                  {eb.label}
+                </span>
+              );
+            })}
+          </div>
 
           <h2
             className={`mt-6 text-[clamp(30px,3.6vw,50px)] font-extrabold leading-[1.08] tracking-[-0.025em] ${t.title}`}

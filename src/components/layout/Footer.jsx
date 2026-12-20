@@ -3,7 +3,7 @@ import Wordmark from './Wordmark';
 
 const columns = [
   {
-    heading: 'Product',
+    heading: 'Products',
     links: [
       { label: 'AI Voice Cloning', to: '/voice-clone' },
       { label: 'AI Text to Speech', to: '/text-to-speech' },

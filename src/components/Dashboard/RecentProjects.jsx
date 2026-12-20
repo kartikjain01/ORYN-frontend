@@ -8,28 +8,28 @@ import {
   Download,
   Mic,
   AudioWaveform,
+  AudioLines,
   MessageSquare,
   Type,
+  FileText,
+  Copy,
+  X,
+  Loader2,
 } from "lucide-react";
 import { getRecentProjects, formatDuration } from "../../lib/db";
 import { supabase } from "../../supabaseClient";
+import { generateProjectThumbnail } from "../../lib/projectThumbnail";
 
 const placeholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f1f5f9" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="14" fill="%2394a3b8" text-anchor="middle" dy=".3em"%3ENo Preview%3C/text%3E%3C/svg%3E';
 
 const QUICK_START = [
   { label: 'Voice Clone', desc: 'Clone any voice with AI', path: '/voice-clone', icon: Mic, gradient: 'from-blue-500 to-indigo-600', bg: 'bg-blue-50', iconColor: 'text-blue-600' },
   { label: 'Text to Speech', desc: 'Convert text into natural speech', path: '/text-to-speech', icon: AudioWaveform, gradient: 'from-indigo-500 to-purple-600', bg: 'bg-indigo-50', iconColor: 'text-indigo-600' },
+  { label: 'Speech to Text', desc: 'Transcribe audio to text', path: '/speech-to-text', icon: AudioLines, gradient: 'from-teal-500 to-cyan-600', bg: 'bg-teal-50', iconColor: 'text-teal-600' },
   { label: 'Voice Editor', desc: 'Edit and enhance audio', path: '/voice-editor', icon: MessageSquare, gradient: 'from-cyan-500 to-blue-600', bg: 'bg-cyan-50', iconColor: 'text-cyan-600' },
   { label: 'Captions', desc: 'Generate captions for video', path: '/caption-generation', icon: Type, gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50', iconColor: 'text-amber-600' },
 ];
 
-const TYPE_IMAGE_MAP = {
-  'Voice Clone': 'voiceclone.webp',
-  'TTS': 'tts.webp',
-  'Voice Editor': 'video.webp',
-  'Captions': 'caption.webp',
-  'Video': 'video.webp',
-};
 
 export default function RecentProjects() {
   const navigate = useNavigate();
@@ -53,8 +53,19 @@ export default function RecentProjects() {
     setProgress(0);
   }, []);
 
+  const [textModal, setTextModal] = useState(null);
+  const [textContent, setTextContent] = useState('');
+  const [textLoading, setTextLoading] = useState(false);
+
   const togglePlay = useCallback((project) => {
     if (!project.outputUrl) return;
+    if (project.type === 'stt') {
+      setTextModal(project);
+      setTextContent('');
+      setTextLoading(true);
+      fetch(project.outputUrl).then(r => r.text()).then(t => { setTextContent(t); setTextLoading(false); }).catch(() => { setTextContent('Failed to load transcript.'); setTextLoading(false); });
+      return;
+    }
     if (playingId === project.id) { stopPlayback(); return; }
     stopPlayback();
     const isVideo = project.type === 'captions' || project.type === 'video';
@@ -127,7 +138,7 @@ export default function RecentProjects() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${project.title || 'output'}.mp3`;
+      a.download = `${project.title || 'output'}.${project.type === 'stt' ? 'txt' : 'mp3'}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -164,7 +175,7 @@ export default function RecentProjects() {
       ) : (
         <div className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-hide sm:grid sm:grid-cols-4 sm:gap-5">
           {(() => {
-            const TYPE_KEY_MAP = { 'Voice Clone': 'voice_clone', 'Text to Speech': 'tts', 'Voice Editor': 'voice_editor', 'Captions': 'captions' };
+            const TYPE_KEY_MAP = { 'Voice Clone': 'voice_clone', 'Text to Speech': 'tts', 'Speech to Text': 'stt', 'Voice Editor': 'voice_editor', 'Captions': 'captions' };
             const usedTypes = new Set();
             const filled = projects.slice(0, 4).map(p => { usedTypes.add(p.type); return { project: p, tool: QUICK_START.find(t => TYPE_KEY_MAP[t.label] === p.type) }; }).filter(x => x.tool);
             const empty = QUICK_START.filter(t => !usedTypes.has(TYPE_KEY_MAP[t.label])).slice(0, 4 - filled.length);
@@ -174,9 +185,7 @@ export default function RecentProjects() {
               const project = slot.project;
 
             if (slot.type === 'project') {
-              const imgFile = TYPE_IMAGE_MAP[project.tag] || 'video.webp';
-              let image;
-              try { image = project.thumbnailUrl || new URL(`../../assets/images/${imgFile}`, import.meta.url).href; } catch { image = placeholder; }
+              const image = project.thumbnailUrl || generateProjectThumbnail(project.title, project.tag, project.id);
 
               return (
                 <div key={project.id} onClick={() => navigate(`/projects?highlight=${project.id}`)} className="group cursor-pointer rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:-translate-y-1 transition-all duration-300 aspect-square flex flex-col overflow-hidden shrink-0 w-[160px] sm:w-auto snap-start">
@@ -184,7 +193,17 @@ export default function RecentProjects() {
                     <img src={image} alt={project.title} onError={(e) => { e.currentTarget.src = placeholder; }} className="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
                     <span className={`absolute left-3 top-3 px-2.5 py-0.5 rounded-lg text-white text-[10px] font-semibold backdrop-blur-sm ${project.tagColor}/90`}>{project.tag}</span>
-                    {project.outputUrl && (
+                    {project.outputUrl && project.type === 'stt' && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); togglePlay(project); }}
+                          className="pointer-events-auto w-10 h-10 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-lg hover:scale-110 transition-transform cursor-pointer"
+                        >
+                          <FileText size={14} className="text-white" />
+                        </button>
+                      </div>
+                    )}
+                    {project.outputUrl && project.type !== 'stt' && (
                       <div className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-300 ${playingId === project.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
                         <button
                           onClick={(e) => { e.stopPropagation(); togglePlay(project); }}
@@ -244,6 +263,41 @@ export default function RecentProjects() {
             );
           });
           })()}
+        </div>
+      )}
+      {textModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setTextModal(null)}>
+          <div className="relative w-full max-w-2xl mx-4 bg-white rounded-2xl overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
+                  <FileText size={14} className="text-teal-600" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-semibold text-slate-900 truncate">{textModal.title}</h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{textModal.tag} &middot; {textModal.time}</p>
+                </div>
+              </div>
+              <button onClick={() => setTextModal(null)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition cursor-pointer">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-5 max-h-[60vh] overflow-y-auto">
+              {textLoading ? (
+                <div className="flex items-center justify-center py-12"><Loader2 size={20} className="animate-spin text-slate-400" /></div>
+              ) : (
+                <p className="text-[14px] leading-relaxed text-slate-700 whitespace-pre-wrap">{textContent}</p>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-100">
+              <button onClick={() => navigator.clipboard.writeText(textContent)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                <Copy size={12} /> Copy
+              </button>
+              <a href={textModal.outputUrl} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 transition">
+                <Download size={12} /> Download
+              </a>
+            </div>
+          </div>
         </div>
       )}
     </section>

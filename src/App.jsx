@@ -46,6 +46,8 @@ const VoiceCloningLanding = lazy(() => import("./pages/landing/VoiceCloningLandi
 const TextToSpeechLanding = lazy(() => import("./pages/landing/TextToSpeechLanding"));
 const VoiceEditorLanding = lazy(() => import("./pages/landing/VoiceEditorLanding"));
 const CaptionGenerationLanding = lazy(() => import("./pages/landing/CaptionGenerationLanding"));
+const SpeechToTextLanding = lazy(() => import("./pages/landing/SpeechToTextLanding"));
+const SpeechToTextPage = lazy(() => import("./pages/SpeechToTextPage"));
 
 function PageLoader() {
   return (
@@ -210,6 +212,7 @@ function App() {
           <Route path="/blog/ai-tools-for-youtubers-2026" element={<AiToolsYoutubers />} />
           <Route path="/voice-clone" element={<VoiceCloningLanding />} />
           <Route path="/text-to-speech" element={<TextToSpeechLanding />} />
+          <Route path="/speech-to-text" element={<SpeechToTextLanding />} />
           <Route path="/voice-editor" element={<VoiceEditorLanding />} />
           <Route path="/caption-generation" element={<CaptionGenerationLanding />} />
           <Route path="*" element={<PageLoader />} />
@@ -273,11 +276,15 @@ function App() {
               <Route path="/caption-generation" element={<AppLayout />}>
                 <Route index element={<CaptionGenerationPage />} />
               </Route>
+              <Route path="/speech-to-text" element={<AppLayout />}>
+                <Route index element={<SpeechToTextPage />} />
+              </Route>
             </>
           ) : (
             <>
               <Route path="/voice-clone" element={<VoiceCloningLanding />} />
               <Route path="/text-to-speech" element={<TextToSpeechLanding />} />
+              <Route path="/speech-to-text" element={<SpeechToTextLanding />} />
               <Route path="/voice-editor" element={<VoiceEditorLanding />} />
               <Route path="/caption-generation" element={<CaptionGenerationLanding />} />
             </>

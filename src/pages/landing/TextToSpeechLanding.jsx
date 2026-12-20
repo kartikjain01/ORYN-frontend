@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   Play, Pause, Download, AudioWaveform,
@@ -52,6 +52,7 @@ const CROSS_LINKS = [
 ];
 
 export default function TextToSpeechLanding() {
+  const navigate = useNavigate();
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [text, setText] = useState(SAMPLE_TEXT);
   const [speed, setSpeed] = useState(1.0);
@@ -284,6 +285,16 @@ export default function TextToSpeechLanding() {
             <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200/50">
               <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" /><span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" /></span>
               <span className="text-[12px] font-semibold text-blue-700">Live Demo — Try it now</span>
+            </div>
+          </div>
+          <div className="flex justify-center mb-4">
+            <div className="inline-flex items-center rounded-full bg-white border border-slate-200/60 p-1 shadow-[0_2px_12px_rgba(0,0,0,0.1)]">
+              <span className="px-5 py-2 rounded-full text-[13px] font-semibold bg-blue-600 text-white shadow-sm">
+                Text to Speech
+              </span>
+              <button onClick={() => navigate('/speech-to-text')} className="px-5 py-2 rounded-full text-[13px] font-medium text-slate-500 hover:text-slate-700 transition-colors cursor-pointer">
+                Speech to Text
+              </button>
             </div>
           </div>
           <div className="relative rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] overflow-hidden">

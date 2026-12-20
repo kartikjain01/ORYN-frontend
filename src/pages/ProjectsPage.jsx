@@ -1,21 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Folder, Search, Grid3X3, List, Play, Pause, MoreHorizontal, Download, Pencil, Trash2, Loader2, X, SkipBack, SkipForward, Volume2, Maximize2, CheckSquare, Square, ChevronDown, Check } from "lucide-react";
+import { Folder, Search, Grid3X3, List, Play, Pause, MoreHorizontal, Download, Pencil, Trash2, Loader2, X, SkipBack, SkipForward, Volume2, Maximize2, CheckSquare, Square, ChevronDown, Check, Copy, FileText } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getProjects, deleteProject, renameProject, formatDuration } from "../lib/db";
 import { supabase } from "../supabaseClient";
+import { generateProjectThumbnail } from "../lib/projectThumbnail";
 
 const placeholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f1f5f9" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="14" fill="%2394a3b8" text-anchor="middle" dy=".3em"%3ENo Preview%3C/text%3E%3C/svg%3E';
 
-const FILTERS = ['All', 'Voice Clone', 'TTS', 'Voice Editor', 'Captions'];
+const FILTERS = ['All', 'Voice Clone', 'TTS', 'Speech to Text', 'Voice Editor', 'Captions'];
 const SORT_OPTIONS = ['Recent', 'Oldest', 'A-Z', 'Z-A'];
-
-const TYPE_IMAGE_MAP = {
-  'Voice Clone': 'voiceclone.webp',
-  'TTS': 'tts.webp',
-  'Voice Editor': 'video.webp',
-  'Captions': 'caption.webp',
-  'Video': 'video.webp',
-};
 
 export default function ProjectsPage() {
   const navigate = useNavigate();
@@ -44,6 +37,9 @@ export default function ProjectsPage() {
   const activePlaybackRef = useRef(null);
   const playbackPendingRef = useRef(false);
   const playbackTokenRef = useRef(0);
+  const [textModal, setTextModal] = useState(null);
+  const [textContent, setTextContent] = useState('');
+  const [textLoading, setTextLoading] = useState(false);
 
   const stopPlayback = useCallback(() => {
     playbackTokenRef.current++;
@@ -112,6 +108,13 @@ export default function ProjectsPage() {
 
   const togglePlay = useCallback((project) => {
     if (!project.outputUrl) { showToast('No output file available for this project'); return; }
+    if (project.type === 'stt') {
+      setTextModal(project);
+      setTextContent('');
+      setTextLoading(true);
+      fetch(project.outputUrl).then(r => r.text()).then(t => { setTextContent(t); setTextLoading(false); }).catch(() => { setTextContent('Failed to load transcript.'); setTextLoading(false); });
+      return;
+    }
     const isVideo = project.type === 'captions' || project.type === 'video';
 
     if (isVideo) {
@@ -194,28 +197,41 @@ export default function ProjectsPage() {
     });
   }, []);
 
+  const [allProjects, setAllProjects] = useState([]);
+
   const fetchData = useCallback(async () => {
-    if (projects.length > 0) setRefreshing(true); else setLoading(true);
+    if (allProjects.length > 0) setRefreshing(true); else setLoading(true);
     try {
       const data = await getProjects({
         type: activeFilter,
-        search: debouncedSearch,
         sort: sortBy,
         onRefresh: (freshData) => {
-          setProjects(freshData);
+          setAllProjects(freshData);
           setRefreshing(false);
           detectDurations(freshData);
         },
       });
-      setProjects(data);
+      setAllProjects(data);
       detectDurations(data);
     } catch { /* silent */ } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [activeFilter, debouncedSearch, sortBy, detectDurations]);
+  }, [activeFilter, sortBy, detectDurations]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  useEffect(() => {
+    if (!debouncedSearch.trim()) { setProjects(allProjects); return; }
+    const q = debouncedSearch.toLowerCase();
+    setProjects(allProjects.filter(p => {
+      const title = (p.title || '').toLowerCase();
+      const tag = (p.tag || '').toLowerCase();
+      const type = (p.type || '').toLowerCase();
+      const lang = (p.metadata?.language || '').toLowerCase();
+      return title.includes(q) || tag.includes(q) || type.includes(q) || lang.includes(q);
+    }));
+  }, [debouncedSearch, allProjects]);
 
   useEffect(() => {
     if (openMenu === null) return;
@@ -412,13 +428,7 @@ export default function ProjectsPage() {
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
           {projects.map(project => {
-            const imgFile = TYPE_IMAGE_MAP[project.tag] || 'video.webp';
-            let image;
-            try {
-              image = project.thumbnailUrl || new URL(`../assets/images/${imgFile}`, import.meta.url).href;
-            } catch {
-              image = placeholder;
-            }
+            const image = project.thumbnailUrl || generateProjectThumbnail(project.title, project.tag, project.id);
             return (
               <div key={project.id} ref={highlightId === project.id ? highlightRef : null} className={`group cursor-pointer bg-white rounded-xl sm:rounded-2xl border hover:shadow-[0_8px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 relative ${deletingIds.has(project.id) ? 'opacity-50 pointer-events-none' : ''} ${selectedIds.has(project.id) ? 'border-blue-400 ring-2 ring-blue-200' : highlightId === project.id ? 'border-blue-400 ring-2 ring-blue-200 shadow-[0_0_20px_rgba(59,130,246,0.25)]' : 'border-slate-200'}`}>
                 {deletingIds.has(project.id) && <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl sm:rounded-2xl bg-white/60"><Loader2 size={24} className="animate-spin text-slate-400" /></div>}
@@ -439,7 +449,17 @@ export default function ProjectsPage() {
                   <span className={`absolute left-2 top-2 sm:left-3 sm:top-3 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-white text-[9px] sm:text-[10px] font-semibold ${project.tagColor}`}>
                     {project.tag}
                   </span>
-                  {project.outputUrl && (
+                  {project.outputUrl && project.type === 'stt' && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); togglePlay(project); }}
+                        className="pointer-events-auto w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center border border-white/40 hover:scale-110 transition-transform cursor-pointer"
+                      >
+                        <FileText size={14} className="text-white sm:w-4 sm:h-4" />
+                      </button>
+                    </div>
+                  )}
+                  {project.outputUrl && project.type !== 'stt' && (
                     <div className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-300 ${playingId === project.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
                       <button
                         onClick={(e) => { e.stopPropagation(); togglePlay(project); }}
@@ -480,7 +500,12 @@ export default function ProjectsPage() {
                     ) : (
                       <h3 className="text-[11px] sm:text-[13px] font-semibold text-slate-800 group-hover:text-slate-950 transition truncate">{project.title}</h3>
                     )}
-                    <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] text-slate-400">{project.time}</p>
+                    <div className="flex items-center gap-1.5 mt-0.5 sm:mt-1">
+                      <p className="text-[10px] sm:text-[11px] text-slate-400">{project.time}</p>
+                      {project.type === 'stt' && project.metadata?.language && (
+                        <span className="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-semibold bg-teal-50 text-teal-600 uppercase">{project.metadata.language}</span>
+                      )}
+                    </div>
                   </div>
                   <div className="relative shrink-0">
                     <button onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === project.id ? null : project.id); }} className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg bg-slate-100 border border-slate-200/60 text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-all">
@@ -511,22 +536,23 @@ export default function ProjectsPage() {
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
           {projects.map(project => {
-            const imgFile = TYPE_IMAGE_MAP[project.tag] || 'video.webp';
-            let image;
-            try {
-              image = project.thumbnailUrl || new URL(`../assets/images/${imgFile}`, import.meta.url).href;
-            } catch {
-              image = placeholder;
-            }
+            const image = project.thumbnailUrl || generateProjectThumbnail(project.title, project.tag, project.id);
             return (
-              <div key={project.id} ref={highlightId === project.id ? highlightRef : null} className={`flex items-center gap-2.5 sm:gap-4 px-3 sm:px-5 py-3.5 sm:py-4 hover:bg-slate-50/50 transition-all duration-500 cursor-pointer group relative ${deletingIds.has(project.id) ? 'opacity-50 pointer-events-none' : ''} ${selectedIds.has(project.id) ? 'bg-blue-50/60' : highlightId === project.id ? 'bg-blue-50/60 ring-1 ring-blue-200' : ''}`}>
+              <div key={project.id} ref={highlightId === project.id ? highlightRef : null} onClick={() => { if (project.outputUrl) togglePlay(project); }} className={`flex items-center gap-2.5 sm:gap-4 px-3 sm:px-5 py-3.5 sm:py-4 hover:bg-slate-50/50 transition-all duration-500 cursor-pointer group relative ${deletingIds.has(project.id) ? 'opacity-50 pointer-events-none' : ''} ${selectedIds.has(project.id) ? 'bg-blue-50/60' : highlightId === project.id ? 'bg-blue-50/60 ring-1 ring-blue-200' : ''}`}>
                 {deletingIds.has(project.id) && <div className="absolute right-5 top-1/2 -translate-y-1/2 z-10"><Loader2 size={18} className="animate-spin text-slate-400" /></div>}
                 <button onClick={(e) => { e.stopPropagation(); toggleSelect(project.id); }} className={`shrink-0 w-5 h-5 rounded flex items-center justify-center transition ${selectedIds.has(project.id) ? 'text-blue-500' : 'text-slate-300 hover:text-slate-500'}`}>
                   {selectedIds.has(project.id) ? <CheckSquare size={16} /> : <Square size={16} />}
                 </button>
                 <div className="w-14 h-14 sm:w-16 sm:h-12 rounded-lg overflow-hidden shrink-0 relative">
                   <img src={image} alt={project.title} onError={(e) => { e.currentTarget.src = placeholder; }} className="w-full h-full object-cover" />
-                  {project.outputUrl && (
+                  {project.outputUrl && project.type === 'stt' && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 bg-black/0 group-hover:bg-black/20 transition-all">
+                      <button onClick={(e) => { e.stopPropagation(); togglePlay(project); }} className="pointer-events-auto cursor-pointer">
+                        <FileText size={12} className="text-white" />
+                      </button>
+                    </div>
+                  )}
+                  {project.outputUrl && project.type !== 'stt' && (
                     <div className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all ${playingId === project.id ? 'bg-black/30 opacity-100' : 'bg-black/0 group-hover:bg-black/20 opacity-0 group-hover:opacity-100'}`}>
                       <button
                         onClick={(e) => { e.stopPropagation(); togglePlay(project); }}
@@ -565,6 +591,9 @@ export default function ProjectsPage() {
                     <span className={`px-1.5 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold ${project.tagColor} shrink-0 sm:hidden`}>{project.tag}</span>
                     <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">{project.time}</p>
                     {project.duration && <span className="text-[10px] text-slate-400 shrink-0 sm:hidden">· {project.duration}</span>}
+                    {project.type === 'stt' && project.metadata?.language && (
+                      <span className="px-1.5 py-0.5 rounded text-[8px] font-semibold bg-teal-50 text-teal-600 uppercase shrink-0">{project.metadata.language}</span>
+                    )}
                   </div>
                 </div>
                 <span className={`px-2.5 py-1 rounded-lg text-white text-[10px] font-semibold ${project.tagColor} shrink-0 hidden sm:inline`}>{project.tag}</span>
@@ -646,6 +675,53 @@ export default function ProjectsPage() {
                   <Download size={14} />
                 </a>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {textModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setTextModal(null)}>
+          <div className="relative w-full max-w-2xl mx-4 bg-white rounded-2xl overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
+                  <FileText size={14} className="text-teal-600" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-semibold text-slate-900 truncate">{textModal.title}</h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{textModal.tag} &middot; {textModal.time}</p>
+                </div>
+              </div>
+              <button onClick={() => setTextModal(null)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 transition cursor-pointer">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-5 max-h-[60vh] overflow-y-auto">
+              {textLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 size={20} className="animate-spin text-slate-400" />
+                </div>
+              ) : (
+                <p className="text-[14px] leading-relaxed text-slate-700 whitespace-pre-wrap">{textContent}</p>
+              )}
+            </div>
+            <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-100">
+              <button
+                onClick={() => { navigator.clipboard.writeText(textContent); showToast('Copied to clipboard'); }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+              >
+                <Copy size={12} /> Copy
+              </button>
+              <a
+                href={textModal.outputUrl}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 transition"
+              >
+                <Download size={12} /> Download
+              </a>
             </div>
           </div>
         </div>
