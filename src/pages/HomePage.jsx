@@ -1,8 +1,8 @@
 // src/pages/HomePage.jsx
 import { useEffect, useRef, useState } from "react";
-import { Helmet } from 'react-helmet-async';
 import { motion, useScroll, useTransform } from "framer-motion";
 import { supabase } from "../supabaseClient";
+import { organization, website } from "../lib/structuredData";
 import SEO from "../components/SEO";
 
 // Layout & Sections
@@ -145,39 +145,19 @@ export default function HomePage() {
      scrolls, i.e. never pin at all. `clip` still trims horizontal bleed but
      creates no scrollport, so the product stack keeps sticking to the
      viewport. */
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "name": "ORYN Engine",
-        "url": "https://www.orynengine.com",
-        "description": "Browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning."
-      },
-      {
-        "@type": "WebSite",
-        "name": "ORYN Engine",
-        "url": "https://www.orynengine.com"
-      }
-    ]
-  };
-
   return (
     <div className="relative min-h-screen overflow-x-clip bg-page text-fg">
       <SEO
-        title=""
-        description="ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech, audio enhancement and video captioning. Try public demos of each tool before creating an account."
         path="/"
+        description="Free browser-based AI tools for voice cloning, text to speech in English and Hindi, noise reduction and video captions. Try each demo without signing up."
+        schema={[organization(), website()]}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
-      </Helmet>
       {/* ✅ NAVBAR */}
       <Navbar user={user} />
 
       {/* ✅ MAIN CONTENT — each section is a full-viewport "slide" that
           snaps into place on scroll (scroll-snap on the outer shell below) */}
-      <main className="relative z-10">
+      <main id="main" className="relative z-10">
         {/* ================= DARK BAND — hero only =================
             pb-28 is load-bearing: the blend-out below is an opaque ramp to the
             page colour, and the hero copy is white. Without clearance the

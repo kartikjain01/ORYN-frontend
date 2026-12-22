@@ -294,7 +294,7 @@ export default function ProjectsPage() {
   };
 
   return (
-    <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <main id="main" className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-[26px] font-bold text-slate-900 tracking-tight">All Projects</h1>

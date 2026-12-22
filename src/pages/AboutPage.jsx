@@ -3,13 +3,13 @@ import SEO from '../components/SEO';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { Mic2, Waves, SlidersHorizontal, Captions } from 'lucide-react';
-import { TTS, VOICE_CLONE, EDITOR_MODES, CAPTIONS, PLANS, AVAILABLE_TOOL_COUNT, listNames } from '../config/productSpecs';
+import { TTS, VOICE_CLONE, EDITOR_MODES, CAPTIONS, PLANS, AVAILABLE_TOOL_COUNT, listNames, cloneLanguageNames, cloneLanguageSummary } from '../config/productSpecs';
 
 const TOOLS = [
   {
     icon: Mic2,
     name: 'Voice Cloning',
-    desc: `Create a synthetic voice using an authorized voice recording. The public demo outputs English; the registered workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`,
+    desc: `Create a synthetic voice using an authorized voice recording. ${cloneLanguageSummary()}`,
   },
   {
     icon: Waves,
@@ -33,12 +33,14 @@ export default function AboutPage() {
     <div className="min-h-screen bg-page text-fg">
       <SEO
         title="About"
-        description="About ORYN Engine: an AI audio and captioning platform for voice generation, authorized voice cloning, audio enhancement and video captioning. Our mission, technology, team and responsible AI practices."
+        description="About ORYN Engine: the team behind browser-based AI tools for voice cloning, text to speech, audio enhancement and captions, and how we build them responsibly."
         path="/about"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]}
+        schema={{ '@type': 'AboutPage', name: 'About ORYN Engine', url: 'https://www.orynengine.com/about', about: { '@id': 'https://www.orynengine.com/#organization' } }}
       />
       <Navbar />
 
-      <main className="mx-auto max-w-4xl px-6 pt-32 pb-20">
+      <main id="main" className="mx-auto max-w-4xl px-6 pt-32 pb-20">
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-fg-muted hover:text-brand-600 transition mb-8"
@@ -157,8 +159,8 @@ export default function AboutPage() {
         <section className="mt-14">
           <h2 className="text-xl font-bold tracking-tight">What Is Available Today</h2>
           <p className="mt-4 text-[15px] leading-[1.85] text-fg/85 max-w-2xl">
-            {AVAILABLE_TOOL_COUNT} tools are available: Voice Cloning, Text to Speech, Voice Editor and
-            Caption Generation. A Storyboard tool and a Video Editor are planned but not available,
+            {AVAILABLE_TOOL_COUNT} tools are available: Voice Cloning, Text to Speech, Voice Editor,
+            Caption Generation and Speech to Text. A Storyboard tool and a Video Editor are planned but not available,
             and no release dates have been announced.
           </p>
         </section>
@@ -237,7 +239,7 @@ export default function AboutPage() {
             <div>
               <h3 className="text-[15px] font-semibold">Is ORYN Engine really free?</h3>
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
-                Yes. {PLANS.summary} All four available tools can be used with a free account.
+                Yes. {PLANS.summary} All {AVAILABLE_TOOL_COUNT} available tools can be used with a free account.
                 The public demonstrations have daily limits.
               </p>
             </div>
@@ -253,7 +255,7 @@ export default function AboutPage() {
               <p className="mt-2 text-[14px] leading-[1.85] text-fg-muted">
                 Text to Speech supports English and Hindi with {TTS.voiceCount} voices. Caption
                 generation supports {listNames(CAPTIONS.languages.slice(1))}, with optional
-                auto-detection. Voice cloning outputs English in the public demo and offers{' '}
+                auto-detection. Voice cloning generates {listNames(cloneLanguageNames('demo'))} speech in the free demo and offers{' '}
                 {VOICE_CLONE.languagesRegistered.length} output languages in the registered workspace.
               </p>
             </div>

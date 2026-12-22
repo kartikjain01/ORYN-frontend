@@ -3,102 +3,24 @@ import SEO from '../../components/SEO';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import AdUnit from '../../components/AdUnit';
-import { CAPTIONS } from '../../config/productSpecs';
+import { POSTS } from '../../data/blogPosts';
+import { editorialFor, formatDate } from '../../data/blogEditorial';
 
-const POSTS = [
-  {
-    slug: 'ai-voice-cloning-guide',
-    title: 'AI Voice Cloning: Creator\'s Guide (2026)',
-    excerpt: 'How AI voice cloning works, where it is useful, what its limits are, and how to clone your own voice responsibly with ORYN Engine.',
-    date: '2026-10-15',
-    readTime: '7 min read',
-    category: 'Voice Cloning',
-  },
-  {
-    slug: 'text-to-speech-creators',
-    title: 'Text-to-Speech for Creators: Voiceover Guide',
-    excerpt: 'How creators can use AI text-to-speech for videos, podcasts and courses — practical script tips, limitations, and real English and Hindi samples.',
-    date: '2026-10-10',
-    readTime: '6 min read',
-    category: 'Text to Speech',
-  },
-  {
-    slug: 'ai-captions-video',
-    title: `How to Add AI Captions to Any Video (${CAPTIONS.styleCount} Styles)`,
-    excerpt: 'A practical guide to automatic video captions: why captions help viewers, how AI transcription works, and how to review captions before publishing.',
-    date: '2026-10-05',
-    readTime: '5 min read',
-    category: 'Captions',
-  },
-  {
-    slug: 'ai-voice-editor-guide',
-    title: 'AI Voice Editor: A Practical Guide to Cleaning Up Recordings',
-    excerpt: 'How to trim recordings, reduce background noise and choose a processing mode in ORYN Engine — and what audio cleanup cannot fix.',
-    date: '2026-10-01',
-    readTime: '6 min read',
-    category: 'Voice Editor',
-  },
-  {
-    slug: 'how-ai-voice-cloning-works',
-    title: 'How AI Voice Cloning Works: The Tech Explained',
-    excerpt: 'An explainer on the mel spectrograms, speaker embeddings and synthesis models behind modern AI voice cloning systems.',
-    date: '2026-09-25',
-    readTime: '7 min read',
-    category: 'Technology',
-  },
-  {
-    slug: 'best-free-tts-tools-2026',
-    title: 'Free Text-to-Speech Tools in 2026: An Overview',
-    excerpt: 'An overview of selected free and open-source TTS tools based on their publicly documented features, workflows and usage options.',
-    date: '2026-09-20',
-    readTime: '7 min read',
-    category: 'Text to Speech',
-  },
-  {
-    slug: 'ai-audio-enhancement-guide',
-    title: 'AI Audio Enhancement: How to Clean Up a Recording',
-    excerpt: 'How audio enhancement reduces noise, hum and silence — with a real before-and-after test on the ORYN backend and an honest look at its limits.',
-    date: '2026-09-15',
-    readTime: '7 min read',
-    category: 'Audio Enhancement',
-  },
-  {
-    slug: 'start-podcast-with-ai-tools',
-    title: 'How to Start a Podcast Using AI Tools in 2026',
-    excerpt: 'A step-by-step guide to planning, producing and promoting a podcast with AI voice, audio cleanup and captioning tools — including their limits.',
-    date: '2026-09-10',
-    readTime: '7 min read',
-    category: 'Guides',
-  },
-  {
-    slug: 'voice-cloning-ethics-legal-guide',
-    title: 'Voice Cloning Ethics: Consent and Legal Basics',
-    excerpt: 'Understanding the ethical and legal landscape of AI voice cloning — consent requirements, fair use, and responsible creation.',
-    date: '2026-09-05',
-    readTime: '6 min read',
-    category: 'Ethics',
-  },
-  {
-    slug: 'ai-tools-for-youtubers-2026',
-    title: 'AI Tools for YouTubers in 2026: A Practical Overview',
-    excerpt: 'An overview of AI tools for voiceovers, captions, audio cleanup, thumbnails and SEO — and where human review is still needed.',
-    date: '2026-08-28',
-    readTime: '7 min read',
-    category: 'YouTube',
-  },
-];
+
 
 export default function BlogIndex() {
   return (
     <div className="min-h-screen bg-page text-fg">
       <SEO
-        title="Blog"
-        description="Tips, guides, and insights on AI voice cloning, text-to-speech, audio editing, and caption generation for creators."
+        fullTitle="AI Voice, Text to Speech & Caption Guides | ORYN Engine Blog"
+        description="Practical, fact-checked guides on AI voice cloning, text to speech, audio clean-up and video captions, with real ORYN Engine examples and cited sources."
         path="/blog"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }]}
+        schema={{ '@type': 'Blog', '@id': 'https://www.orynengine.com/blog#blog', name: 'ORYN Engine Blog', url: 'https://www.orynengine.com/blog', publisher: { '@id': 'https://www.orynengine.com/#organization' } }}
       />
       <Navbar />
 
-      <main className="mx-auto max-w-4xl px-6 pt-32 pb-20">
+      <main id="main" className="mx-auto max-w-4xl px-6 pt-32 pb-20">
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-fg-muted hover:text-brand-600 transition mb-6"
@@ -124,7 +46,9 @@ export default function BlogIndex() {
                   <span className="rounded-full bg-brand-100 px-3 py-0.5 text-brand-600">
                     {post.category}
                   </span>
-                  <span>{post.date}</span>
+                  {(() => { const e = editorialFor(post.slug); return e
+                    ? <span>Updated <time dateTime={e.updated}>{formatDate(e.updated)}</time></span>
+                    : <span>{post.date}</span>; })()}
                   <span>{post.readTime}</span>
                 </div>
                 <h2 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight group-hover:text-brand-600 transition-colors">

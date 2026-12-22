@@ -32,7 +32,7 @@ export default function NotificationsPage() {
   const { notifications, unreadCount, loading, markRead, markAllRead, dismiss } = useNotifications();
 
   return (
-    <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <main id="main" className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

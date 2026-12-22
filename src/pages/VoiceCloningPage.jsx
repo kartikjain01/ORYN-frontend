@@ -308,7 +308,7 @@ export default function VoiceCloningPage() {
       </Helmet>
 
   return (
-    <main className="flex-1 overflow-y-auto">
+    <main id="main" className="flex-1 overflow-y-auto">
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
           {toast}

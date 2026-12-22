@@ -5,10 +5,15 @@ const meta = {
   slug: 'start-podcast-with-ai-tools',
   title: 'How to Start a Podcast Using AI Tools in 2026',
   description: 'A step-by-step guide to planning, producing and promoting a podcast with AI voice generation, audio cleanup and captioning tools, including their limits.',
-  date: 'September 10, 2026',
-  dateISO: '2026-09-10',
+  date: 'October 26, 2026',
+  dateISO: '2026-10-26',
   readTime: '7 min read',
   category: 'Guides',
+  sources: [
+    { title: "Submit a show", publisher: "Apple Podcasts for Creators", url: "https://podcasters.apple.com/support/897-submit-a-show" },
+    { title: "Disclosing use of altered or synthetic content", publisher: "YouTube Help", url: "https://support.google.com/youtube/answer/14328491" },
+    { title: "Captions (perspective video)", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/perspective-videos/captions/" },
+  ],
 };
 
 export default function PodcastWithAi() {
@@ -62,7 +67,7 @@ export default function PodcastWithAi() {
 
       <h2>Step 4: Audio Enhancement</h2>
       <p>
-        Raw recordings always have issues: background hum from an air conditioner, mouth clicks,
+        Raw recordings often have issues: background hum from an air conditioner, mouth clicks,
         uneven volume between speakers, or echo from a room without acoustic treatment. Audio
         enhancement tools can reduce many of these problems, though severe noise, clipping or
         overlapping voices may not be fully recoverable.

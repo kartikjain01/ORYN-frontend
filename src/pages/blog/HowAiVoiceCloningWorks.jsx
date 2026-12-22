@@ -4,10 +4,18 @@ const meta = {
   slug: 'how-ai-voice-cloning-works',
   title: 'How AI Voice Cloning Works: The Tech Explained',
   description: 'A deep dive into the neural networks, mel spectrograms, and training techniques behind modern AI voice cloning systems.',
-  date: 'September 25, 2026',
-  dateISO: '2026-09-25',
+  date: 'October 26, 2026',
+  dateISO: '2026-10-26',
   readTime: '7 min read',
   category: 'Technology',
+  sources: [
+    { title: "Transfer Learning from Speaker Verification to Multispeaker Text-To-Speech Synthesis (SV2TTS)", publisher: "Jia et al., arXiv 1806.04558", url: "https://arxiv.org/abs/1806.04558" },
+    { title: "Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions (Tacotron 2)", publisher: "Shen et al., arXiv 1712.05884", url: "https://arxiv.org/abs/1712.05884" },
+    { title: "HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis", publisher: "Kong et al., arXiv 2010.05646", url: "https://arxiv.org/abs/2010.05646" },
+    { title: "XTTS: a Massively Multilingual Zero-Shot Text-to-Speech Model", publisher: "Casanova et al., arXiv 2406.04904", url: "https://arxiv.org/abs/2406.04904" },
+    { title: "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers (VALL-E)", publisher: "Wang et al., arXiv 2301.02111", url: "https://arxiv.org/abs/2301.02111" },
+    { title: "FTC Voice Cloning Challenge", publisher: "US Federal Trade Commission", url: "https://www.ftc.gov/news-events/contests/ftc-voice-cloning-challenge" },
+  ],
 };
 
 export default function HowAiVoiceCloningWorks() {
@@ -47,8 +55,8 @@ export default function HowAiVoiceCloningWorks() {
       </p>
       <p>
         A <strong>speaker encoder</strong> network processes the voice sample and compresses it into
-        a <strong>speaker embedding</strong> — a compact numerical vector (typically 256 to 512
-        numbers) that represents everything unique about that voice. This embedding captures vocal
+        a <strong>speaker embedding</strong> — a compact numerical vector (for example, 256
+        values in Google&apos;s SV2TTS system) that represents everything unique about that voice. This embedding captures vocal
         tract shape, pitch range, speaking pace, accent characteristics, and tonal quality.
       </p>
       <p>
@@ -59,8 +67,8 @@ export default function HowAiVoiceCloningWorks() {
 
       <h2>Step 3: The Synthesis Engine — Encoder-Decoder Architecture</h2>
       <p>
-        Modern voice cloning systems use an <strong>encoder-decoder</strong> architecture with
-        attention mechanisms. Here's how the pieces fit together:
+        One widely used design is an <strong>encoder-decoder</strong> architecture with
+        attention mechanisms, popularised by Tacotron 2. Here's how the pieces fit together:
       </p>
       <ul>
         <li>
@@ -91,8 +99,8 @@ export default function HowAiVoiceCloningWorks() {
 
       <h3>Zero-Shot Cloning</h3>
       <p>
-        Zero-shot models can clone a voice from a single short sample — typically 10 to 30 seconds
-        — without any additional training. The model has already learned a general understanding of
+        Zero-shot models can clone a voice from a single short sample — often just a few
+        seconds, although longer clean samples usually help — without any additional training. The model has already learned a general understanding of
         voice from training on thousands of speakers. When you give it a new voice sample, it
         extracts the speaker embedding and uses its existing knowledge to generate new speech.
       </p>
@@ -105,7 +113,7 @@ export default function HowAiVoiceCloningWorks() {
       <h3>Fine-Tuned Cloning</h3>
       <p>
         Fine-tuned cloning takes a pre-trained model and further trains it on a specific speaker's
-        data — usually 5 to 30 minutes of clean audio. This adjusts the model's weights to better
+        data — typically several minutes to tens of minutes of clean audio. This adjusts the model's weights to better
         capture that speaker's unique characteristics.
       </p>
       <p>
@@ -118,8 +126,8 @@ export default function HowAiVoiceCloningWorks() {
       <p>
         Many recent open-source cloning models, such as Coqui&apos;s XTTS family, use a GPT-like
         autoregressive architecture. A language model predicts the next audio token much as a text
-        model predicts the next word, and a decoder then turns those tokens into a waveform. Working
-        with discrete audio tokens rather than raw spectrograms makes generation cheaper.
+        model predicts the next word, and a decoder then produces the waveform. Predicting a compact
+        sequence of audio tokens keeps generation efficient.
       </p>
       <p>
         Some of these models are cross-lingual. A voice sample in one language can be used to
@@ -136,8 +144,8 @@ export default function HowAiVoiceCloningWorks() {
       </p>
       <p>
         The diversity of training data directly impacts how well the model handles different accents,
-        speaking styles, and languages. Models trained primarily on American English speakers will
-        struggle with Indian English accents or tonal languages like Mandarin.
+        speaking styles, and languages. Models trained primarily on American English speakers may
+        perform worse on Indian English accents or tonal languages like Mandarin.
       </p>
       <p>
         In practice, this means you should test a cloning tool with your own accent and target

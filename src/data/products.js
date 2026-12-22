@@ -118,7 +118,7 @@ export const products = [
     stats: [
       { icon: Sparkles, title: 'Status', text: 'In planning. Not available.' },
       { icon: ImageIcon, title: 'Availability', text: 'No release date announced.' },
-      { icon: Zap, title: 'Today', text: 'Use the four available tools above.' },
+      { icon: Zap, title: 'Today', text: 'Use the available tools above.' },
     ],
     Visual: StoryboardVisual,
   },

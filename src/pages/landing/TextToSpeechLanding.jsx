@@ -1,16 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import {
   Play, Pause, Download, AudioWaveform,
   Sparkles, X, UserPlus, Check, ArrowRight, Waves,
   SlidersHorizontal, Captions,
 } from 'lucide-react';
+import SEO from '../../components/SEO';
+import { postsForTool } from '../../data/blogPosts';
+import { softwareApplication, faqPage } from '../../lib/structuredData';
 import LandingLayout from './LandingLayout';
 import { gradioCall, gradioFileUrl } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
-import { TTS, TTS_VOICES, TTS_DEMO_VOICE_IDS, VOICE_CLONE, GUEST_DAILY_LIMITS, EVIDENCE_SAMPLES, LANGUAGE_NAMES, listNames } from '../../config/productSpecs';
+import { TTS, TTS_VOICES, TTS_DEMO_VOICE_IDS, VOICE_CLONE, GUEST_DAILY_LIMITS, EVIDENCE_SAMPLES, LANGUAGE_NAMES, listNames, cloneLanguageSummary } from '../../config/productSpecs';
 
 const HF_SPACE = import.meta.env.VITE_HF_ORYN_SPACE || 'https://kartikjain12345-oryn-voice-gen.hf.space';
 
@@ -46,13 +48,12 @@ const FAQS = [
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. The demo outputs English; the workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
+  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. ${cloneLanguageSummary()}`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
   { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in recorded speech and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
   { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style.', icon: Captions, color: 'from-violet-500 to-purple-600' },
 ];
 
 export default function TextToSpeechLanding() {
-  const navigate = useNavigate();
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [text, setText] = useState(SAMPLE_TEXT);
   const [speed, setSpeed] = useState(1.0);
@@ -234,27 +235,24 @@ export default function TextToSpeechLanding() {
 
   return (
     <LandingLayout>
-      <Helmet>
-        <title>AI Text to Speech Generator | ORYN Engine</title>
-        <meta name="description" content={`Convert written scripts into English or Hindi speech. Try ${TTS.demoVoiceCount} AI voices free, learn how to choose a voice, prepare a script and understand generation limits.`} />
-        <link rel="canonical" href="https://www.orynengine.com/text-to-speech" />
-        <meta property="og:title" content="AI Text to Speech Generator | ORYN Engine" />
-        <meta property="og:description" content="Convert written scripts into spoken audio for narration, lessons and presentations using supported AI voices." />
-        <meta property="og:url" content="https://www.orynengine.com/text-to-speech" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AI Text to Speech Generator | ORYN Engine" />
-        <meta name="twitter:description" content="Convert written scripts into spoken audio using supported AI voices." />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": FAQS.map(f => ({
-            "@type": "Question",
-            "name": f.q,
-            "acceptedAnswer": { "@type": "Answer", "text": f.a }
-          }))
-        })}</script>
-      </Helmet>
+      <SEO
+        fullTitle="Free AI Text to Speech in English & Hindi | ORYN Engine"
+        description={`Convert written scripts into English or Hindi speech. Try ${TTS.demoVoiceCount} AI voices free, learn how to choose a voice, prepare a script and understand generation limits.`}
+        socialDescription="Convert written scripts into spoken audio for narration, lessons and presentations using supported AI voices."
+        path="/text-to-speech"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'AI Text to Speech', path: '/text-to-speech' }]}
+        schema={[
+          softwareApplication({
+            name: 'ORYN Engine AI Text to Speech',
+            path: '/text-to-speech',
+            description: 'Converts written scripts into English or Hindi speech with AI voices.',
+            subCategory: 'Text to speech',
+            inLanguage: ['en', 'hi'],
+            featureList: [`${TTS.voiceCount} voices (${TTS.englishVoiceCount} English, ${TTS.hindiVoiceCount} Hindi)`, `Up to ${TTS.maxCharsRegistered.toLocaleString('en-US')} characters per generation in the registered workspace`, `${TTS.outputFormat} output`],
+          }),
+          faqPage(FAQS),
+        ]}
+      />
 
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
@@ -292,9 +290,9 @@ export default function TextToSpeechLanding() {
               <span className="px-5 py-2 rounded-full text-[13px] font-semibold bg-blue-600 text-white shadow-sm">
                 Text to Speech
               </span>
-              <button onClick={() => navigate('/speech-to-text')} className="px-5 py-2 rounded-full text-[13px] font-medium text-slate-500 hover:text-slate-700 transition-colors cursor-pointer">
+              <Link to="/speech-to-text" className="px-5 py-2 rounded-full text-[13px] font-medium text-slate-500 hover:text-slate-700 transition-colors cursor-pointer">
                 Speech to Text
-              </button>
+              </Link>
             </div>
           </div>
           <div className="relative rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] overflow-hidden">
@@ -306,7 +304,7 @@ export default function TextToSpeechLanding() {
                     <Waves size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-slate-900">Configure Voice</h2>
+                    <p className="text-[16px] font-bold text-slate-900">Configure Voice</p>
                     <p className="text-[11px] text-slate-500">Select a voice and enter your text</p>
                   </div>
                 </div>
@@ -374,7 +372,7 @@ export default function TextToSpeechLanding() {
                     <AudioWaveform size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-white">Output</h2>
+                    <p className="text-[16px] font-bold text-white">Output</p>
                     <p className="text-[11px] text-blue-200/70">Generated audio preview</p>
                   </div>
                 </div>
@@ -585,6 +583,16 @@ export default function TextToSpeechLanding() {
               </Link>
             ))}
           </div>
+          <h3 className="text-[15px] font-bold text-slate-900 text-center mt-12 mb-4">Text to speech guides</h3>
+          <ul className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+            {postsForTool('text-to-speech').map(p => (
+              <li key={p.slug}>
+                <Link to={`/blog/${p.slug}`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-blue-200 hover:text-blue-600 transition-all duration-200">
+                  {p.title} <ArrowRight size={12} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

@@ -1,16 +1,16 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import {
   Mic, Upload, Play, Pause, Download, AudioWaveform,
   Sparkles, X, UserPlus, Check, ArrowRight, Mic2, Waves,
   SlidersHorizontal, Captions,
 } from 'lucide-react';
+import SEO from '../../components/SEO';
 import LandingLayout from './LandingLayout';
 import { gradioCall, gradioUpload, gradioFileUrl } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
-import { VOICE_CLONE, TTS, EVIDENCE_SAMPLES, GUEST_DAILY_LIMITS, cloneLanguageNames, listNames, formatSeconds } from '../../config/productSpecs';
+import { VOICE_CLONE, TTS, PLANS, LANGUAGE_NAMES, EVIDENCE_SAMPLES, GUEST_DAILY_LIMITS, cloneLanguageNames, listNames, formatSeconds } from '../../config/productSpecs';
 
 const HF_SPACE = import.meta.env.VITE_HF_ORYN_SPACE || 'https://kartikjain12345-oryn-voice-gen.hf.space';
 
@@ -23,40 +23,120 @@ const SAMPLE_VOICES = [
   { id: 'omega-ref', name: 'Omega', desc: 'Synthetic Hindi reference made with ORYN TTS', tag: 'Male · Hindi', color: 'from-emerald-500 to-teal-600', audio: '/audio/reference-omega.mp3' },
 ];
 
-const SAMPLE_TEXT = 'Welcome to ORYN Engine. Hear your cloned voice speak with natural AI synthesis.';
+const SAMPLE_TEXTS = {
+  en: 'Welcome to ORYN Engine. This is a short preview of my cloned voice.',
+  hi: 'नमस्ते, ओरिन इंजन में आपका स्वागत है। यह मेरी क्लोन की गई आवाज़ का एक छोटा नमूना है।',
+};
 const MAX_FILE_SIZE = VOICE_CLONE.maxUploadMB * 1024 * 1024;
 const MAX_DURATION = VOICE_CLONE.maxReferenceSeconds;
 const MAX_TEXT = VOICE_CLONE.maxCharsDemo;
+const ACCEPTED_EXTENSIONS = VOICE_CLONE.inputFormats.map(f => f.toLowerCase());
 const REGISTERED_LANGS = cloneLanguageNames('registered');
 const DEMO_LANGS = cloneLanguageNames('demo');
+const TESTED_LANGS = cloneLanguageNames('tested');
+const UNTESTED_LANG_COUNT = REGISTERED_LANGS.length - TESTED_LANGS.length;
+const DEMO_LANG_OPTIONS = VOICE_CLONE.languagesDemo.map(code => ({ code, name: LANGUAGE_NAMES[code] }));
+const PAGE_URL = 'https://www.orynengine.com/voice-clone';
+const SEO_TITLE = 'Free AI Voice Cloning Online | ORYN Engine';
+const SEO_DESCRIPTION = 'Clone your voice online with AI. Upload or record a voice sample, generate speech in English or Hindi, and try the free demo without signing up.';
 
-const USE_CASES = [
-  { title: 'Video Narration', desc: 'Produce consistent voiceovers for YouTube, social media, or training videos without re-recording.', icon: '🎬' },
-  { title: 'Multilingual Content', desc: `In the registered workspace, choose an output language from ${REGISTERED_LANGS.length} supported options. Pronunciation quality varies by language and reference recording.`, icon: '🌍' },
-  { title: 'Podcast Production', desc: 'With the host\'s permission, generate short intros, outros or corrections. Review every clip before publishing.', icon: '🎙️' },
-  { title: 'Course Narration', desc: 'Draft narration for lessons and explainers using your own voice, then re-record any lines that need a more natural delivery.', icon: '📚' },
+/* Backend errors (e.g. raw Python exceptions) are not useful to visitors. */
+const friendlyError = (err, fallback) => {
+  const msg = err?.message || '';
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) return 'Could not reach the voice server. Check your connection and try again.';
+  if (/upload failed: 413/i.test(msg)) return `This file is too large for the server. Max ${VOICE_CLONE.maxUploadMB} MB.`;
+  return fallback;
+};
+
+const HOW_IT_WORKS = [
+  { title: 'Upload or Record Your Voice', desc: `Upload an ${listNames(VOICE_CLONE.inputFormats)} file (up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and ${VOICE_CLONE.maxUploadMB} MB) or record in your browser. Confirm it is your own voice or one you have permission to use. ORYN cleans the recording and builds a voice profile from it.` },
+  { title: 'Enter Your Text', desc: `Type the script you want spoken: up to ${VOICE_CLONE.maxCharsDemo} characters in the demo, or ${VOICE_CLONE.maxCharsRegistered} per generation in the registered workspace. Choose ${listNames(DEMO_LANGS, 'or')} in the demo.` },
+  { title: 'Generate and Preview', desc: 'ORYN synthesizes your script with the voice profile and returns a clip you can play in the page. Listen to the whole clip, since names, abbreviations and mixed-language sentences are the most common sources of errors.' },
+  { title: 'Download Your Audio', desc: `Create a free account to download the result as a ${VOICE_CLONE.outputFormat} file. A clip you generate in the demo stays available in this browser for ${VOICE_CLONE.pendingDownloadMinutes} minutes, so you can download it after signing up.` },
 ];
 
+const USE_CASES = [
+  { title: 'YouTube Voiceovers', desc: 'Draft narration for tutorials, explainers and channel intros in your own voice, then re-record any line that needs a more natural delivery.', icon: '🎬' },
+  { title: 'Podcast Narration', desc: 'Generate short intros, outros, ad reads or corrections in your own voice, or a co-host\'s with their permission. Review every clip before publishing.', icon: '🎙️' },
+  { title: 'English and Hindi Content', desc: `Produce narration in ${listNames(DEMO_LANGS)} from the same voice profile. Write Hindi in Devanagari script, and check names and borrowed English words carefully.`, icon: '🌍' },
+  { title: 'E-learning and Training', desc: 'Narrate lessons, onboarding modules and course updates without booking a new recording session for every small change.', icon: '📚' },
+  { title: 'Audiobook Narration', desc: `Prototype chapter narration in short segments (up to ${VOICE_CLONE.maxCharsRegistered} characters per generation in the workspace), then join and review the segments in your audio editor.`, icon: '📖' },
+];
+
+const RECORDING_TIPS = [
+  'Record one speaker only, with no music, TV or other voices in the background.',
+  'Use a quiet room with soft furnishings; avoid kitchens, bathrooms and other echoey spaces.',
+  'Keep the microphone about a hand\'s width from your mouth and at a steady distance.',
+  `Speak naturally at your normal pace and volume for ${VOICE_CLONE.recommendedReferenceSeconds[0]} to ${VOICE_CLONE.recommendedReferenceSeconds[1]} seconds. Our tested references were ${listNames(VOICE_CLONE.testedReferenceSeconds.map(String))} seconds long.`,
+  'Read in the language you want to generate, and stop before trailing silence or noise.',
+];
+
+const QUALITY_FACTORS = [
+  { title: 'Recording clarity', desc: 'Background noise, echo, music and overlapping speech are learned along with your voice and reduce similarity.' },
+  { title: 'Reference length and content', desc: 'A few seconds gives the model little to work with. Clear, continuous speech captures more of your tone and rhythm.' },
+  { title: 'Language match', desc: 'Results are most natural when the reference and the script are in the same language.' },
+  { title: 'Script wording', desc: 'Names, abbreviations, numbers and mixed-language sentences are the most common sources of mispronunciation. Spell out what you want said.' },
+];
 
 const FAQS = [
-  { q: 'What audio formats are supported for voice cloning?', a: 'ORYN Engine accepts MP3 and WAV files. You can also record your voice directly in the browser using your microphone.' },
-  { q: 'How long can the voice sample be?', a: `Reference recordings can be up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} long and ${VOICE_CLONE.maxUploadMB} MB. We have not published a minimum length; a clear recording of one speaker matters more than length.` },
-  { q: 'Which languages can the cloned voice speak?', a: `The public demo generates ${listNames(DEMO_LANGS)} speech only. In the registered workspace you can choose from ${REGISTERED_LANGS.length} output languages: ${listNames(REGISTERED_LANGS)}. Quality varies by language.` },
-  { q: 'Can I download the cloned audio?', a: 'The demo lets you preview your cloned voice. Create a free account to download audio files.' },
-  { q: 'Does ORYN Engine remove background noise?', a: 'The reference recording is cleaned before the voice profile is built, but heavy noise, music or overlapping speakers will still reduce quality. For separate noise reduction, try the Voice Editor.' },
-  { q: 'Whose voice can I clone?', a: 'Only your own voice, or a voice you have explicit permission to use. The demo asks you to confirm this before an uploaded or recorded sample is processed.' },
+  { q: 'What is AI voice cloning?', a: 'AI voice cloning builds a voice profile from a recording of a speaker, then uses a speech synthesis model to generate new speech with similar vocal characteristics from text you type. The result resembles the reference voice; it is not an exact copy.' },
+  { q: 'Can I clone my own voice for free?', a: `Yes. The demo on this page needs no account: you can make ${GUEST_DAILY_LIMITS.clone} generations per day in this browser, in ${listNames(DEMO_LANGS)}, with scripts up to ${VOICE_CLONE.maxCharsDemo} characters, and preview the result. A free account adds downloads, saved voice profiles, ${REGISTERED_LANGS.length} output languages and scripts up to ${VOICE_CLONE.maxCharsRegistered} characters. ${PLANS.summary}` },
+  { q: 'Which languages are supported?', a: `The free demo generates ${listNames(DEMO_LANGS)} speech. The registered workspace offers ${REGISTERED_LANGS.length} output languages: ${listNames(REGISTERED_LANGS)}. We have tested ${listNames(TESTED_LANGS)} end to end; the other ${UNTESTED_LANG_COUNT} are accepted by the model but we have not verified their quality.` },
+  { q: 'How much audio is needed?', a: `Reference recordings can be up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} long and ${VOICE_CLONE.maxUploadMB} MB. No minimum length is enforced, but very short clips give the model little to work with. We recommend ${VOICE_CLONE.recommendedReferenceSeconds[0]} to ${VOICE_CLONE.recommendedReferenceSeconds[1]} seconds of clear speech from one speaker; our tested samples were ${listNames(VOICE_CLONE.testedReferenceSeconds.map(String))} seconds long.` },
+  { q: 'Can I clone someone else\'s voice?', a: 'Only if they have given you explicit permission. Our Terms of Use require that you own the voice or have the owner\'s written consent, and prohibit impersonation, fraud and misleading content. Before an uploaded or recorded sample is processed, the demo asks you to confirm that you have this permission.' },
+  { q: 'Can I download generated audio?', a: `Yes, with a free account. The demo is preview-only. Downloads are ${VOICE_CLONE.outputFormat} files (16-bit, mono, 24 kHz). A clip you generate in the demo stays available in this browser for ${VOICE_CLONE.pendingDownloadMinutes} minutes, so you can download it after signing up.` },
+  { q: 'Can I use generated voiceovers commercially?', a: 'Our Terms of Use say you keep ownership of the content you generate, and that you are responsible for having the rights to the voice you clone. ORYN Engine has not published a separate commercial licence for generated audio, so read the Terms and confirm your rights to the voice before using a clip in a commercial project.' },
+  { q: 'How can I improve voice cloning quality?', a: `Use a clean recording of one speaker with no music or background noise, recorded close to the microphone in a quiet room. Aim for ${VOICE_CLONE.recommendedReferenceSeconds[0]} to ${VOICE_CLONE.recommendedReferenceSeconds[1]} seconds of natural speech in the language you want to generate. Keep scripts short, spell out names and abbreviations, and listen to the full clip before you use it.` },
+  { q: 'What audio formats are supported?', a: `You can upload ${listNames(VOICE_CLONE.inputFormats)} files, or record your voice in the browser with your microphone.` },
+  { q: 'Does ORYN Engine remove background noise from the sample?', a: 'The reference recording is cleaned before the voice profile is built, but heavy noise, music or overlapping speakers will still reduce quality. For separate noise reduction, try the Voice Editor first.' },
 ];
 
 const CROSS_LINKS = [
   { name: 'AI Text to Speech', to: '/text-to-speech', desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices in English and Hindi.`, icon: Waves, color: 'from-amber-500 to-orange-600' },
-  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in recorded speech and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
-  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style.', icon: Captions, color: 'from-violet-500 to-purple-600' },
+  { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in a recording before you clone it, and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
+  { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style to your voiceover.', icon: Captions, color: 'from-violet-500 to-purple-600' },
 ];
+
+const GUIDES = [
+  { to: '/blog/ai-voice-cloning-guide', title: 'AI Voice Cloning: Creator\'s Guide' },
+  { to: '/blog/how-ai-voice-cloning-works', title: 'How AI Voice Cloning Works: The Tech Explained' },
+  { to: '/blog/voice-cloning-ethics-legal-guide', title: 'Voice Cloning Ethics: Consent and Legal Basics' },
+];
+
+/* Structured data: only verified facts. No ratings, reviews or user counts. */
+const SOFTWARE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'ORYN Engine AI Voice Cloning',
+  url: PAGE_URL,
+  description: SEO_DESCRIPTION,
+  applicationCategory: 'MultimediaApplication',
+  applicationSubCategory: 'Voice cloning',
+  operatingSystem: 'Web browser',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  inLanguage: 'en',
+  featureList: [
+    `Upload ${listNames(VOICE_CLONE.inputFormats)} voice samples up to ${formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and ${VOICE_CLONE.maxUploadMB} MB`,
+    'Record a voice sample in the browser',
+    `Free demo without sign-up: ${listNames(DEMO_LANGS)} output, up to ${VOICE_CLONE.maxCharsDemo} characters`,
+    `Registered workspace: ${REGISTERED_LANGS.length} output languages, up to ${VOICE_CLONE.maxCharsRegistered} characters per generation`,
+    `${VOICE_CLONE.outputFormat} download with a free account`,
+  ],
+  provider: { '@type': 'Organization', name: 'ORYN Engine', url: 'https://www.orynengine.com' },
+};
+
+const FAQ_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 
 export default function VoiceCloningLanding() {
   const [voiceTab, setVoiceTab] = useState('samples');
   const [selectedSample, setSelectedSample] = useState(null);
   const [file, setFile] = useState(null);
+  const [fileSource, setFileSource] = useState(null); // 'upload' | 'record' | null
   const [fileName, setFileName] = useState('');
   const [audioPreviewUrl, setAudioPreviewUrl] = useState(null);
   const [audioDuration, setAudioDuration] = useState('0:00');
@@ -65,6 +145,8 @@ export default function VoiceCloningLanding() {
   const previewAudioRef = useRef(null);
 
   const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const recordTimerRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const mediaStreamRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -79,7 +161,7 @@ export default function VoiceCloningLanding() {
   const [cloneStatus, setCloneStatus] = useState('');
   const [cloneComplete, setCloneComplete] = useState(false);
 
-  const [text, setText] = useState(SAMPLE_TEXT);
+  const [text, setText] = useState(SAMPLE_TEXTS.en);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateProgress, setGenerateProgress] = useState(0);
   const [generateStatus, setGenerateStatus] = useState('');
@@ -95,6 +177,9 @@ export default function VoiceCloningLanding() {
   const [outputCurrentTime, setOutputCurrentTime] = useState(0);
   const [voiceId, setVoiceId] = useState(null);
   const [consentGiven, setConsentGiven] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+  const [language, setLanguage] = useState('en');
+  const consentRef = useRef(null);
 
   const fileInputRef = useRef(null);
   const outputAudioRef = useRef(null);
@@ -131,12 +216,14 @@ export default function VoiceCloningLanding() {
     }
   }, []);
 
+  /* Element refs for each step live in the effect below (refs must not be
+     read during render). */
   const GUIDE_STEPS = [
-    { ref: voiceCardsRef, title: 'Pick a Voice', desc: 'Choose from sample voices, upload your own audio, or record directly in the browser.', position: 'bottom' },
-    { ref: textAreaRef, title: 'Your Text is Ready', desc: "We've pre-filled a sample script. Feel free to edit it or paste your own.", position: 'bottom' },
-    { ref: actionBtnRef, title: 'Clone & Generate', desc: "One click clones the voice and generates your audio — that's it!", position: 'top' },
-    { ref: outputPanelRef, title: 'Get Your Audio', desc: 'Preview the result here, then download. Sign up to save voice profiles.', position: 'left' },
-    { ref: ctaBtnRef, title: 'Ready for More?', desc: 'Sign up for free to save voice profiles, download audio, and manage your projects.', position: 'top' },
+    { title: 'Pick a Voice', desc: 'Choose a synthetic sample voice, upload your own audio, or record directly in the browser.', position: 'bottom' },
+    { title: 'Your Text is Ready', desc: "We've pre-filled a sample script. Edit it or paste your own, and choose English or Hindi.", position: 'bottom' },
+    { title: 'Clone & Generate', desc: 'One click builds a voice profile and generates your audio. This can take from under a minute to a few minutes, depending on server load.', position: 'top' },
+    { title: 'Preview Your Audio', desc: 'Listen to the result here. Downloading requires a free account.', position: 'left' },
+    { title: 'Ready for More?', desc: 'Sign up for free to download audio, save voice profiles and manage your projects.', position: 'top' },
   ];
 
   const canAdvanceGuide = guideStep === 0 ? voiceReady : guideStep === 2 ? false : true;
@@ -190,18 +277,32 @@ export default function VoiceCloningLanding() {
   const resetStates = useCallback(() => { setCloneComplete(false); setCloneProgress(0); setCloneStatus(''); setGenerateComplete(false); setGenerateProgress(0); setGenerateStatus(''); }, []);
 
   const validateAndSetFile = useCallback((f) => {
-    if (f.size > MAX_FILE_SIZE) { showToast(`File too large (${(f.size / 1024 / 1024).toFixed(1)} MB). Max 25 MB.`); return; }
+    const ext = f.name.split('.').pop()?.toLowerCase();
+    if (!ACCEPTED_EXTENSIONS.includes(ext)) { showToast(`Unsupported file type. Please upload an ${listNames(VOICE_CLONE.inputFormats, 'or')} file.`); return; }
+    if (f.size > MAX_FILE_SIZE) { showToast(`File too large (${(f.size / 1024 / 1024).toFixed(1)} MB). Max ${VOICE_CLONE.maxUploadMB} MB.`); return; }
     const url = URL.createObjectURL(f);
     const audio = new Audio();
     audio.preload = 'metadata';
-    audio.src = url;
+    audio.onerror = () => { showToast('This audio file could not be read. Try a different MP3 or WAV file.'); URL.revokeObjectURL(url); };
     audio.onloadedmetadata = () => {
-      if (isFinite(audio.duration) && audio.duration > MAX_DURATION) { showToast(`Audio too long. Max 2 minutes.`); URL.revokeObjectURL(url); return; }
-      setFile(f); setAudioPreviewUrl(url); setFileName(f.name); setSelectedSample(null); resetStates();
+      if (isFinite(audio.duration) && audio.duration > MAX_DURATION) { showToast(`Audio too long. Max ${formatSeconds(MAX_DURATION)}.`); URL.revokeObjectURL(url); return; }
+      setFile(f); setFileSource('upload'); setAudioPreviewUrl(url); setFileName(f.name); setSelectedSample(null); setConsentGiven(false); resetStates();
     };
-  }, [showToast, resetStates]);
+    audio.src = url;
+  }, [showToast, resetStates, setConsentGiven]);
+
+  const stopRecording = useCallback(() => {
+    clearInterval(recordTimerRef.current);
+    if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop();
+    if (mediaStreamRef.current) mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+    setIsRecording(false);
+  }, []);
 
   const startRecording = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showToast('Recording is not supported in this browser. Please upload an MP3 or WAV file instead.');
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       mediaStreamRef.current = stream;
@@ -210,23 +311,28 @@ export default function VoiceCloningLanding() {
       audioChunksRef.current = [];
       recorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
       recorder.onstop = () => {
-        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        setFile(new File([blob], 'recording.webm', { type: 'audio/webm' }));
-        setAudioPreviewUrl(URL.createObjectURL(blob)); setFileName('recording.webm'); setSelectedSample(null); resetStates();
+        const type = recorder.mimeType || 'audio/webm';
+        const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+        const blob = new Blob(audioChunksRef.current, { type });
+        const name = `recording.${ext}`;
+        setFile(new File([blob], name, { type })); setFileSource('record');
+        setAudioPreviewUrl(URL.createObjectURL(blob)); setFileName(name); setSelectedSample(null); setConsentGiven(false); resetStates();
       };
-      recorder.start(); setIsRecording(true);
-    } catch { showToast('Microphone access denied'); }
+      recorder.start(); setIsRecording(true); setRecordSeconds(0);
+      const started = Date.now();
+      recordTimerRef.current = setInterval(() => {
+        const s = Math.floor((Date.now() - started) / 1000);
+        setRecordSeconds(s);
+        if (s >= MAX_DURATION) { stopRecording(); showToast(`Recording stopped at the ${formatSeconds(MAX_DURATION)} limit.`); }
+      }, 250);
+    } catch { showToast('Microphone access was denied or no microphone was found. Check your browser permissions, or upload a file instead.'); }
   };
 
-  const stopRecording = () => {
-    if (mediaRecorderRef.current) mediaRecorderRef.current.stop();
-    if (mediaStreamRef.current) mediaStreamRef.current.getTracks().forEach((t) => t.stop());
-    setIsRecording(false);
-  };
+  useEffect(() => () => { clearInterval(recordTimerRef.current); mediaStreamRef.current?.getTracks().forEach((t) => t.stop()); }, []);
 
   const toggleSourcePlay = () => { if (!sourceAudioRef.current) return; sourceAudioRef.current.paused ? sourceAudioRef.current.play() : sourceAudioRef.current.pause(); };
 
-  const selectSample = (id) => { setSelectedSample(id); setFile(null); setFileName(''); setAudioPreviewUrl(null); resetStates(); };
+  const selectSample = (id) => { setSelectedSample(id); setFile(null); setFileSource(null); setFileName(''); setAudioPreviewUrl(null); resetStates(); };
 
   const togglePreview = (voiceId, e) => {
     e.stopPropagation();
@@ -264,10 +370,15 @@ export default function VoiceCloningLanding() {
       setShowLoginModal(true);
       return;
     }
+    /* Consent gate: nothing is uploaded for a user-provided recording until
+       the checkbox is ticked. Sample voices are synthetic and exempt. */
     if (!selectedSample && !consentGiven) {
-      showToast('Please confirm you own this voice or have permission to use it.');
+      setConsentError(true);
+      consentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Please confirm this is your own voice or that you have permission to use it.');
       return;
     }
+    if (!text.trim()) { showToast('Please enter the text you want the cloned voice to say.'); return; }
     setIsCloning(true); setCloneProgress(0); setCloneStatus('Uploading voice...');
     try {
       const audioFile = await getAudioFile();
@@ -294,20 +405,26 @@ export default function VoiceCloningLanding() {
     } catch (err) {
       console.error('Clone failed:', err);
       setIsCloning(false); setCloneProgress(0);
-      showToast(err.message || 'Voice cloning failed. Please try again.');
+      showToast(friendlyError(err, 'We could not build a voice profile from this recording. Try a clearer recording or a different file.'));
     }
   };
 
   const handleGenerate = async (vid) => {
     const activeVoiceId = vid || voiceId;
-    if (isGenerating || !text.trim() || !activeVoiceId) return;
+    if (isGenerating || !activeVoiceId) return;
+    if (!text.trim()) { showToast('Please enter the text you want the cloned voice to say.'); return; }
+    if (!canUseGuest('clone')) {
+      showToast('Daily free limit reached. Create a free account to continue.');
+      setShowLoginModal(true);
+      return;
+    }
     setIsGenerating(true); setGenerateProgress(0); setGenerateStatus('Analyzing text...');
     try {
       setGenerateProgress(25);
       setGenerateStatus('Synthesizing voice...');
 
       const resultData = await gradioCall(HF_SPACE, 'clone_generate', [
-        activeVoiceId, text.replace(/\n/g, ' '), 'guest', 'en',
+        activeVoiceId, text.replace(/\n/g, ' '), 'guest', language,
       ]);
 
       setGenerateProgress(80); setGenerateStatus('Processing audio...');
@@ -326,7 +443,7 @@ export default function VoiceCloningLanding() {
     } catch (err) {
       console.error('Generation failed:', err);
       setIsGenerating(false); setGenerateProgress(0);
-      showToast(err.message || 'Generation failed. Please try again.');
+      showToast(friendlyError(err, 'Speech generation failed. The server may be busy, so please try again in a minute.'));
     }
   };
 
@@ -336,7 +453,15 @@ export default function VoiceCloningLanding() {
     if (isOutputPlaying) { audio.pause(); } else { audio.play().catch(() => {}); }
   };
 
-  const resetAll = () => { setSelectedSample(null); setFile(null); setFileName(''); setAudioPreviewUrl(null); resetStates(); setText(SAMPLE_TEXT); setOutputAudioUrl(null); setIsOutputPlaying(false); setOutputDuration(0); setOutputCurrentTime(0); setVoiceId(null); };
+  const changeLanguage = (code) => {
+    if (code === language) return;
+    setLanguage(code);
+    /* Swap the pre-filled script only if the user has not edited it. */
+    if (text === SAMPLE_TEXTS[language]) setText(SAMPLE_TEXTS[code]);
+    if (generateComplete) { setGenerateComplete(false); setOutputAudioUrl(null); }
+  };
+
+  const resetAll = () => { setSelectedSample(null); setFile(null); setFileSource(null); setFileName(''); setAudioPreviewUrl(null); setConsentGiven(false); setConsentError(false); resetStates(); setText(SAMPLE_TEXTS[language]); setOutputAudioUrl(null); setIsOutputPlaying(false); setOutputDuration(0); setOutputCurrentTime(0); setVoiceId(null); };
 
   const STEPS = [
     { n: 1, label: 'Choose voice' },
@@ -347,30 +472,18 @@ export default function VoiceCloningLanding() {
 
   return (
     <LandingLayout>
-      <Helmet>
-        <title>AI Voice Cloning Online | ORYN Engine</title>
-        <meta name="description" content="Try AI voice cloning in your browser. Upload or record an authorized voice sample, generate English speech in the free demo, and learn how cloning works, its limits and responsible use." />
-        <link rel="canonical" href="https://www.orynengine.com/voice-clone" />
-        <meta property="og:title" content="AI Voice Cloning Online | ORYN Engine" />
-        <meta property="og:description" content="Try AI voice cloning with an authorized voice sample. Learn how it works, recording tips, limitations and responsible use." />
-        <meta property="og:url" content="https://www.orynengine.com/voice-clone" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AI Voice Cloning Online | ORYN Engine" />
-        <meta name="twitter:description" content="Try AI voice cloning with an authorized voice sample, directly in your browser." />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": FAQS.map(f => ({
-            "@type": "Question",
-            "name": f.q,
-            "acceptedAnswer": { "@type": "Answer", "text": f.a }
-          }))
-        })}</script>
-      </Helmet>
+      <SEO
+        fullTitle={SEO_TITLE}
+        description={SEO_DESCRIPTION}
+        socialTitle="Free AI Voice Cloning Online: Try the Demo | ORYN Engine"
+        path="/voice-clone"
+        image={{ url: 'https://www.orynengine.com/og-image.jpg', width: 1200, height: 630, alt: 'ORYN Engine AI voice cloning' }}
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'AI Voice Cloning', path: '/voice-clone' }]}
+        schema={[SOFTWARE_SCHEMA, FAQ_SCHEMA]}
+      />
 
       {toast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
+        <div role="status" aria-live="polite" className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
           {toast}
         </div>
       )}
@@ -386,7 +499,7 @@ export default function VoiceCloningLanding() {
             AI Voice Cloning Online
           </h1>
           <p className="mt-4 text-[15px] text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Upload or record a voice sample you are authorized to use, or pick a synthetic sample voice, then enter your text and preview the result. Try voice cloning using the languages available in the public demonstration. Additional supported languages and usage limits are available within the full workspace.
+            Create realistic AI-generated speech using your own voice or an authorised voice sample. Upload a recording, enter your text, and preview your cloned voice in {listNames(DEMO_LANGS, 'or')} — directly in your browser.
           </p>
         </div>
       </section>
@@ -410,7 +523,7 @@ export default function VoiceCloningLanding() {
                     <Mic2 size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-slate-900">Configure Voice</h2>
+                    <p className="text-[16px] font-bold text-slate-900">Configure Voice</p>
                     <p className="text-[11px] text-slate-500">Select a voice source and enter your text</p>
                   </div>
                 </div>
@@ -458,9 +571,9 @@ export default function VoiceCloningLanding() {
                   {voiceTab === 'upload' && (
                     <>
                       <div onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) validateAndSetFile(f); }} onDragOver={(e) => e.preventDefault()} onClick={() => fileInputRef.current?.click()}
-                        className={`relative border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all duration-300 group ${file && fileName !== 'recording.webm' ? 'border-blue-200/80 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 p-4' : 'border-slate-200/80 hover:border-blue-300/80 hover:bg-gradient-to-br hover:from-blue-50/40 hover:to-violet-50/20 p-6'}`}>
+                        className={`relative border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all duration-300 group ${fileSource === 'upload' ? 'border-blue-200/80 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 p-4' : 'border-slate-200/80 hover:border-blue-300/80 hover:bg-gradient-to-br hover:from-blue-50/40 hover:to-violet-50/20 p-6'}`}>
                         <input type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" ref={fileInputRef} onChange={(e) => { const f = e.target.files?.[0]; if (f) validateAndSetFile(f); }} className="hidden" />
-                        {file && fileName !== 'recording.webm' ? (
+                        {fileSource === 'upload' ? (
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center shadow-sm"><AudioWaveform size={18} className="text-blue-600" /></div>
                             <div><p className="text-[13px] font-semibold text-slate-900">{fileName}</p><p className="text-[11px] text-slate-400 mt-0.5">{audioDuration} · Click to change</p></div>
@@ -469,11 +582,18 @@ export default function VoiceCloningLanding() {
                           <>
                             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-100/60 flex items-center justify-center mb-2 group-hover:scale-110 transition-all duration-300"><Upload size={20} className="text-blue-500" /></div>
                             <p className="text-[13px] font-semibold text-slate-700">Drop audio here or <span className="text-blue-600">browse</span></p>
-                            <p className="text-[11px] text-slate-400 mt-1">MP3 or WAV, max 2 min, 25 MB</p>
+                            <p className="text-[11px] text-slate-400 mt-1">{listNames(VOICE_CLONE.inputFormats, 'or')}, max {formatSeconds(MAX_DURATION)}, {VOICE_CLONE.maxUploadMB} MB</p>
                           </>
                         )}
                       </div>
-                      {file && audioPreviewUrl && fileName !== 'recording.webm' && (
+                      {fileSource !== 'upload' && (
+                        <ul className="mt-3 space-y-1 text-[11px] text-slate-500 leading-relaxed list-disc pl-4">
+                          <li>File type: {listNames(VOICE_CLONE.inputFormats, 'or')}, up to {VOICE_CLONE.maxUploadMB} MB and {formatSeconds(MAX_DURATION)}</li>
+                          <li>One speaker, no music or background voices</li>
+                          <li>15–30 seconds of clear speech works well; no minimum is enforced</li>
+                        </ul>
+                      )}
+                      {fileSource === 'upload' && audioPreviewUrl && (
                         <div className="mt-3 bg-gradient-to-r from-slate-50/80 to-blue-50/40 rounded-xl px-3 py-2.5 flex items-center gap-2.5 border border-slate-100/60">
                           <button onClick={(e) => { e.stopPropagation(); toggleSourcePlay(); }} className="w-9 h-9 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.35)] hover:scale-105 transition-all duration-200 shrink-0">
                             {isSourcePlaying ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" className="ml-0.5" />}
@@ -494,7 +614,7 @@ export default function VoiceCloningLanding() {
                   )}
                   {voiceTab === 'record' && (
                     <>
-                      {file && audioPreviewUrl && !isRecording ? (
+                      {fileSource === 'record' && audioPreviewUrl && !isRecording ? (
                         <div className="border-2 border-blue-200 bg-blue-50/40 rounded-2xl p-4">
                           <div className="flex items-center gap-3 mb-3">
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">
@@ -520,7 +640,7 @@ export default function VoiceCloningLanding() {
                               onTimeUpdate={(e) => setSourceCurrentTime(e.target.currentTime)}
                               onPause={() => setIsSourcePlaying(false)} onPlay={() => setIsSourcePlaying(true)} onEnded={() => setIsSourcePlaying(false)} />
                           </div>
-                          <button onClick={() => { setFile(null); setAudioPreviewUrl(null); setFileName(''); }} className="mt-2.5 w-full py-2 rounded-xl text-[12px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-white/60 transition-all duration-200">Record Again</button>
+                          <button onClick={() => { setFile(null); setFileSource(null); setAudioPreviewUrl(null); setFileName(''); setConsentGiven(false); resetStates(); }} className="mt-2.5 w-full py-2 rounded-xl text-[12px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-white/60 transition-all duration-200">Record Again</button>
                         </div>
                       ) : (
                         <div className="border-2 border-dashed border-slate-200/80 rounded-2xl p-6 flex flex-col items-center justify-center">
@@ -528,11 +648,18 @@ export default function VoiceCloningLanding() {
                             <Mic size={20} className={isRecording ? 'text-red-500' : 'text-slate-400'} />
                           </div>
                           <p className="text-[13px] font-semibold text-slate-700 mb-1">{isRecording ? 'Recording...' : 'Record your voice'}</p>
-                          <p className="text-[11px] text-slate-400 mb-3">Speak clearly for up to 2 minutes</p>
+                          <p className="text-[11px] text-slate-400 mb-3 tabular-nums" aria-live="polite">{isRecording ? `${formatTime(recordSeconds)} / ${formatTime(MAX_DURATION)} · aim for 15–30 seconds` : `Speak clearly for 15–30 seconds (max ${formatSeconds(MAX_DURATION)})`}</p>
                           {!isRecording ? (
                             <button onClick={startRecording} className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[12px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">Start Recording</button>
                           ) : (
                             <button onClick={stopRecording} className="px-5 py-2 rounded-xl bg-red-500 text-white text-[12px] font-semibold shadow-[0_4px_14px_rgba(239,68,68,0.3)] hover:bg-red-600 transition-all duration-200">Stop Recording</button>
+                          )}
+                          {!isRecording && (
+                            <ul className="mt-4 self-stretch space-y-1 text-[11px] text-slate-500 leading-relaxed list-disc pl-4 text-left">
+                              <li>Find a quiet room and keep the microphone a hand&apos;s width away</li>
+                              <li>Read a few sentences at your normal pace, in the language you will generate</li>
+                              <li>Your browser will ask for microphone permission</li>
+                            </ul>
                           )}
                         </div>
                       )}
@@ -540,16 +667,23 @@ export default function VoiceCloningLanding() {
                   )}
                 </div>
 
-                {voiceTab !== 'samples' && (
-                  <label className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 text-[12px] leading-relaxed text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={consentGiven}
-                      onChange={(e) => setConsentGiven(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
-                    />
-                    <span>I confirm this is my own voice, or I have the speaker&apos;s explicit permission to clone it. I will not use the result for impersonation, fraud or misleading content.</span>
-                  </label>
+                {(voiceTab !== 'samples' || fileSource) && (
+                  <div ref={consentRef} className="mb-5">
+                    <label className={`flex items-start gap-2.5 rounded-xl border p-3 text-[12px] leading-relaxed text-slate-700 cursor-pointer transition-colors ${consentError && !consentGiven ? 'border-red-300 bg-red-50/70' : 'border-amber-200/70 bg-amber-50/60'}`}>
+                      <input
+                        type="checkbox"
+                        checked={consentGiven}
+                        onChange={(e) => { setConsentGiven(e.target.checked); if (e.target.checked) setConsentError(false); }}
+                        aria-invalid={consentError && !consentGiven}
+                        aria-describedby="vc-consent-help"
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                      />
+                      <span>I confirm that this is my own voice or that I have explicit permission to use this voice.</span>
+                    </label>
+                    <p id="vc-consent-help" className={`mt-1.5 px-1 text-[11px] ${consentError && !consentGiven ? 'text-red-600' : 'text-slate-400'}`}>
+                      {consentError && !consentGiven ? 'Tick this box before your recording is uploaded.' : 'Required for uploaded and recorded voices. Nothing is uploaded until you confirm.'}
+                    </p>
+                  </div>
                 )}
 
                 {/* Text Input */}
@@ -561,7 +695,15 @@ export default function VoiceCloningLanding() {
                     </div>
                     {text && <span className="text-[10px] text-slate-400 font-medium tabular-nums">{text.length}/{MAX_TEXT}</span>}
                   </div>
-                  <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_TEXT} placeholder="Type or paste the text you want spoken..."
+                  <div role="radiogroup" aria-label="Output language" className="flex gap-1 bg-slate-100/80 rounded-xl p-1 mb-2">
+                    {DEMO_LANG_OPTIONS.map((l) => (
+                      <button key={l.code} type="button" role="radio" aria-checked={language === l.code} onClick={() => changeLanguage(l.code)} disabled={isCloning || isGenerating}
+                        className={`flex-1 py-2 rounded-lg text-[12px] font-semibold transition-all duration-200 disabled:cursor-not-allowed ${language === l.code ? 'bg-white text-slate-900 shadow-[0_2px_8px_rgba(0,0,0,0.08)]' : 'text-slate-500 hover:text-slate-700'}`}>
+                        {l.name}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_TEXT} lang={language} aria-label="Text to speak" placeholder={language === 'hi' ? 'बोलने के लिए हिंदी (देवनागरी) में टेक्स्ट लिखें...' : 'Type or paste the text you want spoken...'}
                     className="w-full min-h-[90px] bg-slate-50/80 border border-slate-200/60 rounded-xl p-3.5 text-[13px] text-slate-800 placeholder-slate-400 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100/50 resize-none transition-all duration-200" />
                 </div>
 
@@ -584,6 +726,10 @@ export default function VoiceCloningLanding() {
                     {!voiceReady ? 'Select a voice first' : isCloning ? 'Processing...' : !cloneComplete ? 'Clone & Generate' : isGenerating ? 'Generating...' : generateComplete ? 'Generated!' : 'Generate Speech'}
                   </span>
                 </button>
+                <p className="mt-3 text-[11px] text-slate-400 leading-relaxed text-center">
+                  Free demo: {GUEST_DAILY_LIMITS.clone} generations per day in this browser, {listNames(DEMO_LANGS, 'or')}, up to {MAX_TEXT} characters, preview only.
+                  Processing can take from under a minute to a few minutes. <Link to="/register" className="text-blue-600 hover:underline">Create a free account</Link> to download {VOICE_CLONE.outputFormat} audio.
+                </p>
               </div>
 
               {/* ── RIGHT: Output Panel (Dark) ── */}
@@ -595,7 +741,7 @@ export default function VoiceCloningLanding() {
                     <AudioWaveform size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-white">Output</h2>
+                    <p className="text-[16px] font-bold text-white">Output</p>
                     <p className="text-[11px] text-blue-200/70">Generated audio preview</p>
                   </div>
                 </div>
@@ -677,6 +823,10 @@ export default function VoiceCloningLanding() {
                         <span className="text-[11px] font-semibold text-white/80">{selectedSample ? SAMPLE_VOICES.find(v => v.id === selectedSample)?.name : fileName}</span>
                       </div>
                       <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-blue-200/50">Language:</span>
+                        <span className="text-[11px] font-semibold text-white/80">{LANGUAGE_NAMES[language]}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
                         <span className="text-[11px] text-blue-200/50">Format:</span>
                         <span className="text-[11px] font-semibold text-white/80">WAV</span>
                       </div>
@@ -704,10 +854,55 @@ export default function VoiceCloningLanding() {
       <section className="py-20 px-6">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl font-bold text-slate-900 mb-4">Ready for the Full Experience?</h2>
-          <p className="text-[15px] text-slate-600 mb-8">Sign up to save voice profiles, download audio, and manage your projects.</p>
+          <p className="text-[15px] text-slate-600 mb-8">Create a free account to download audio, save voice profiles, use all {REGISTERED_LANGS.length} output languages and manage your projects.</p>
           <Link ref={ctaBtnRef} to="/register" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[15px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
             Get Started Free <ArrowRight size={16} />
           </Link>
+        </div>
+      </section>
+
+      {/* ── How It Works ── */}
+      <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/40">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-3">How AI Voice Cloning Works</h2>
+          <p className="text-[15px] text-slate-500 text-center mb-10 max-w-2xl mx-auto">ORYN Engine builds a voice profile from an authorised recording and uses it to speak the text you type. Results depend on the recording, the language and the script.</p>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {HOW_IT_WORKS.map((step, i) => (
+              <li key={step.title} className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-[13px] font-bold shadow-sm mb-4">{i + 1}</span>
+                <h3 className="text-[15px] font-bold text-slate-900">{step.title}</h3>
+                <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="text-[13.5px] text-slate-600 leading-[1.8] mt-8 max-w-3xl mx-auto text-center">
+            How long it takes depends on server load. In our tests on 19 December 2026, one request on its own took about 25–60 seconds from upload to finished clip. When several requests ran at the same time, the same steps took over two minutes.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Original vs Cloned ── */}
+      <section className="py-16 px-6">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-3">Original vs Cloned Voice: Real Examples</h2>
+          <p className="text-[14px] text-slate-500 text-center mb-8 max-w-2xl mx-auto">Every clip below is a genuine, unedited output from the ORYN backend. The reference recordings are synthetic voices made with ORYN Text to Speech, so no real person&apos;s voice was cloned.</p>
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <h3 className="text-[15px] font-bold text-slate-900 mb-3">English</h3>
+              <p className="text-[12.5px] font-medium text-slate-700 mb-1">{EVIDENCE_SAMPLES.cloneReference.label}</p>
+              <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneReference.src} className="w-full mb-4" />
+              <p className="text-[12.5px] font-medium text-slate-700 mb-1">Cloned output: &ldquo;{EVIDENCE_SAMPLES.cloneOutput.text}&rdquo;</p>
+              <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneOutput.src} className="w-full" />
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Hindi</h3>
+              <p className="text-[12.5px] font-medium text-slate-700 mb-1">{EVIDENCE_SAMPLES.cloneReferenceHindi.label}</p>
+              <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneReferenceHindi.src} className="w-full mb-4" />
+              <p className="text-[12.5px] font-medium text-slate-700 mb-1">Cloned output: <span lang="hi">&ldquo;{EVIDENCE_SAMPLES.cloneOutputHindi.text}&rdquo;</span></p>
+              <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneOutputHindi.src} className="w-full" />
+              <p className="text-[11.5px] text-slate-400 mt-2">{EVIDENCE_SAMPLES.cloneOutputHindi.note}</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -717,75 +912,90 @@ export default function VoiceCloningLanding() {
           <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Supported Languages and Limits</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
-              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Public demonstration</h3>
+              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Free demo (no account)</h3>
               <ul className="space-y-2 text-[13.5px] text-slate-600 leading-relaxed">
-                <li>Output language: {listNames(DEMO_LANGS)}</li>
+                <li>Output languages: {listNames(DEMO_LANGS)}</li>
                 <li>Reference audio: {listNames(VOICE_CLONE.inputFormats)} upload or in-browser recording, up to {formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and {VOICE_CLONE.maxUploadMB} MB</li>
                 <li>Script length: up to {VOICE_CLONE.maxCharsDemo} characters</li>
                 <li>Usage: {GUEST_DAILY_LIMITS.clone} generations per day in this browser</li>
-                <li>Output: preview only ({VOICE_CLONE.outputFormat} audio); download requires an account</li>
+                <li>Output: preview only; downloading requires a free account</li>
               </ul>
             </div>
             <div className="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-sm">
-              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Registered workspace</h3>
+              <h3 className="text-[15px] font-bold text-slate-900 mb-3">Registered workspace (free account)</h3>
               <ul className="space-y-2 text-[13.5px] text-slate-600 leading-relaxed">
                 <li>Output languages ({REGISTERED_LANGS.length}): {listNames(REGISTERED_LANGS)}</li>
+                <li>Tested by us end to end: {listNames(TESTED_LANGS)}. Quality in the other {UNTESTED_LANG_COUNT} languages has not been verified.</li>
                 <li>Reference audio: same format and size limits as the demo</li>
                 <li>Script length: up to {VOICE_CLONE.maxCharsRegistered} characters per generation</li>
-                <li>Voice profiles and generated clips are saved to your project history</li>
-                <li>Download: {VOICE_CLONE.outputFormat} audio</li>
+                <li>Download: {VOICE_CLONE.outputFormat} (16-bit, mono, 24 kHz); voice profiles and clips are saved to your history</li>
               </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── How It Works ── */}
+      {/* ── Recording Tips & Quality ── */}
       <section className="py-16 px-6">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">How voice cloning works</h2>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-6">ORYN Engine processes an authorized voice recording to generate speech with similar vocal characteristics. The result depends on the quality of the reference recording, pronunciation, supported language and synthesis model.</p>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-8">In practice there are three steps. Your reference recording is uploaded to ORYN&apos;s processing server and cleaned. A voice profile is built from it. Your script is then synthesized with that profile and returned as a WAV file you can preview. In our own test on 18 December 2026, with a 17-second synthetic reference, uploading took about 3 seconds, building the profile about 5 seconds, and generating one sentence about 46 seconds. Times vary with script length, language and server load.</p>
-
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 mb-10">
-            <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Real example</h3>
-            <p className="text-[12.5px] text-slate-500 mb-4">Both clips are genuine outputs from the ORYN backend. The reference is synthetic, so no real person&apos;s voice was cloned.</p>
-            <p className="text-[12.5px] font-medium text-slate-700 mb-1">{EVIDENCE_SAMPLES.cloneReference.label}</p>
-            <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneReference.src} className="w-full mb-4" />
-            <p className="text-[12.5px] font-medium text-slate-700 mb-1">Cloned output: &ldquo;{EVIDENCE_SAMPLES.cloneOutput.text}&rdquo;</p>
-            <audio controls preload="none" src={EVIDENCE_SAMPLES.cloneOutput.src} className="w-full" />
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">Recording Tips for Better Voice Cloning</h2>
+          <div className="grid gap-8 md:grid-cols-2">
+            <div>
+              <h3 className="text-[16px] font-bold text-slate-900 mb-3">How to record your sample</h3>
+              <ul className="list-disc pl-5 space-y-2 text-[14px] text-slate-600 leading-[1.75]">
+                {RECORDING_TIPS.map(t => <li key={t}>{t}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-[16px] font-bold text-slate-900 mb-3">What affects output quality</h3>
+              <dl className="space-y-3 text-[14px] leading-[1.7]">
+                {QUALITY_FACTORS.map(f => (
+                  <div key={f.title}>
+                    <dt className="font-semibold text-slate-800">{f.title}</dt>
+                    <dd className="text-slate-600">{f.desc}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-
-          <h2 className="text-xl font-bold text-slate-900 mb-4">Recording recommendations</h2>
-          <ul className="list-disc pl-5 space-y-2 text-[14.5px] text-slate-600 leading-[1.8] mb-10">
-            <li>Use a recording with one clearly audible speaker.</li>
-            <li>Minimize background music and environmental noise.</li>
-            <li>Avoid recordings containing overlapping conversations.</li>
-            <li>Use a recording that you own or have permission to use.</li>
-            <li>Preview the generated audio before using it in a published project.</li>
-          </ul>
-
-          <h2 className="text-xl font-bold text-slate-900 mb-4">Limitations</h2>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8] mb-10">Voice cloning does not guarantee an exact reproduction of a person&apos;s voice. Generated speech may contain differences in pronunciation, pacing, tone and emotional expression. Names, abbreviations and mixed-language sentences are the most common sources of errors, so listen to the full clip before you use it.</p>
-
-          <h2 className="text-xl font-bold text-slate-900 mb-4">Responsible use</h2>
-          <p className="text-[14.5px] text-slate-600 leading-[1.8]">Only upload your own voice or recordings for which you have explicit permission. Do not use generated voices for impersonation, fraud, harassment or misleading representations. When you upload or record a sample, the demo asks you to confirm that you have this permission before it is processed. Read the <Link to="/blog/voice-cloning-ethics-legal-guide" className="text-blue-600 hover:underline">voice cloning ethics guide</Link> and our <Link to="/terms" className="text-blue-600 hover:underline">Terms of Use</Link> for more detail.</p>
+          <h3 className="text-[16px] font-bold text-slate-900 mt-10 mb-3">Limitations</h3>
+          <p className="text-[14px] text-slate-600 leading-[1.8]">Voice cloning does not reproduce a voice exactly. Generated speech can differ from the reference in pronunciation, pacing, tone and emotion, and occasionally adds, drops or slurs a word (you can hear this in the Hindi example above). Listen to every clip in full before you publish it. If background noise is the problem, clean the recording with the <Link to="/voice-editor" className="text-blue-600 hover:underline">AI Voice Editor</Link> before you clone it.</p>
         </div>
       </section>
 
       {/* ── Use Cases ── */}
-      <section className="py-16 px-6">
+      <section className="py-16 px-6 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">Use Cases for AI Voice Cloning</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {USE_CASES.map(uc => (
               <div key={uc.title} className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-200/60 transition-all duration-200">
-                <span className="text-2xl mb-3 block">{uc.icon}</span>
+                <span className="text-2xl mb-3 block" aria-hidden="true">{uc.icon}</span>
                 <h3 className="text-[15px] font-bold text-slate-900">{uc.title}</h3>
                 <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed">{uc.desc}</p>
               </div>
             ))}
           </div>
+          <p className="text-[13px] text-slate-500 text-center mt-6">Need a voice without cloning anyone? Use one of the {TTS.voiceCount} built-in voices in <Link to="/text-to-speech" className="text-blue-600 hover:underline">AI Text to Speech</Link>. Adding captions to a voiceover video? Try the <Link to="/caption-generation" className="text-blue-600 hover:underline">AI Caption Generator</Link>.</p>
+        </div>
+      </section>
+
+      {/* ── Responsible Voice Cloning ── */}
+      <section className="py-16 px-6">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">Responsible Voice Cloning</h2>
+          <h3 className="text-[16px] font-bold text-slate-900 mb-2">Consent comes first</h3>
+          <p className="text-[14px] text-slate-600 leading-[1.8] mb-6">Only clone your own voice or a voice whose owner has given you explicit permission. Our <Link to="/terms" className="text-blue-600 hover:underline">Terms of Use</Link> require written consent from the voice owner. Before an uploaded or recorded sample is sent for processing, the demo asks you to confirm this. The sample voices in the demo are synthetic, so no consent is needed for them.</p>
+          <h3 className="text-[16px] font-bold text-slate-900 mb-2">Permitted and prohibited use</h3>
+          <p className="text-[14px] text-slate-600 leading-[1.8] mb-6">You can use a cloned voice for your own narration, voiceovers, podcasts and lessons, or for projects the voice owner has approved. Do not use it to impersonate someone, for fraud or harassment, or to make it look like a person said something they did not. We may remove voice models and suspend accounts that break these rules. Where it matters, tell your audience that a voice is AI-generated.</p>
+          <h3 className="text-[16px] font-bold text-slate-900 mb-2">What happens to your recordings</h3>
+          <ul className="list-disc pl-5 space-y-2 text-[14px] text-slate-600 leading-[1.8] mb-6">
+            <li>Your reference recording is sent to ORYN&apos;s voice processing server (hosted on Hugging Face). A cleaned copy is kept there under a voice ID so speech can be generated from it.</li>
+            <li>Each generated clip is saved to ORYN&apos;s cloud storage (Supabase) and played from an unlisted link.</li>
+            <li>Demo recordings and clips are not linked to an account. Because you are not signed in, there is no way to delete them from this page.</li>
+            <li>With an account, voice profiles and clips are saved to your history. Deleting a project removes its audio file from storage. Deleting a voice removes it from your library.</li>
+          </ul>
+          <p className="text-[14px] text-slate-600 leading-[1.8]">Our <Link to="/privacy" className="text-blue-600 hover:underline">Privacy Policy</Link> sets out retention periods and your rights over your data. For more on consent and the law, read our <Link to="/blog/voice-cloning-ethics-legal-guide" className="text-blue-600 hover:underline">voice cloning ethics guide</Link>.</p>
         </div>
       </section>
 
@@ -808,6 +1018,16 @@ export default function VoiceCloningLanding() {
               </Link>
             ))}
           </div>
+          <h3 className="text-[15px] font-bold text-slate-900 text-center mt-12 mb-4">Voice cloning guides</h3>
+          <ul className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+            {GUIDES.map(g => (
+              <li key={g.to}>
+                <Link to={g.to} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-blue-200 hover:text-blue-600 transition-all duration-200">
+                  {g.title} <ArrowRight size={12} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -820,7 +1040,7 @@ export default function VoiceCloningLanding() {
               <details key={faq.q} className="group rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <summary className="cursor-pointer px-6 py-4 text-[15px] font-semibold text-slate-900 list-none flex items-center justify-between gap-4">
                   {faq.q}
-                  <svg className="ml-3 w-5 h-5 text-slate-400 group-open:text-blue-600 group-open:rotate-180 transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                  <svg className="ml-3 w-5 h-5 text-slate-400 group-open:text-blue-600 group-open:rotate-180 transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
                 </summary>
                 <p className="px-6 pb-5 text-[13px] text-slate-600 leading-relaxed">{faq.a}</p>
               </details>

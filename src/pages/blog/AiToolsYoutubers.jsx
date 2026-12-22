@@ -5,10 +5,14 @@ const meta = {
   slug: 'ai-tools-for-youtubers-2026',
   title: 'AI Tools for YouTubers in 2026: A Practical Overview',
   description: 'An overview of AI tools YouTube creators use for voiceovers, captions, audio cleanup, thumbnails and SEO, and where human review is still needed.',
-  date: 'August 28, 2026',
-  dateISO: '2026-08-28',
+  date: 'October 26, 2026',
+  dateISO: '2026-10-26',
   readTime: '7 min read',
   category: 'YouTube',
+  sources: [
+    { title: "Use automatic captioning", publisher: "YouTube Help", url: "https://support.google.com/youtube/answer/6373554" },
+    { title: "Disclosing use of altered or synthetic content", publisher: "YouTube Help", url: "https://support.google.com/youtube/answer/14328491" },
+  ],
 };
 
 export default function AiToolsYoutubers() {
@@ -86,7 +90,7 @@ export default function AiToolsYoutubers() {
 
       <h2>AI-Assisted Thumbnails</h2>
       <p>
-        Thumbnails strongly influence whether viewers click on a video. AI thumbnail
+        Thumbnails are one of the first things viewers see before choosing a video. AI thumbnail
         generators can create eye-catching designs from a text description, but the best
         approach is hybrid — use AI to generate background elements, lighting effects, or
         text overlays, then combine them with your own photos in Canva or Photoshop.
@@ -102,7 +106,7 @@ export default function AiToolsYoutubers() {
         Writer's block is real, and staring at a blank document wastes hours. AI language
         models can help you brainstorm topics, outline scripts, research facts, and draft
         sections. The key is using AI as a starting point, not the final product — audiences
-        can tell when a script is entirely AI-generated because it lacks personal voice and
+        may be able to tell when a script is entirely AI-generated because it lacks personal voice and
         specific experience.
       </p>
       <p>

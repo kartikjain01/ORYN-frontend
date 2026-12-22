@@ -283,3 +283,42 @@ Not touched:
 - [ ] Caption notice visible (until C1 is fixed); then hidden after setting the flag to `false`.
 - [ ] Ads load only after cookie consent, only on the homepage and blog, and don't cover controls.
 - [ ] Request an AdSense review only after the above and after the owner items in §6 (especially 1, 5 and 6) are resolved.
+
+---
+
+# Final AdSense readiness pass — 19 December 2026
+
+Local and uncommitted. **Nothing deployed.**
+
+## Verified completed
+| Task | What changed | Evidence |
+|---|---|---|
+| Homepage enhancement illustration | `ProductVisuals.jsx`: "72%" → "Processing"; the four % rings now show real pipeline steps (Noise Reduction: Basic & Advanced; Hum Filtering: Advanced mode; Compression and De-essing: every mode). Ring visuals and animations unchanged. Added note "Illustration only: … not measured results" linking to the real before/after clips. | Built `/` HTML: no `%` metric text |
+| Caption demonstration | New `CaptionDemonstration.jsx` on `/caption-generation` and `/blog/ai-captions-video`, using real data in `EVIDENCE_SAMPLES.captionDemo`. It shows: an original 6 s source video (`public/samples/caption-demo-source.mp4`, made from an ORYN TTS clip and an FFmpeg gradient); verbatim live `/transcribe` output for English (conf. 0.98, 2.46 s) and Hindi (conf. 0.99, 19.26 s); hand-correction tables (1 English and 5 Hindi errors); the style list; and the rendering failure (no mock-up). The placeholder "will be added" sentence is removed. The service notice is reworded, because the site never calls `/transcribe`, so "Transcription is not affected" overstated what users get. | Live API runs, 19 Dec |
+| Blog authorship and dates | `src/data/blogEditorial.js`. Visible byline ("ORYN Engine Editorial Team" → /about), Published and Last updated dates, an "About this article" box (contact, not-legal-advice note, revision history), and `dateModified` in the JSON-LD. **Displayed publish dates (28 Aug – 15 Oct) were earlier than each file's first git commit (22/26 Oct) and were replaced with the git dates.** | git log |
+| References | A Sources list on all 10 articles (51 citations, mostly primary sources). Every URL was fetched; I re-checked 14 myself (all HTTP 200). Corrected statements: AWS Polly free tier; Coqui licence and maintenance; Bark VRAM; Puttaswamy wording; IT Act s.66D fine; FCC 2024 ruling and FTC rule; Spotify, Meta and TikTok policy lines; zero-shot sample length, embedding size and fine-tuning duration; 3 overgeneralisations softened. Removed the visible "REQUIRES OWNER VERIFICATION" placeholder. | — |
+| Ad placement | AdSense script now loads only from `<AdUnit>` (`src/lib/adsense.js`), so only on `/`, `/blog`, `/blog/*`, after consent. Previously it loaded globally on every route after consent. | Headless test: 11 routes × 3 consent states. The script is absent on /register, /dashboard, /settings, /forgot-password, 404 and tool pages even with consent. Banner Accept shows the ads without a reload. |
+| Bug in pending diff | `AboutPage.jsx` had lost the `{VOICE_CLONE.languagesRegistered.length}` value ("offers  output languages"). Restored. | Built HTML: "offers 17 output" |
+| Sitemap | Same 20 URLs. `lastmod` set to 2026-12-19 for changed pages only. No URLs renamed or removed. | — |
+
+## Tests
+- `npm run build`: pass. Prerender (local Chrome via `PUPPETEER_EXECUTABLE_PATH`): 20/20. Without that variable, prerender skips locally.
+- `eslint .`: 103 problems, against 111 at HEAD. Per-file comparison: **0 new**.
+- No automated test suite exists.
+- SEO, using a Vercel-like server: all 21 routes have 1 H1, correct canonical and 0 horizontal overflow. 404 is `noindex`. 10/10 posts show byline and sources.
+- Live: ads.txt (www and apex), robots.txt and sitemap.xml return 200 with the correct types.
+- Demos, driven through the real UI against the live backends:
+  - TTS: **PASS** (WAV, 14 s).
+  - Clone with sample Michael: **PASS** (upload → build → generate, WAV, 62 s).
+  - Editor Basic: **PASS** (WAV, 26 s).
+  - Caption: **FAIL** (backend `timeline_path` error).
+  - These tests created 3 guest output files in the public Supabase bucket.
+
+## Unresolved / owner action
+1. **Caption renderer (C1) still broken for all 7 styles.** Six fail at video export (`timeline_path`); Hormozi fails with `KeyError: 'script_font'` (on 18 Dec it was `script_color`). Fix the Space, then render the demo video, add it, and set `renderingNotice` and `captionDemo.renderResult.ok`.
+2. **No Google-certified CMP in the code.** Consent is a custom Accept/Decline banner, so EEA/UK/CH ad serving requires a certified TCF CMP. It can't be checked from outside (Funding Choices returns the same loader for any publisher ID). Enable AdSense → Privacy & messaging → European regulations (and US states) message. The custom banner must then stop gating `adsbygoogle.js`, or EEA visitors who decline will never see Google's message; that needs a small follow-up code change.
+3. **Auto ads appears enabled** (AdSense injects a slot-less overlay `<ins>`). Pages with ad slots are now the only ones that load the script, but after SPA navigation from the blog to /register the script stays loaded. Disable Auto ads or add URL exclusions for app routes.
+4. Named authors: none were invented. Add real names to `EDITORIAL_TEAM` if you want individual bylines.
+5. Pre-existing: after hydration, every page has 2 identical `<title>` tags (also on production). Server HTML has 1.
+6. The workspace re-render sends 11 parameters to `/generate`, which takes 12 (no `font_name`). Untested because rendering is broken.
+7. Not verifiable by the agent, so left uncited: TikTok policy, the DPDP Rules 2025 timeline, and the two-line caption guideline. Legal review of the ethics article is still advised.

@@ -276,7 +276,7 @@ export default function VoiceEditorPage() {
   const currentStep = !file && !recordedBlob ? 1 : !processedAudio ? (loading ? 3 : 2) : 4;
 
   return (
-    <main className="flex-1 overflow-y-auto">
+    <main id="main" className="flex-1 overflow-y-auto">
       <Helmet>
         <title>AI Voice Editor & Audio Enhancer | ORYN Engine</title>
         <meta name="description" content="Reduce background noise in voice recordings with ORYN Engine. Trim audio, choose a processing mode and compare the result with the original." />

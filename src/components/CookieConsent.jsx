@@ -1,28 +1,31 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { CONSENT_KEY, CONSENT_EVENT } from '../lib/adsense';
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem('cookie-consent');
+    const consent = localStorage.getItem(CONSENT_KEY);
     if (!consent) {
       setVisible(true);
     } else if (consent === 'accepted') {
-      loadAdSense();
       loadGoogleAnalytics();
     }
   }, []);
 
+  /* AdSense itself is loaded by <AdUnit> (src/lib/adsense.js), only on
+     pages that contain an ad slot. The event lets ad slots on the current
+     page appear right after the visitor accepts. */
   const handleAccept = () => {
-    localStorage.setItem('cookie-consent', 'accepted');
+    localStorage.setItem(CONSENT_KEY, 'accepted');
     setVisible(false);
-    loadAdSense();
     loadGoogleAnalytics();
+    window.dispatchEvent(new Event(CONSENT_EVENT));
   };
 
   const handleDecline = () => {
-    localStorage.setItem('cookie-consent', 'declined');
+    localStorage.setItem(CONSENT_KEY, 'declined');
     setVisible(false);
   };
 
@@ -35,7 +38,7 @@ export default function CookieConsent() {
           We use cookies and similar technologies to show personalized ads, analyze
           traffic, and improve your experience.{' '}
           <Link to="/cookies" className="underline text-brand-500 hover:text-brand-600">
-            Learn more
+            Read our cookie policy
           </Link>
         </div>
         <div className="flex shrink-0 gap-3">
@@ -55,15 +58,6 @@ export default function CookieConsent() {
       </div>
     </div>
   );
-}
-
-function loadAdSense() {
-  if (document.querySelector('script[src*="adsbygoogle"]')) return;
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5987892460338515';
-  s.crossOrigin = 'anonymous';
-  document.head.appendChild(s);
 }
 
 const GA_ID = 'G-F1T4532GML';

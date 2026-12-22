@@ -6,7 +6,7 @@ export default function LandingLayout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar user={null} />
-      <main className="flex-1 pt-20">
+      <main id="main" className="flex-1 pt-20">
         {children}
       </main>
       <Footer />

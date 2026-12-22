@@ -3,7 +3,6 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import { useProfile } from "./context/ProfileContext";
 import ErrorBoundary from "./components/ErrorBoundary";
-import AppLayout from "./components/layout/AppLayout";
 import PendingDownloadBanner from "./components/PendingDownloadBanner";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -27,6 +26,9 @@ const TermsOfUse = lazy(() => import('./pages/TermsOfUse'));
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+/* Signed-in shell (sidebar, header, DB helpers): not needed by public
+   visitors, so it is split out of the main bundle. */
+const AppLayout = lazy(() => import('./components/layout/AppLayout'));
 const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'));
 const AiVoiceCloningGuide = lazy(() => import('./pages/blog/AiVoiceCloningGuide'));
 const TextToSpeechCreators = lazy(() => import('./pages/blog/TextToSpeechCreators'));

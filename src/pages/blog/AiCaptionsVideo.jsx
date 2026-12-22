@@ -1,14 +1,23 @@
 import BlogPost from './BlogPost';
+import CaptionDemonstration from '../../components/CaptionDemonstration';
 import { CAPTIONS, CAPTION_STYLES, captionStyleNames, listNames, formatSeconds } from '../../config/productSpecs';
 
 const meta = {
   slug: 'ai-captions-video',
   title: `How to Add AI Captions to Any Video (${CAPTIONS.styleCount} Styles)`,
   description: 'A practical guide to automatic video captions: why captions help viewers, how AI transcription works, and how to caption a video with ORYN Engine.',
-  date: 'October 5, 2026',
-  dateISO: '2026-10-05',
+  date: 'October 22, 2026',
+  dateISO: '2026-10-22',
   readTime: '5 min read',
   category: 'Captions',
+  sources: [
+    { title: "Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)", publisher: "Radford et al., arXiv 2212.04356", url: "https://arxiv.org/abs/2212.04356" },
+    { title: "faster-whisper", publisher: "SYSTRAN, GitHub", url: "https://github.com/SYSTRAN/faster-whisper", note: "Whisper reimplementation with word-level timestamps" },
+    { title: "Captions/Subtitles", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/media/av/captions/" },
+    { title: "Captions (perspective video)", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/perspective-videos/captions/" },
+    { title: "Understanding SC 1.2.2: Captions (Prerecorded)", publisher: "W3C, WCAG 2.2", url: "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html" },
+    { title: "Use automatic captioning", publisher: "YouTube Help", url: "https://support.google.com/youtube/answer/6373554" },
+  ],
 };
 
 export default function AiCaptionsVideo() {
@@ -122,10 +131,15 @@ export default function AiCaptionsVideo() {
         <li><strong>Correct mistakes</strong> — In the registered workspace, edit misrecognised words in the transcript and re-render the video.</li>
         <li><strong>Export</strong> — Registered users can download {listNames(CAPTIONS.exportFormatsRegistered)}. The public demo is preview-only.</li>
       </ol>
+
+      <h2>A Real Example: Transcribing and Correcting a Test Video</h2>
       <p>
-        Real screenshots and a rendered example video for this guide will be added once they have
-        been produced with the live service.
+        To show what the transcription step actually produces, we captioned a short test video we
+        made ourselves. Two things stand out. The model does not know our product name, and the
+        Hindi transcript has several spelling errors even though the audio is clean synthetic speech.
+        That is why the review and correction step matters.
       </p>
+      <CaptionDemonstration />
 
       <h2>Tips for Readable Captions</h2>
       <ul>

@@ -5,10 +5,14 @@ const meta = {
   slug: 'ai-voice-editor-guide',
   title: 'AI Voice Editor: A Practical Guide to Cleaning Up Recordings',
   description: 'How to use ORYN Engine\'s voice editor to trim recordings, reduce background noise and choose a processing mode, plus what audio cleanup cannot fix.',
-  date: 'October 1, 2026',
-  dateISO: '2026-10-01',
+  date: 'October 22, 2026',
+  dateISO: '2026-10-22',
   readTime: '6 min read',
   category: 'Voice Editor',
+  sources: [
+    { title: "DeepFilterNet: A Low Complexity Speech Enhancement Framework", publisher: "Schröter et al., arXiv 2110.05588", url: "https://arxiv.org/abs/2110.05588" },
+    { title: "DeepFilterNet", publisher: "GitHub", url: "https://github.com/Rikorose/DeepFilterNet" },
+  ],
 };
 
 export default function VoiceEditorGuide() {

@@ -4,10 +4,26 @@ const meta = {
   slug: 'voice-cloning-ethics-legal-guide',
   title: 'Voice Cloning Ethics: Consent and Legal Basics',
   description: 'Understanding the ethical and legal landscape of AI voice cloning — consent requirements, fair use, and responsible creation.',
-  date: 'September 5, 2026',
-  dateISO: '2026-09-05',
+  date: 'October 26, 2026',
+  dateISO: '2026-10-26',
   readTime: '6 min read',
   category: 'Ethics',
+  sources: [
+    { title: "The Digital Personal Data Protection Act, 2023 (Gazette text)", publisher: "Ministry of Electronics and IT, Government of India", url: "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf" },
+    { title: "Information Technology Act 2000, Section 66D", publisher: "Indian Kanoon", url: "https://indiankanoon.org/doc/121790054/" },
+    { title: "Justice K.S. Puttaswamy (Retd.) v Union of India (2017)", publisher: "Indian Kanoon", url: "https://indiankanoon.org/doc/91938676/" },
+    { title: "EU AI Act, Article 50: Transparency obligations", publisher: "artificialintelligenceact.eu", url: "https://artificialintelligenceact.eu/article/50/" },
+    { title: "GDPR Article 4: Definitions", publisher: "gdpr-info.eu", url: "https://gdpr-info.eu/art-4-gdpr/" },
+    { title: "Gov. Lee signs ELVIS Act into law", publisher: "Office of the Governor of Tennessee", url: "https://www.tn.gov/governor/news/2024/3/21/photos--gov--lee-signs-elvis-act-into-law.html" },
+    { title: "Tracker: State legislation on deepfakes in elections", publisher: "Public Citizen (advocacy group)", url: "https://www.citizen.org/article/tracker-legislation-on-deepfakes-in-elections/" },
+    { title: "Declaratory Ruling on AI-generated voices under the TCPA (FCC 24-17)", publisher: "US Federal Communications Commission", url: "https://docs.fcc.gov/public/attachments/FCC-24-17A1.pdf" },
+    { title: "FTC proposes new protections to combat AI impersonation of individuals", publisher: "US Federal Trade Commission", url: "https://www.ftc.gov/news-events/news/press-releases/2024/02/ftc-proposes-new-protections-combat-ai-impersonation-individuals" },
+    { title: "Disclosing use of altered or synthetic content", publisher: "YouTube Help", url: "https://support.google.com/youtube/answer/14328491" },
+    { title: "Privacy guidelines", publisher: "YouTube Help", url: "https://support.google.com/youtube/answer/7671399" },
+    { title: "Spotify strengthens AI protections for artists, songwriters and producers", publisher: "Spotify Newsroom", url: "https://newsroom.spotify.com/2025-09-25/spotify-strengthens-ai-protections/" },
+    { title: "Meta's approach to labeling AI-generated content and manipulated media", publisher: "Meta", url: "https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/" },
+    { title: "Assistive Devices for People with Hearing, Voice, Speech, or Language Disorders", publisher: "NIDCD, US National Institutes of Health", url: "https://www.nidcd.nih.gov/health/assistive-devices-people-hearing-voice-speech-or-language-disorders", note: "Voice banking" },
+  ],
 };
 
 export default function VoiceCloningEthics() {
@@ -74,12 +90,13 @@ export default function VoiceCloningEthics() {
         </li>
         <li>
           <strong>IT Act, Section 66D</strong> — cheating by personation using a computer resource
-          is punishable with imprisonment of up to three years and a fine, and can apply to fraud
+          is punishable with imprisonment of up to three years and a fine of up to one lakh rupees, and can apply to fraud
           committed with AI-generated voices.
         </li>
         <li>
           <strong>Right to Privacy (Supreme Court, 2017)</strong> — the Puttaswamy judgment
-          established privacy as a fundamental right, which extends to voice identity.
+          established privacy, including informational privacy and personal autonomy, as a
+          fundamental right under Article 21. Courts may apply this to voice data.
         </li>
       </ul>
 
@@ -91,7 +108,8 @@ export default function VoiceCloningEthics() {
       </p>
       <ul>
         <li>Right of publicity laws protect individuals from unauthorized commercial use of their likeness, including voice</li>
-        <li>The FTC has taken action against deceptive AI-generated content</li>
+        <li>In February 2024 the FCC ruled that AI-generated voices count as &ldquo;artificial&rdquo; voices under the Telephone Consumer Protection Act, so robocalls using them need prior consent</li>
+        <li>The FTC has finalised a rule against impersonating businesses and government agencies, and has proposed extending it to the impersonation of individuals, including with AI</li>
         <li>Some states require disclosure when AI-generated voice is used in political advertising</li>
       </ul>
 
@@ -110,9 +128,9 @@ export default function VoiceCloningEthics() {
       </p>
       <ul>
         <li><strong>YouTube</strong> — requires disclosure of synthetic content; can remove videos that impersonate real people</li>
-        <li><strong>TikTok</strong> — prohibits synthetic media that misleads about real events or people</li>
-        <li><strong>Spotify</strong> — has removed AI-generated songs that clone artists' voices without permission</li>
-        <li><strong>Instagram/Meta</strong> — labels AI-generated content and restricts synthetic impersonation</li>
+        <li><strong>TikTok</strong> — has community guidelines on AI-generated content; check its current policy</li>
+        <li><strong>Spotify</strong> — allows vocal impersonation, including AI voice clones, only when the impersonated artist has authorised it</li>
+        <li><strong>Instagram/Meta</strong> — applies &ldquo;AI info&rdquo; labels to AI-generated images, video and audio, and asks users to disclose realistic AI content</li>
       </ul>
       <p>
         Check each platform&apos;s current policy before you publish, because these rules are

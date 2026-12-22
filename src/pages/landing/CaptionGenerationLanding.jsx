@@ -1,15 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import {
   Upload, Play, Pause, Download, AudioWaveform,
   Sparkles, X, UserPlus, Check, ArrowRight, Waves,
   SlidersHorizontal, Video, Captions,
 } from 'lucide-react';
+import SEO from '../../components/SEO';
+import { postsForTool } from '../../data/blogPosts';
+import { softwareApplication, faqPage } from '../../lib/structuredData';
 import LandingLayout from './LandingLayout';
+import CaptionDemonstration from '../../components/CaptionDemonstration';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
-import { CAPTIONS, CAPTION_STYLES as ALL_STYLES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, captionStyleNames, listNames, formatSeconds } from '../../config/productSpecs';
+import { CAPTIONS, CAPTION_STYLES as ALL_STYLES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, captionStyleNames, listNames, formatSeconds, cloneLanguageSummary } from '../../config/productSpecs';
 
 const HF_CAPTION_SPACE = import.meta.env.VITE_HF_CAPTION_SPACE || 'https://kartikjain12345-oryn-caption-engine.hf.space';
 
@@ -46,7 +49,7 @@ const FAQS = [
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. The demo outputs English; the workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
+  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. ${cloneLanguageSummary()}`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
   { name: 'AI Text to Speech', to: '/text-to-speech', desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices in English and Hindi.`, icon: Waves, color: 'from-amber-500 to-orange-600' },
   { name: 'AI Voice Editor', to: '/voice-editor', desc: 'Reduce background noise in recorded speech and compare the result with the original.', icon: SlidersHorizontal, color: 'from-emerald-500 to-teal-600' },
 ];
@@ -295,27 +298,23 @@ export default function CaptionGenerationLanding() {
 
   return (
     <LandingLayout>
-      <Helmet>
-        <title>AI Caption Generator for Videos | ORYN Engine</title>
-        <meta name="description" content={`Transcribe speech in short videos and apply caption styles. Compare demo and workspace limits, the ${CAPTIONS.styleCount} supported styles, export formats and caption accuracy factors.`} />
-        <link rel="canonical" href="https://www.orynengine.com/caption-generation" />
-        <meta property="og:title" content="AI Caption Generator for Videos | ORYN Engine" />
-        <meta property="og:description" content="Automatic transcription and timed, styled captions for short videos, with a transcript you can review and correct." />
-        <meta property="og:url" content="https://www.orynengine.com/caption-generation" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AI Caption Generator for Videos | ORYN Engine" />
-        <meta name="twitter:description" content="Automatic transcription and styled captions for short videos." />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": FAQS.map(f => ({
-            "@type": "Question",
-            "name": f.q,
-            "acceptedAnswer": { "@type": "Answer", "text": f.a }
-          }))
-        })}</script>
-      </Helmet>
+      <SEO
+        fullTitle="AI Caption Generator for Videos | ORYN Engine"
+        description={`Transcribe speech in short videos and add styled captions. See real transcription examples, the ${CAPTIONS.styleCount} caption styles, demo limits and export formats.`}
+        socialDescription="Automatic transcription and timed, styled captions for short videos, with a transcript you can review and correct."
+        path="/caption-generation"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'AI Caption Generator', path: '/caption-generation' }]}
+        schema={[
+          softwareApplication({
+            name: 'ORYN Engine AI Caption Generator',
+            path: '/caption-generation',
+            description: 'Transcribes speech in short videos and applies a caption style.',
+            subCategory: 'Video captioning',
+            featureList: [`Input: ${listNames(CAPTIONS.inputFormats)}`, `${CAPTIONS.styleCount} caption styles`, `Languages: ${listNames(CAPTIONS.languages)}`, `Registered export: ${listNames(CAPTIONS.exportFormatsRegistered)}`],
+          }),
+          faqPage(FAQS),
+        ]}
+      />
 
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
@@ -338,7 +337,7 @@ export default function CaptionGenerationLanding() {
           </p>
           {CAPTIONS.renderingNotice && (
             <p role="status" className="mt-4 mx-auto max-w-xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
-              Service notice: caption video rendering is currently experiencing errors and may fail. We are working on a fix. Transcription is not affected.
+              Service notice: the caption video renderer is currently failing, so the demo may not return a captioned video. In our tests the transcription step still works; see the <a href="#caption-demonstration" className="underline underline-offset-2">real caption demonstration</a> below.
             </p>
           )}
         </div>
@@ -363,7 +362,7 @@ export default function CaptionGenerationLanding() {
                     <Captions size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-slate-900">Configure Captions</h2>
+                    <p className="text-[16px] font-bold text-slate-900">Configure Captions</p>
                     <p className="text-[11px] text-slate-500">Upload a video and choose your caption style</p>
                   </div>
                 </div>
@@ -444,7 +443,7 @@ export default function CaptionGenerationLanding() {
                     <Captions size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-white">Output</h2>
+                    <p className="text-[16px] font-bold text-white">Output</p>
                     <p className="text-[11px] text-blue-200/70">Generated captions preview</p>
                   </div>
                 </div>
@@ -569,6 +568,9 @@ export default function CaptionGenerationLanding() {
             </table>
           </div>
 
+          <h2 id="caption-demonstration" className="text-xl font-bold text-slate-900 mb-4 scroll-mt-28">Caption demonstration</h2>
+          <div className="mb-8"><CaptionDemonstration /></div>
+
           <h2 className="text-xl font-bold text-slate-900 mb-4">Limits and supported output formats</h2>
           <ul className="list-disc pl-5 space-y-2 text-[14.5px] text-slate-600 leading-[1.8]">
             <li>Input formats: {listNames(CAPTIONS.inputFormats)}.</li>
@@ -629,6 +631,16 @@ export default function CaptionGenerationLanding() {
               </Link>
             ))}
           </div>
+          <h3 className="text-[15px] font-bold text-slate-900 text-center mt-12 mb-4">Caption guides</h3>
+          <ul className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+            {postsForTool('caption-generation').map(p => (
+              <li key={p.slug}>
+                <Link to={`/blog/${p.slug}`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-blue-200 hover:text-blue-600 transition-all duration-200">
+                  {p.title} <ArrowRight size={12} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

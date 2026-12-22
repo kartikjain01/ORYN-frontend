@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 /* ============================================================
    PRODUCT VISUALS — Image-based scenes for each product slide.
    ============================================================ */
@@ -64,7 +65,7 @@ export function VoiceEditorVisual() {
             <div className="h-[5px] w-[120px] rounded-full bg-slate-100 overflow-hidden">
               <div className="h-full w-[72%] rounded-full bg-brand-500" />
             </div>
-            <span className="text-[11px] font-semibold text-slate-600 outline-none">72%</span>
+            <span className="text-[11px] font-semibold text-slate-600 outline-none">Processing</span>
           </div>
           <p className="mt-1.5 text-[10.5px] text-slate-600 outline-none">Removing noise and improving clarity</p>
         </div>
@@ -111,15 +112,18 @@ export function VoiceEditorVisual() {
       {/* Metric pills — below image */}
       <div className="flex justify-center mt-5 relative z-20">
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 rounded-2xl border border-slate-200/80 bg-white px-4 sm:px-5 py-3 sm:py-3.5 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.08)]">
+          {/* Illustrative only: ring fill is decorative, not a measurement.
+              Labels are the real processing steps (see EDITOR_MODES and
+              VOICE_EDITOR.pipelineSteps in config/productSpecs.js). */}
           {[
-            { label: 'Noise Reduction', value: 80 },
-            { label: 'Voice Clarity', value: 75 },
-            { label: 'Warmth', value: 60 },
-            { label: 'Presence', value: 65 },
+            { label: 'Noise Reduction', status: 'Basic & Advanced', value: 80 },
+            { label: 'Hum Filtering', status: 'Advanced mode', value: 75 },
+            { label: 'Compression', status: 'Every mode', value: 60 },
+            { label: 'De-essing', status: 'Every mode', value: 65 },
           ].map(metric => (
             <div key={metric.label} className="flex items-center gap-2 px-1">
               <div className="relative h-9 w-9">
-                <svg className="h-9 w-9 -rotate-90" viewBox="0 0 32 32">
+                <svg className="h-9 w-9 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
                   <circle cx="16" cy="16" r="13" fill="none" stroke="#e2e8f0" strokeWidth="2.5" />
                   <circle cx="16" cy="16" r="13" fill="none" stroke="#2563eb" strokeWidth="2.5"
                     strokeDasharray={`${metric.value * 0.817} 100`} strokeLinecap="round" />
@@ -127,12 +131,17 @@ export function VoiceEditorVisual() {
               </div>
               <div>
                 <p className="text-[10px] text-slate-600 leading-tight outline-none">{metric.label}</p>
-                <p className="text-[12px] font-semibold text-brand-600 outline-none">{metric.value}%</p>
+                <p className="text-[12px] font-semibold text-brand-600 outline-none">{metric.status}</p>
               </div>
             </div>
           ))}
         </div>
       </div>
+      <p className="mt-3 text-center text-[11px] text-slate-500 relative z-20">
+        Illustration only: the progress bar and rings are decorative, not measured results.
+        Hear real before-and-after clips on the{' '}
+        <Link to="/voice-editor" className="underline underline-offset-2 hover:text-brand-600">Voice Editor page</Link>.
+      </p>
     </div>
   );
 }

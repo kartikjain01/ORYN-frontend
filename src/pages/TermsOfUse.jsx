@@ -4,7 +4,7 @@ import SEO from '../components/SEO';
 
 export default function TermsOfUse() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <main id="main" className="min-h-screen bg-slate-50">
       <SEO
         title="Terms of Service"
         description="Terms and conditions for using ORYN Engine's AI voice cloning, text-to-speech, and audio editing tools."
@@ -168,6 +168,6 @@ export default function TermsOfUse() {
           &copy; {new Date().getFullYear()} ORYN Engine. All rights reserved.
         </div>
       </div>
-    </div>
+    </main>
   );
 }

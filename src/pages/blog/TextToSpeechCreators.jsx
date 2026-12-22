@@ -5,10 +5,14 @@ const meta = {
   slug: 'text-to-speech-creators',
   title: 'Text-to-Speech for Creators: Voiceover Guide',
   description: 'How creators can use AI text-to-speech for videos, podcasts and courses: practical script tips, limitations, and ORYN Engine\'s English and Hindi voices.',
-  date: 'October 10, 2026',
-  dateISO: '2026-10-10',
+  date: 'October 22, 2026',
+  dateISO: '2026-10-22',
   readTime: '6 min read',
   category: 'Text to Speech',
+  sources: [
+    { title: "WaveNet: A Generative Model for Raw Audio", publisher: "van den Oord et al., arXiv 1609.03499", url: "https://arxiv.org/abs/1609.03499" },
+    { title: "Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions (Tacotron 2)", publisher: "Shen et al., arXiv 1712.05884", url: "https://arxiv.org/abs/1712.05884" },
+  ],
 };
 
 export default function TextToSpeechCreators() {

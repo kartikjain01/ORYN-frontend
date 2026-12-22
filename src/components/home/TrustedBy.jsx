@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ChevronDown } from 'lucide-react';
 
 import {
-  TTS, VOICE_CLONE, VOICE_EDITOR, EDITOR_MODES, CAPTIONS, CAPTION_STYLES, PLANS, GUEST_DAILY_LIMITS,
+  TTS, VOICE_CLONE, VOICE_EDITOR, EDITOR_MODES, CAPTIONS, CAPTION_STYLES, PLANS, GUEST_DAILY_LIMITS, AVAILABLE_TOOL_COUNT,
   listNames, captionStyleNames, cloneLanguageNames, formatSeconds,
 } from '../../config/productSpecs';
 
@@ -12,7 +12,7 @@ import {
 const faqs = [
   {
     q: 'What is ORYN Engine?',
-    a: 'ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning. Public demonstrations let you try each tool before creating an account.',
+    a: 'ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement, video captioning and speech-to-text transcription. Public demonstrations let you try each tool before creating an account.',
   },
   {
     q: 'How does voice cloning work?',
@@ -60,7 +60,7 @@ const faqs = [
   },
   {
     q: 'Is ORYN Engine free to use?',
-    a: `${PLANS.summary} The free account includes all four available tools.`,
+    a: `${PLANS.summary} The free account includes all ${AVAILABLE_TOOL_COUNT} available tools.`,
   },
   {
     q: 'How long does processing take?',

@@ -481,7 +481,7 @@ export default function SettingsPage() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
+      <main id="main" className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
         {/* Sticky Save Bar */}
         <div
           className={`sticky top-4 z-40 flex justify-center transition-all duration-300 mb-4 ${

@@ -3,7 +3,7 @@ import SEO from '../components/SEO';
 
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-page px-6 text-center">
+    <main id="main" className="flex min-h-screen flex-col items-center justify-center bg-page px-6 text-center">
       <SEO title="Page Not Found" path="/404" noindex />
 
       <div className="relative mb-8">
@@ -45,6 +45,6 @@ export default function NotFoundPage() {
           Go to Dashboard
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

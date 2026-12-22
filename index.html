@@ -6,48 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <title>ORYN Engine — AI Voice Studio</title>
+    <title>ORYN Engine: AI Voice Cloning, Text to Speech &amp; Captions</title>
     <meta name="google-site-verification" content="9IjRWFwbS7i_exnniSisq7veicX705IZcl4QoNDjX-I" />
     <meta name="google-adsense-account" content="ca-pub-5987892460338515" />
 
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Bebas+Neue&family=Caveat:wght@400;700&family=Shadows+Into+Light&family=Permanent+Marker&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700&family=Montserrat:wght@800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Bebas+Neue&family=Caveat:wght@400;700&family=Shadows+Into+Light&family=Permanent+Marker&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700&family=Montserrat:wght@800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
       />
     </noscript>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "ORYN Engine",
-      "url": "https://www.orynengine.com",
-      "description": "Browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Web",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "creator": {
-        "@type": "Organization",
-        "name": "ORYN Engine",
-        "url": "https://www.orynengine.com",
-        "email": "orynengine@gmail.com"
-      }
-    }
-    </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
+    <!-- No-JS fallback for the SPA shell (private routes, 404). Prerendered
+         public pages already contain their full content, so
+         scripts/prerender.mjs removes this block from them. -->
+    <noscript data-fallback>
       <div style="max-width:720px;margin:60px auto;padding:0 24px;font-family:Inter,system-ui,sans-serif;color:#1e293b">
         <p><strong>ORYN Engine</strong></p>
         <p>ORYN Engine is a browser-based AI workspace for voice cloning, text-to-speech generation, audio enhancement and video captioning. Creators can generate narration, process recordings and add captions to videos using integrated tools.</p>
@@ -57,6 +38,7 @@
           <li><a href="/text-to-speech">Text to Speech</a> — Convert written scripts into spoken audio with 13 AI voices in English and Hindi.</li>
           <li><a href="/voice-editor">Voice Editor</a> — Reduce background noise in recorded speech.</li>
           <li><a href="/caption-generation">Caption Generation</a> — Transcribe speech in short videos and apply one of 7 caption styles.</li>
+          <li><a href="/speech-to-text">Speech to Text</a> — Transcribe an audio file to text.</li>
         </ul>
         <p><strong>Learn more</strong></p>
         <ul>

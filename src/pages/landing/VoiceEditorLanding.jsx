@@ -1,16 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import {
   Mic, Upload, Play, Pause, Download, AudioWaveform,
   Sparkles, X, UserPlus, Check, ArrowRight, Waves, Captions,
   SlidersHorizontal,
 } from 'lucide-react';
+import SEO from '../../components/SEO';
+import { postsForTool } from '../../data/blogPosts';
+import { softwareApplication, faqPage } from '../../lib/structuredData';
 import LandingLayout from './LandingLayout';
 import { gradioCall, gradioUpload, gradioFileUrl } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
 import { savePendingDownload } from '../../lib/pendingDownload';
-import { VOICE_EDITOR, EDITOR_MODES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, EVIDENCE_SAMPLES, listNames, formatSeconds } from '../../config/productSpecs';
+import { VOICE_EDITOR, EDITOR_MODES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, EVIDENCE_SAMPLES, listNames, formatSeconds, cloneLanguageSummary } from '../../config/productSpecs';
 
 const HF_SPACE = import.meta.env.VITE_HF_ORYN_SPACE || 'https://kartikjain12345-oryn-voice-gen.hf.space';
 
@@ -42,7 +44,7 @@ const FAQS = [
 ];
 
 const CROSS_LINKS = [
-  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. The demo outputs English; the workspace offers ${VOICE_CLONE.languagesRegistered.length} output languages.`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
+  { name: 'AI Voice Cloning', to: '/voice-clone', desc: `Generate speech from an authorized voice recording. ${cloneLanguageSummary()}`, icon: AudioWaveform, color: 'from-blue-500 to-indigo-600' },
   { name: 'AI Text to Speech', to: '/text-to-speech', desc: `Convert written scripts into spoken audio with ${TTS.voiceCount} AI voices in English and Hindi.`, icon: Waves, color: 'from-amber-500 to-orange-600' },
   { name: 'AI Caption Generator', to: '/caption-generation', desc: 'Transcribe speech in a video and apply a caption style.', icon: Captions, color: 'from-violet-500 to-purple-600' },
 ];
@@ -262,27 +264,23 @@ export default function VoiceEditorLanding() {
 
   return (
     <LandingLayout>
-      <Helmet>
-        <title>AI Voice Editor & Audio Enhancer | ORYN Engine</title>
-        <meta name="description" content="Reduce background noise in voice recordings with Basic, Advanced and DeepFilter modes. Hear a real before-and-after example and learn what audio enhancement can and cannot fix." />
-        <link rel="canonical" href="https://www.orynengine.com/voice-editor" />
-        <meta property="og:title" content="AI Voice Editor & Audio Enhancer | ORYN Engine" />
-        <meta property="og:description" content="Improve the clarity of recorded speech with supported noise reduction modes, and compare the result with the original." />
-        <meta property="og:url" content="https://www.orynengine.com/voice-editor" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AI Voice Editor & Audio Enhancer | ORYN Engine" />
-        <meta name="twitter:description" content="Reduce background noise in recorded speech with ORYN Engine." />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": FAQS.map(f => ({
-            "@type": "Question",
-            "name": f.q,
-            "acceptedAnswer": { "@type": "Answer", "text": f.a }
-          }))
-        })}</script>
-      </Helmet>
+      <SEO
+        fullTitle="AI Voice Editor: Reduce Background Noise | ORYN Engine"
+        description="Reduce background noise in voice recordings with Basic, Advanced and DeepFilter modes. Hear a real before-and-after example and see what enhancement can fix."
+        socialDescription="Improve the clarity of recorded speech with supported noise reduction modes, and compare the result with the original."
+        path="/voice-editor"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'AI Voice Editor', path: '/voice-editor' }]}
+        schema={[
+          softwareApplication({
+            name: 'ORYN Engine AI Voice Editor',
+            path: '/voice-editor',
+            description: 'Reduces background noise in recorded speech.',
+            subCategory: 'Audio enhancement',
+            featureList: [`Modes: ${listNames(EDITOR_MODES.map(m => m.name))}`, `Input: ${listNames(VOICE_EDITOR.inputFormats)} up to ${VOICE_EDITOR.maxUploadMB} MB`, `${VOICE_EDITOR.outputFormat} output`],
+          }),
+          faqPage(FAQS),
+        ]}
+      />
 
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
@@ -325,7 +323,7 @@ export default function VoiceEditorLanding() {
                     <SlidersHorizontal size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-slate-900">Configure Audio</h2>
+                    <p className="text-[16px] font-bold text-slate-900">Configure Audio</p>
                     <p className="text-[11px] text-slate-500">Upload audio and choose processing mode</p>
                   </div>
                 </div>
@@ -479,7 +477,7 @@ export default function VoiceEditorLanding() {
                     <AudioWaveform size={16} className="text-white" />
                   </div>
                   <div>
-                    <h2 className="text-[16px] font-bold text-white">Output</h2>
+                    <p className="text-[16px] font-bold text-white">Output</p>
                     <p className="text-[11px] text-blue-200/70">Enhanced audio preview</p>
                   </div>
                 </div>
@@ -679,6 +677,16 @@ export default function VoiceEditorLanding() {
               </Link>
             ))}
           </div>
+          <h3 className="text-[15px] font-bold text-slate-900 text-center mt-12 mb-4">Audio editing guides</h3>
+          <ul className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+            {postsForTool('voice-editor').map(p => (
+              <li key={p.slug}>
+                <Link to={`/blog/${p.slug}`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200/80 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-blue-200 hover:text-blue-600 transition-all duration-200">
+                  {p.title} <ArrowRight size={12} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

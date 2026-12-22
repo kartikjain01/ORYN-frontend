@@ -17,6 +17,7 @@ const ROUTES = [
   '/text-to-speech',
   '/voice-editor',
   '/caption-generation',
+  '/speech-to-text',
   '/blog',
   '/blog/ai-voice-cloning-guide',
   '/blog/text-to-speech-creators',
@@ -43,6 +44,24 @@ const mime = {
   '.woff': 'font/woff',
   '.mp3': 'audio/mpeg',
 };
+
+/* Route rendered to dist/404.html (any path that matches no route shows
+   NotFoundPage). Vercel serves 404.html with HTTP 404 for unmatched URLs. */
+const NOT_FOUND_PROBE = '/__prerender-not-found__';
+
+/* Head tags managed per page by <SEO>/Helmet. They are tagged
+   data-prerendered so src/main.jsx can remove them before React renders its
+   own copies (otherwise every tag is duplicated after boot, and a stale
+   canonical survives client-side navigation). */
+const MANAGED_HEAD = 'title, meta[name="description"], meta[name="robots"], link[rel="canonical"], meta[property^="og:"], meta[property^="article:"], meta[name^="twitter:"], script[type="application/ld+json"]';
+
+const withNoindex = html => html.replace('<head>', '<head>\n    <meta name="robots" content="noindex" data-prerendered>');
+
+/* SPA shell for authenticated routes (vercel.json rewrites them here).
+   Never indexable, and never carries another page's metadata. */
+function writeShell(cleanIndex) {
+  writeFileSync(join(DIST, 'app.html'), withNoindex(cleanIndex.toString()));
+}
 
 function serve(dir) {
   return new Promise((res) => {
@@ -103,8 +122,18 @@ async function prerender() {
   const port = server.address().port;
 
   const browser = await getBrowser();
+  writeShell(cleanIndex);
   if (!browser) {
-    console.log('No browser available — skipping prerender (SPA will still work)');
+    /* No prerender: give every public route the plain SPA shell so the
+       explicit vercel.json routing still resolves (status 200), and use
+       the shell as the 404 page too. */
+    console.log('No browser available — writing SPA shell for each route instead of prerendered HTML');
+    for (const route of ROUTES) {
+      const outDir = join(DIST, route === '/' ? '' : route);
+      mkdirSync(outDir, { recursive: true });
+      writeFileSync(join(outDir, 'index.html'), cleanIndex);
+    }
+    writeFileSync(join(DIST, '404.html'), withNoindex(cleanIndex.toString()));
     server.close();
     return;
   }
@@ -113,7 +142,7 @@ async function prerender() {
 
   // Prerender non-root routes first so the server always serves the clean
   // index.html as the SPA shell, then prerender '/' last.
-  const sorted = [...ROUTES].sort((a, b) => (a === '/' ? 1 : b === '/' ? -1 : 0));
+  const sorted = [NOT_FOUND_PROBE, ...[...ROUTES].sort((a, b) => (a === '/' ? 1 : b === '/' ? -1 : 0))];
 
   for (const route of sorted) {
     const page = await browser.newPage();
@@ -123,16 +152,34 @@ async function prerender() {
         timeout: 20000,
       });
       await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));
-      let html = await page.content();
-      // Helmet adds the page's own <title> ahead of the static fallback
-      // title from index.html. Keep only the first so each prerendered
-      // page has exactly one, page-specific title.
-      let seenTitle = false;
-      html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/g, (m) => {
-        if (seenTitle) return '';
-        seenTitle = true;
-        return m;
-      });
+      await page.evaluate((managed) => {
+        // Exactly one, page-specific <title> (Helmet's), not the static one.
+        const title = document.title;
+        document.querySelectorAll('title').forEach((t) => t.remove());
+        const t = document.createElement('title');
+        t.textContent = title;
+        document.head.prepend(t);
+        document.head.querySelectorAll(managed).forEach((el) => el.setAttribute('data-prerendered', ''));
+        // The page's real content is in #root; the generic no-JS fallback
+        // would only duplicate it.
+        document.querySelectorAll('noscript[data-fallback]').forEach((n) => n.remove());
+        // index.html loads Google Fonts without blocking render
+        // (rel=preload + onload swap). The swap has already run in this
+        // headless page, so restore rel=preload; otherwise the saved HTML
+        // would contain a render-blocking stylesheet.
+        document.querySelectorAll('link[as="style"][href*="fonts.googleapis.com"]').forEach((l) => {
+          l.setAttribute('rel', 'preload');
+          l.setAttribute('onload', "this.onload=null;this.rel='stylesheet'");
+        });
+      }, MANAGED_HEAD);
+      const html = await page.content();
+      if (route === NOT_FOUND_PROBE) {
+        writeFileSync(join(DIST, '404.html'), html);
+        console.log('  ✓ 404.html');
+        success++;
+        await page.close();
+        continue;
+      }
       const outDir = join(DIST, route === '/' ? '' : route);
       mkdirSync(outDir, { recursive: true });
       writeFileSync(join(outDir, 'index.html'), html);

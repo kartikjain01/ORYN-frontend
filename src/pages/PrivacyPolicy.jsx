@@ -4,7 +4,7 @@ import SEO from '../components/SEO';
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <main id="main" className="min-h-screen bg-slate-50">
       <SEO
         title="Privacy Policy"
         description="Learn how ORYN Engine collects, uses, and protects your personal data and voice recordings."
@@ -223,6 +223,6 @@ export default function PrivacyPolicy() {
           &copy; {new Date().getFullYear()} ORYN Engine. All rights reserved.
         </div>
       </div>
-    </div>
+    </main>
   );
 }

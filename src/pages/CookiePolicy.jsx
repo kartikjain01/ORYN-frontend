@@ -7,7 +7,7 @@ export default function CookiePolicy() {
   const [consent] = useState(() => localStorage.getItem('cookie-consent'));
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <main id="main" className="min-h-screen bg-slate-50">
       <SEO
         title="Cookie Policy"
         description="How ORYN Engine uses cookies, local storage, and similar technologies on our platform."
@@ -226,6 +226,6 @@ export default function CookiePolicy() {
           &copy; {new Date().getFullYear()} ORYN Engine. All rights reserved.
         </div>
       </div>
-    </div>
+    </main>
   );
 }

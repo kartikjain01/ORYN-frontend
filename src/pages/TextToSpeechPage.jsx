@@ -289,7 +289,7 @@ export default function TextToSpeechPage() {
   };
 
   return (
-    <main className="flex-1 overflow-y-auto">
+    <main id="main" className="flex-1 overflow-y-auto">
       <Helmet>
         <title>AI Text to Speech Generator | ORYN Engine</title>
         <meta name="description" content="Turn text into natural-sounding speech with ORYN Engine. Choose from 13 AI voices in English and Hindi and download your generated audio." />

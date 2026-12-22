@@ -5,10 +5,15 @@ const meta = {
   slug: 'ai-voice-cloning-guide',
   title: 'AI Voice Cloning: Creator\'s Guide (2026)',
   description: 'How AI voice cloning works, where it is useful, what its limits are, and how to clone your own voice responsibly with ORYN Engine.',
-  date: 'October 15, 2026',
-  dateISO: '2026-10-15',
+  date: 'October 22, 2026',
+  dateISO: '2026-10-22',
   readTime: '7 min read',
   category: 'Voice Cloning',
+  sources: [
+    { title: "Transfer Learning from Speaker Verification to Multispeaker Text-To-Speech Synthesis (SV2TTS)", publisher: "Jia et al., arXiv 1806.04558", url: "https://arxiv.org/abs/1806.04558" },
+    { title: "XTTS-v2 model card", publisher: "Coqui, Hugging Face", url: "https://huggingface.co/coqui/XTTS-v2" },
+    { title: "Assistive Devices for People with Hearing, Voice, Speech, or Language Disorders", publisher: "NIDCD, US National Institutes of Health", url: "https://www.nidcd.nih.gov/health/assistive-devices-people-hearing-voice-speech-or-language-disorders", note: "Voice banking" },
+  ],
 };
 
 export default function AiVoiceCloningGuide() {
@@ -64,7 +69,7 @@ export default function AiVoiceCloningGuide() {
       <p>
         In the ORYN Engine registered workspace, a cloned voice can generate speech
         in {VOICE_CLONE.languagesRegistered.length} languages: {listNames(cloneLanguageNames('registered'))}.
-        The public demo generates English only. Results vary by language, so a native speaker should
+        The free demo generates {listNames(cloneLanguageNames('demo'))} speech. Results vary by language, so a native speaker should
         review any non-English output before it is published.
       </p>
 
@@ -86,8 +91,9 @@ export default function AiVoiceCloningGuide() {
         <li>
           <strong>Record or upload a sample</strong> — Upload {listNames(VOICE_CLONE.inputFormats)} (up
           to {formatSeconds(VOICE_CLONE.maxReferenceSeconds)} and {VOICE_CLONE.maxUploadMB} MB), or record
-          in the browser. In practice, 30–60 seconds of clear speech from a single speaker is a good
-          starting point.
+          in the browser. We recommend {VOICE_CLONE.recommendedReferenceSeconds[0]} to{' '}
+          {VOICE_CLONE.recommendedReferenceSeconds[1]} seconds of clear speech from a single speaker;
+          the references we tested were {listNames(VOICE_CLONE.testedReferenceSeconds.map(String))} seconds long.
         </li>
         <li>
           <strong>Build the voice profile</strong> — ORYN processes the sample. Processing time

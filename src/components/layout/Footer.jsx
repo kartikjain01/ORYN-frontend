@@ -9,6 +9,7 @@ const columns = [
       { label: 'AI Text to Speech', to: '/text-to-speech' },
       { label: 'AI Voice Editor', to: '/voice-editor' },
       { label: 'AI Caption Generator', to: '/caption-generation' },
+      { label: 'AI Speech to Text', to: '/speech-to-text' },
     ],
   },
   {

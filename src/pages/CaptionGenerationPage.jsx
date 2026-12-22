@@ -285,6 +285,18 @@ export default function CaptionGenerationPage() {
   const [captionStyle, setCaptionStyle] = useState('bold_keyword_pop');
   const [language, setLanguage] = useState('auto');
   const [langOpen, setLangOpen] = useState(false);
+  /* Display fonts for caption previews are only needed here, so they are
+     loaded on demand instead of on every public page (index.html loads
+     Inter only). Orbitron was removed: it was not used anywhere. */
+  useEffect(() => {
+    const id = 'caption-preview-fonts';
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400;700&family=Shadows+Into+Light&family=Permanent+Marker&family=Playfair+Display:wght@400;700&family=Montserrat:wght@800&display=swap';
+    document.head.appendChild(link);
+  }, []);
   useEffect(() => { const h = () => { setLangOpen(false); setFontOpen(false); }; document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, []);
   const [fontSize, setFontSize] = useState(22);
   const [position, setPosition] = useState('bottom');
@@ -764,7 +776,7 @@ export default function CaptionGenerationPage() {
 
   if (CAPTIONS_TEMPORARILY_UNAVAILABLE) {
     return (
-      <main className="flex-1 overflow-y-auto bg-[linear-gradient(135deg,#f0f4ff_0%,#f8fafc_45%,#f5f0ff_100%)] p-6 lg:p-8">
+      <main id="main" className="flex-1 overflow-y-auto bg-[linear-gradient(135deg,#f0f4ff_0%,#f8fafc_45%,#f5f0ff_100%)] p-6 lg:p-8">
         <div className="flex min-h-full items-center justify-center">
           <section
             aria-labelledby="captions-service-heading"
@@ -789,7 +801,7 @@ export default function CaptionGenerationPage() {
   }
 
   return (
-    <main className="flex-1 overflow-y-auto">
+    <main id="main" className="flex-1 overflow-y-auto">
       <Helmet>
         <title>AI Caption Generator for Videos | ORYN Engine</title>
         <meta name="description" content="Add styled captions to your videos with ORYN Engine. Choose from 7 caption styles, customize colors and fonts, and export as MP4 or subtitle files." />

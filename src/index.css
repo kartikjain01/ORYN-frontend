@@ -87,9 +87,21 @@ html {
   }
 }
 
+/* Metric-matched fallback shown until Inter loads (Inter is loaded
+   without blocking render), so the swap does not shift the layout.
+   Overrides are the standard Inter-on-Arial values. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+  size-adjust: 107.4%;
+}
+
 body {
   margin: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Inter Fallback', sans-serif;
   background: #f7f9fc;
   color: #0f172a;
   overflow-x: hidden;

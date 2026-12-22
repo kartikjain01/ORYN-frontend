@@ -5,10 +5,23 @@ const meta = {
   slug: 'best-free-tts-tools-2026',
   title: 'Free Text-to-Speech Tools in 2026: An Overview',
   description: 'An overview of selected free and open-source text-to-speech tools in 2026, based on their publicly documented features, workflows and usage options.',
-  date: 'September 20, 2026',
-  dateISO: '2026-09-20',
+  date: 'October 26, 2026',
+  dateISO: '2026-10-26',
   readTime: '7 min read',
   category: 'Text to Speech',
+  sources: [
+    { title: "Text-to-Speech pricing", publisher: "Google Cloud", url: "https://cloud.google.com/text-to-speech/pricing" },
+    { title: "SSML reference", publisher: "Google Cloud", url: "https://docs.cloud.google.com/text-to-speech/docs/ssml" },
+    { title: "Amazon Polly pricing", publisher: "AWS", url: "https://aws.amazon.com/polly/pricing/" },
+    { title: "Speech marks", publisher: "Amazon Polly Developer Guide", url: "https://docs.aws.amazon.com/polly/latest/dg/speechmarks.html" },
+    { title: "What is text to speech?", publisher: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech" },
+    { title: "Azure AI Speech pricing", publisher: "Microsoft Azure", url: "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/" },
+    { title: "edge-tts", publisher: "GitHub (independent project)", url: "https://github.com/rany2/edge-tts" },
+    { title: "Coqui TTS", publisher: "GitHub", url: "https://github.com/coqui-ai/TTS" },
+    { title: "coqui-ai-TTS (community fork)", publisher: "Idiap, GitHub", url: "https://github.com/idiap/coqui-ai-TTS" },
+    { title: "XTTS-v2 model card", publisher: "Coqui, Hugging Face", url: "https://huggingface.co/coqui/XTTS-v2" },
+    { title: "Bark", publisher: "Suno, GitHub", url: "https://github.com/suno-ai/bark" },
+  ],
 };
 
 export default function BestFreeTtsTools2026() {
@@ -27,7 +40,7 @@ export default function BestFreeTtsTools2026() {
       <p>
         <strong>Note:</strong> Competitor details are based on publicly available product
         information and should be verified on each provider&apos;s official website; last
-        reviewed: REQUIRES OWNER VERIFICATION. Pricing and free-tier allowances change frequently,
+        reviewed against the official pages listed under Sources on 19 December 2026. Pricing and free-tier allowances change frequently,
         so they are not quoted here. We have not run comparative listening tests between these tools.
       </p>
 
@@ -60,7 +73,8 @@ export default function BestFreeTtsTools2026() {
       </p>
       <p>
         <strong>Things to consider:</strong> It requires an AWS account and is used mainly through
-        the API or SDKs. AWS free-tier terms for Polly have historically been time-limited; check
+        the API or SDKs. AWS offers a free monthly allowance for standard voices, while neural,
+        long-form and generative voices have a free allowance only for the first 12 months; check
         the current AWS pricing page.
       </p>
 
@@ -72,7 +86,10 @@ export default function BestFreeTtsTools2026() {
       <p>
         <strong>Things to consider:</strong> You need Python experience, and a GPU is recommended
         for reasonable generation speeds. Model licences vary, so check the licence of each model
-        before commercial use. Check the repository for its current maintenance status.
+        before commercial use: for example, the XTTS-v2 model is released under the Coqui Public
+        Model License rather than the library&apos;s MPL-2.0 licence. The original repository is
+        no longer actively updated; a community-maintained fork (idiap/coqui-ai-TTS) continues
+        development.
       </p>
 
       <h2>4. Bark (Open Source)</h2>
@@ -82,7 +99,8 @@ export default function BestFreeTtsTools2026() {
       </p>
       <p>
         <strong>Things to consider:</strong> Output is less predictable than conventional TTS, and
-        the model needs considerable GPU memory. It is better suited to short clips than long-form
+        the model needs considerable GPU memory (about 12 GB of VRAM for the full models, or about
+        8 GB with the smaller ones, according to its README). It is better suited to short clips than long-form
         narration.
       </p>
 

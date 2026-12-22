@@ -1,11 +1,13 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import {
   Mic, Upload, Copy, Check, ArrowRight, Sparkles, X, UserPlus, Download,
   Globe, FileAudio, AudioWaveform, SlidersHorizontal, Captions,
   Play, Pause,
 } from 'lucide-react';
+import SEO from '../../components/SEO';
+import { softwareApplication, faqPage } from '../../lib/structuredData';
+import { SPEECH_TO_TEXT, listNames, formatSeconds } from '../../config/productSpecs';
 import LandingLayout from './LandingLayout';
 import { gradioCall, gradioUpload } from '../../lib/api';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
@@ -43,7 +45,6 @@ const MAX_FILE_SIZE = 25 * 1024 * 1024;
 const MAX_DURATION = 120;
 
 export default function SpeechToTextLanding() {
-  const navigate = useNavigate();
   const [audioFile, setAudioFile] = useState(null);
   const [audioName, setAudioName] = useState('');
   const [audioUrl, setAudioUrl] = useState(null);
@@ -305,27 +306,27 @@ export default function SpeechToTextLanding() {
 
   return (
     <LandingLayout>
-      <Helmet>
-        <title>AI Speech to Text Transcription | ORYN Engine</title>
-        <meta name="description" content="Transcribe audio to text instantly with ORYN Engine. Supports 99+ languages with auto-detection. Upload any audio file and get accurate transcription — free, no signup." />
-        <link rel="canonical" href="https://www.orynengine.com/speech-to-text" />
-        <meta property="og:title" content="AI Speech to Text Transcription | ORYN Engine" />
-        <meta property="og:description" content="Transcribe audio to text instantly with ORYN Engine. Supports 99+ languages with auto-detection." />
-        <meta property="og:url" content="https://www.orynengine.com/speech-to-text" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="AI Speech to Text Transcription | ORYN Engine" />
-        <meta name="twitter:description" content="Transcribe audio to text instantly with ORYN Engine." />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": FAQS.map(f => ({
-            "@type": "Question",
-            "name": f.q,
-            "acceptedAnswer": { "@type": "Answer", "text": f.a }
-          }))
-        })}</script>
-      </Helmet>
+      <SEO
+        fullTitle="Free AI Speech to Text: Transcribe Audio Online | ORYN Engine"
+        description={`Transcribe ${listNames(SPEECH_TO_TEXT.inputFormats)} audio to text in your browser. Auto-detect the language or choose English or Hindi. Free demo, no sign-up.`}
+        socialDescription="Upload an audio file and get a text transcript in the free browser demo."
+        path="/speech-to-text"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'AI Speech to Text', path: '/speech-to-text' }]}
+        schema={[
+          softwareApplication({
+            name: 'ORYN Engine AI Speech to Text',
+            path: '/speech-to-text',
+            description: 'Transcribes speech in an uploaded audio file to text.',
+            subCategory: 'Speech recognition',
+            featureList: [
+              `Input: ${listNames(SPEECH_TO_TEXT.inputFormats)} up to ${SPEECH_TO_TEXT.maxUploadMB} MB`,
+              `Free demo: audio up to ${formatSeconds(SPEECH_TO_TEXT.maxSecondsDemo)}`,
+              `Automatic language detection or manual ${listNames(SPEECH_TO_TEXT.selectableLanguages)} selection`,
+            ],
+          }),
+          faqPage(FAQS),
+        ]}
+      />
 
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-[fadeIn_0.2s_ease]">
@@ -361,9 +362,9 @@ export default function SpeechToTextLanding() {
           {/* Mode toggle */}
           <div className="flex justify-center mb-4">
             <div className="inline-flex items-center rounded-full bg-white border border-slate-200/60 p-1 shadow-[0_2px_12px_rgba(0,0,0,0.1)]">
-              <button onClick={() => navigate('/text-to-speech')} className="px-5 py-2 rounded-full text-[13px] font-medium text-slate-500 hover:text-slate-700 transition-colors cursor-pointer">
+              <Link to="/text-to-speech" className="px-5 py-2 rounded-full text-[13px] font-medium text-slate-500 hover:text-slate-700 transition-colors cursor-pointer">
                 Text to Speech
-              </button>
+              </Link>
               <span className="px-5 py-2 rounded-full text-[13px] font-semibold bg-blue-600 text-white shadow-sm">
                 Speech to Text
               </span>
@@ -773,7 +774,7 @@ export default function SpeechToTextLanding() {
             <Link to="/register" className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[14px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:-translate-y-0.5 transition-all duration-200">
               <UserPlus size={16} /> Create Free Account
             </Link>
-            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/login" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
+            <p className="text-[11px] text-slate-400 text-center mt-3">Already have an account? <Link to="/register" className="text-blue-600 font-medium hover:underline">Sign in</Link></p>
           </div>
         </div>
       )}
