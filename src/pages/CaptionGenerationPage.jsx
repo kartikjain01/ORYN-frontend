@@ -10,15 +10,40 @@ const HF_SPACE = import.meta.env.VITE_HF_CAPTION_SPACE || 'https://kartikjain123
 const API_BASE = import.meta.env.VITE_API_CAPTIONS || '';
 const CAPTIONS_TEMPORARILY_UNAVAILABLE = false;
 
+// Style samples are static files (public/demos/styles) so cards load instantly from the CDN.
+// focusY = where the caption sits in the portrait clip, so the landscape card crop shows it.
+const STYLE_FOCUS_Y = {
+  capcut: 50, hormozi: 73, podcast: 84, minimal_subtitle: 72, glass: 72, focus_line: 72,
+  documentary: 70, cinematic_editorial: 68, hero_word: 67, speaker_sync: 67, cinematic_multilayer: 64,
+};
+const styleSample = id => ({
+  demoVideo: `/demos/styles/${id}.mp4`,
+  poster: `/demos/styles/${id}.jpg`,
+  focusY: STYLE_FOCUS_Y[id] ?? 61,
+});
+
 const CAPTION_STYLES = [
-  { id: 'capcut', name: 'CapCut', preview: 'Clean white text, cinematic feel', color: '#ffffff', demoVideo: '/demos/capcut-demo.mp4' },
-  { id: 'hormozi', name: 'Hormozi', preview: 'Bold pop text with emphasis', color: '#3b82f6', demoVideo: '/demos/hormozi-demo.mp4' },
-  { id: 'minimal', name: 'Minimal', preview: 'Small subtle text', color: '#64748b', demoVideo: '/demos/minimal-demo.mp4' },
-  { id: 'podcast', name: 'Podcast', preview: 'Podcast-style captions', color: '#8b5cf6', demoVideo: '/demos/podcast-demo.mp4' },
-  { id: 'cinematic_multilayer', name: 'Cinematic', preview: 'Layered cinematic captions', color: '#06b6d4', demoVideo: '/demos/cinematic-demo.mp4' },
-  { id: 'glass', name: 'Glass', preview: 'Frosted glass with word highlight', color: '#f59e0b', demoVideo: '/demos/glass-demo.mp4' },
-  { id: 'archive', name: 'Reveal', preview: 'Outline text fills letter by letter', color: '#e2e8f0', demoVideo: '/demos/reveal-demo.mp4' },
-];
+  { id: 'capcut', name: 'CapCut', preview: 'Soft glowing words, centred and clean' },
+  { id: 'hormozi', name: 'Hormozi', preview: 'Bold caps, active word in yellow' },
+  { id: 'podcast', name: 'Podcast', preview: 'Highlighted line for talking heads' },
+  { id: 'bold_keyword_pop', name: 'Bold Keyword Pop', preview: 'Heavy type, key word pops in colour' },
+  { id: 'karaoke_highlight', name: 'Karaoke', preview: 'Each word lights up as it is spoken' },
+  { id: 'minimal_subtitle', name: 'Minimal', preview: 'Clean subtitles in a soft box' },
+  { id: 'highlighter_marker', name: 'Highlighter', preview: 'Marker stroke behind the key word' },
+  { id: 'two_tone_punch', name: 'Two-Tone Punch', preview: 'Setup line, then a huge punch word' },
+  { id: 'neon_glow', name: 'Neon Glow', preview: 'Glowing neon with soft bloom' },
+  { id: 'cinematic_editorial', name: 'Editorial', preview: 'Elegant serif with slow fades' },
+  { id: 'floating_word_blocks', name: 'Word Blocks', preview: 'Colourful blocks with spring motion' },
+  { id: 'editorial_collage', name: 'Collage', preview: 'Paper cut-outs and hand-drawn notes' },
+  { id: 'typewriter', name: 'Typewriter', preview: 'Typed in sync with speech' },
+  { id: 'kinetic_typography', name: 'Kinetic', preview: 'Every word animates to the rhythm' },
+  { id: 'hero_word', name: 'Hero Word', preview: 'One dominant word, cinematic zoom' },
+  { id: 'cinematic_multilayer', name: 'Cinematic', preview: 'Layered lines around a focus word' },
+  { id: 'glass', name: 'Glass', preview: 'Liquid glass capsule over the video' },
+  { id: 'documentary', name: 'Documentary', preview: 'Calm serif, key words turn gold' },
+  { id: 'focus_line', name: 'Focus Line', preview: 'Underline follows each spoken word' },
+  { id: 'speaker_sync', name: 'Speaker Sync', preview: 'Speaker names for interviews' },
+].map(s => ({ ...s, ...styleSample(s.id) }));
 
 const LANGUAGES = [
   { id: 'auto', name: 'Auto Detect' },
@@ -52,12 +77,25 @@ const EXTRA_COLORS = [
 
 const STYLE_COLORS = {
   capcut: { defaultText: '#f8f8f8', defaultHighlight: '#ffffff' },
-  hormozi: { defaultText: '#ffe000', defaultHighlight: '#ffffff' },
-  minimal: { defaultText: '#ffffff', defaultHighlight: '#ff80d5' },
-  podcast: { defaultText: '#ffffff', defaultHighlight: '#66ccff' },
-  cinematic_multilayer: { defaultText: '#ffffff', defaultHighlight: '#ffe000' },
-  glass: { defaultText: '#ffffff', defaultHighlight: '#ffffff' },
-  archive: { defaultText: '#ffffff', defaultHighlight: '#ffffff' },
+  hormozi: { defaultText: '#f5f5f5', defaultHighlight: '#ffd84d' },
+  podcast: { defaultText: '#66ccff', defaultHighlight: '#0099ff' },
+  minimal_subtitle: { defaultText: '#ffffff', defaultHighlight: '' },
+  karaoke_highlight: { defaultText: '#ffffff', defaultHighlight: '#ffdd00' },
+  bold_keyword_pop: { defaultText: '#ffffff', defaultHighlight: '#d0ff41' },
+  highlighter_marker: { defaultText: '#ffffff', defaultHighlight: '#e6ff41' },
+  two_tone_punch: { defaultText: '#ffffff', defaultHighlight: '#ff4141' },
+  neon_glow: { defaultText: '#ffffff', defaultHighlight: '#00bfff' },
+  cinematic_editorial: { defaultText: '#f5f1e8', defaultHighlight: '#e5c49a' },
+  floating_word_blocks: { defaultText: '#ffffff', defaultHighlight: '#ff3d6e' },
+  editorial_collage: { defaultText: '#f4ede0', defaultHighlight: '' },
+  typewriter: { defaultText: '#86efac', defaultHighlight: '#86efac' },
+  kinetic_typography: { defaultText: '#ffffff', defaultHighlight: '#ffd23f' },
+  hero_word: { defaultText: '#ffffff', defaultHighlight: '#ffdc64' },
+  cinematic_multilayer: { defaultText: '#ffffff', defaultHighlight: '#ffe14d' },
+  glass: { defaultText: '#ffffff', defaultHighlight: '' },
+  documentary: { defaultText: '#f8f5ed', defaultHighlight: '#e8bd72' },
+  focus_line: { defaultText: '#ffffff', defaultHighlight: '#00e5d4' },
+  speaker_sync: { defaultText: '#ffffff', defaultHighlight: '' },
 };
 
 const FONT_OPTIONS = [
@@ -73,29 +111,27 @@ const FONT_OPTIONS = [
 
 const activeStyleVideoRef = { current: null };
 
-function StyleVideoPreview({ src }) {
+function StyleVideoPreview({ src, poster, focusY = 50 }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
 
-  useEffect(() => {
+  const stop = (v) => {
+    if (!v) return;
+    v.pause();
+    v.load(); // back to the poster frame (shows the full caption)
+  };
+
+  const start = () => {
     const v = ref.current;
     if (!v) return;
-    v.currentTime = 0.5;
-  }, []);
-
-  const handleMouseEnter = () => {
-    if (activeStyleVideoRef.current && activeStyleVideoRef.current !== ref.current) {
-      activeStyleVideoRef.current.pause();
-      activeStyleVideoRef.current.currentTime = 0.5;
-    }
-    activeStyleVideoRef.current = ref.current;
-    ref.current?.play();
-    setPlaying(true);
+    if (activeStyleVideoRef.current && activeStyleVideoRef.current !== v) stop(activeStyleVideoRef.current);
+    activeStyleVideoRef.current = v;
+    v.currentTime = 0;
+    v.play().then(() => setPlaying(true)).catch(() => {});
   };
 
   const handleMouseLeave = () => {
-    ref.current?.pause();
-    if (ref.current) ref.current.currentTime = 0.5;
+    stop(ref.current);
     setPlaying(false);
     if (activeStyleVideoRef.current === ref.current) activeStyleVideoRef.current = null;
   };
@@ -103,21 +139,25 @@ function StyleVideoPreview({ src }) {
   return (
     <div
       className="absolute inset-0"
-      onMouseEnter={handleMouseEnter}
+      onMouseEnter={start}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={start}
     >
       <video
         ref={ref}
         src={src}
+        poster={poster}
         muted
         loop
         playsInline
-        preload="auto"
+        preload="none"
+        onPause={() => setPlaying(false)}
         className="absolute inset-0 w-full h-full object-cover"
+        style={{ objectPosition: `50% ${focusY}%` }}
       />
-      <div className={`absolute inset-0 flex items-center justify-center z-[5] transition-opacity duration-200 ${playing ? 'opacity-0' : 'opacity-100'}`}>
-        <div className="w-9 h-9 rounded-full bg-black/30 backdrop-blur-sm border border-white/20 flex items-center justify-center">
-          <Play size={14} className="text-white ml-0.5" fill="white" />
+      <div className={`absolute bottom-1.5 left-1.5 z-[5] transition-opacity duration-200 ${playing ? 'opacity-0' : 'opacity-100'}`}>
+        <div className="w-6 h-6 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+          <Play size={10} className="text-white ml-0.5" fill="white" />
         </div>
       </div>
     </div>
@@ -242,7 +282,7 @@ export default function CaptionGenerationPage() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  const [captionStyle, setCaptionStyle] = useState('capcut');
+  const [captionStyle, setCaptionStyle] = useState('bold_keyword_pop');
   const [language, setLanguage] = useState('auto');
   const [langOpen, setLangOpen] = useState(false);
   useEffect(() => { const h = () => { setLangOpen(false); setFontOpen(false); }; document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, []);
@@ -973,11 +1013,11 @@ export default function CaptionGenerationPage() {
                     return (
                       <div key={style.id} className={`group/card relative flex flex-col rounded-xl text-left transition-all duration-200 overflow-hidden ${isSelected ? 'ring-2 ring-blue-400 shadow-[0_4px_20px_rgba(59,130,246,0.18)]' : 'ring-1 ring-slate-200/60 bg-white hover:ring-blue-200/60 hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] hover:-translate-y-0.5'}`}>
                         <div
-                          className={`relative w-full aspect-[16/10] overflow-hidden cursor-pointer ${style.demoVideo ? 'bg-slate-900' : 'bg-gradient-to-br from-blue-50 to-indigo-100/80'}`}
+                          className={`relative w-full aspect-[16/10] overflow-hidden cursor-pointer ${style.demoVideo ? 'bg-black' : 'bg-gradient-to-br from-blue-50 to-indigo-100/80'}`}
                           onClick={() => { setCaptionStyle(style.id); setTextColor(''); setHighlightColor(''); setFontName(''); }}
                         >
                           {style.demoVideo ? (
-                            <StyleVideoPreview src={style.demoVideo} />
+                            <StyleVideoPreview src={style.demoVideo} poster={style.poster} focusY={style.focusY} />
                           ) : (
                             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
                               <div className="w-9 h-9 rounded-full bg-white/80 border border-blue-200/60 flex items-center justify-center shadow-sm">
