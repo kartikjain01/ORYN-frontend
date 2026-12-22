@@ -576,15 +576,23 @@ export default function CaptionGenerationPage() {
         template: captionStyle,
         transcript: metadata.transcript || [],
       });
+      if (!metadata?.supabase_url) {
+        // Not saved to storage: the HF link is temporary (gone after the server restarts)
+        showToast('Captions ready, but the video could not be saved to your library. Download it now.');
+      }
+      const tempKey = `local-${Date.now()}`;
       setSessionFiles(prev => [{
+        key: tempKey,
+        url: videoUrl,
         name: fileName,
         format: 'MP4',
         style: captionStyle,
         duration: metadata.duration || 0,
         timestamp: Date.now(),
-        videoUrl,
       }, ...prev]);
-      createProject({ title: fileName || 'Caption Output', type: 'captions', outputUrl: videoUrl, durationSeconds: metadata.duration || 0, metadata: { style: captionStyle, language: metadata.language, words: metadata.total_words, captions: metadata.total_captions } }).catch(console.error);
+      createProject({ title: fileName || 'Caption Output', type: 'captions', outputUrl: videoUrl, durationSeconds: metadata.duration || 0, metadata: { style: captionStyle, language: metadata.language, words: metadata.total_words, captions: metadata.total_captions, stored: !!metadata?.supabase_url } })
+        .then(row => { if (row?.id) setSessionFiles(prev => prev.map(sf => sf.key === tempKey ? { ...sf, id: row.id, fromDb: true } : sf)); })
+        .catch(console.error);
     } catch (err) {
       console.error('Caption generation error:', err);
       const msg = err.message || '';
