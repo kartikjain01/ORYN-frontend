@@ -1,0 +1,17 @@
+/* AI Caption Generator only (imported by CaptionGenerationPage). */
+.caption-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.caption-scroll::-webkit-scrollbar { width: 6px; }
+.caption-scroll::-webkit-scrollbar-track { background: transparent; }
+.caption-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.caption-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.caption-word { field-sizing: content; min-width: 1.5em; }
+
+@keyframes caption-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+.caption-indeterminate { animation: caption-indeterminate 1.4s ease-in-out infinite; }

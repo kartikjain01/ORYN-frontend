@@ -223,6 +223,19 @@ export async function createProject({ title, type, outputUrl, thumbnailUrl, dura
   return data;
 }
 
+/* Replaces the output of an existing project. Resolves to null when it was deleted meanwhile. */
+export async function updateProjectOutput(projectId, { outputUrl, durationSeconds, metadata }) {
+  const { data, error } = await supabase
+    .from('projects')
+    .update({ output_url: outputUrl, duration_seconds: durationSeconds || 0, metadata })
+    .eq('id', projectId)
+    .select('id')
+    .maybeSingle();
+  if (error) throw error;
+  clearCache();
+  return data;
+}
+
 export async function renameProject(projectId, newTitle) {
   const { error } = await supabase.from('projects').update({ title: newTitle }).eq('id', projectId);
   if (error) throw error;
