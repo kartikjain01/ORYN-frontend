@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { getProjects, deleteProject, renameProject, formatDuration } from "../lib/db";
 import { supabase } from "../supabaseClient";
 import { generateProjectThumbnail } from "../lib/projectThumbnail";
+import { downloadName, namedDownloadUrl } from "../lib/api";
 
 const placeholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f1f5f9" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="14" fill="%2394a3b8" text-anchor="middle" dy=".3em"%3ENo Preview%3C/text%3E%3C/svg%3E';
 
@@ -666,8 +667,8 @@ export default function ProjectsPage() {
                   <Maximize2 size={14} />
                 </button>
                 <a
-                  href={videoModal.outputUrl}
-                  download
+                  href={namedDownloadUrl(videoModal.outputUrl, downloadName(videoModal.type || 'video', videoModal.title, 'mp4'))}
+                  download={downloadName(videoModal.type || 'video', videoModal.title, 'mp4')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
@@ -714,8 +715,8 @@ export default function ProjectsPage() {
                 <Copy size={12} /> Copy
               </button>
               <a
-                href={textModal.outputUrl}
-                download
+                href={namedDownloadUrl(textModal.outputUrl, downloadName(textModal.type || 'text', textModal.title, 'txt'))}
+                download={downloadName(textModal.type || 'text', textModal.title, 'txt')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 transition"

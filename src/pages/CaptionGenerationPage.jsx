@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Play, Pause, Upload, AudioWaveform, FolderOpen, Download, MoreVertical, Check, Type, Palette, Languages, HelpCircle, MessageSquare, Plus, Share, ChevronDown, SkipBack, SkipForward, Volume2, Maximize2, X, RotateCw, Wrench } from 'lucide-react';
 import { createProject, getProjectsByType } from '../lib/db';
 import { supabase } from '../supabaseClient';
-import { downloadName } from '../lib/api';
+import { downloadName, namedDownloadUrl } from '../lib/api';
 
 const HF_SPACE = import.meta.env.VITE_HF_CAPTION_SPACE || 'https://kartikjain12345-oryn-caption-engine.hf.space';
 const API_BASE = import.meta.env.VITE_API_CAPTIONS || '';
@@ -443,8 +443,9 @@ export default function CaptionGenerationPage() {
   const handleSfDownload = (sf) => {
     if (!sf.url) return;
     const a = document.createElement('a');
-    a.href = sf.url;
-    a.download = downloadName('captions', sf.name, 'mp4');
+    const name = downloadName('captions', sf.name, 'mp4');
+    a.href = namedDownloadUrl(sf.url, name);
+    a.download = name;
     a.target = '_blank';
     a.rel = 'noopener';
     document.body.appendChild(a);

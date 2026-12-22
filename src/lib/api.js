@@ -96,6 +96,13 @@ export function gradioFileUrl(spaceUrl, fileData) {
   return `${base}/gradio_api/file=${raw}`;
 }
 
+// Browsers ignore <a download="name"> for other domains, so ask Supabase Storage to send
+// the file as an attachment with that name. Other URLs are returned unchanged.
+export function namedDownloadUrl(url, filename) {
+  if (!url || !filename || !url.includes('/storage/v1/object/public/')) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}download=${encodeURIComponent(filename)}`;
+}
+
 export function downloadName(prefix, label, ext) {
   const slug = (label || '')
     .replace(/\.[^.]+$/, '')
