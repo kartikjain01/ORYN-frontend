@@ -40,7 +40,7 @@ function Menu({ file, onOpen, onDownload, onDelete }) {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 bottom-9 w-40 p-1 bg-white rounded-xl border border-slate-200 shadow-xl shadow-slate-200/60 z-30">
-          <button type="button" role="menuitem" onClick={() => onOpen(file)} className={`${item} text-slate-700 hover:bg-slate-50`}><Play size={13} aria-hidden="true" /> Open</button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpen(file); }} className={`${item} text-slate-700 hover:bg-slate-50`}><Play size={13} aria-hidden="true" /> Open</button>
           <button type="button" role="menuitem" disabled={!file.url} onClick={() => { setOpen(false); onDownload(file); }} className={`${item} text-slate-700 hover:bg-slate-50`}><Download size={13} aria-hidden="true" /> Download</button>
           <button type="button" role="menuitem" disabled={!file.id} onClick={() => { if (!confirming) { setConfirming(true); return; } setOpen(false); onDelete(file); }}
             className={`${item} text-red-600 hover:bg-red-50 ${confirming ? 'bg-red-50' : ''}`}><Trash2 size={13} aria-hidden="true" /> {confirming ? 'Confirm delete' : 'Delete'}</button>

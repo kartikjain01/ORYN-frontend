@@ -6,13 +6,30 @@ import { ENGINES, FRAME_RATES, LANGUAGES } from './captionConfig';
 
 const STAGE_LABEL = {
   uploading: 'Uploading', preparing: 'Preparing AI Engine', transcribing: 'Transcribing',
-  generating: 'Generating Captions', rendering: 'Rendering Video',
+  generating: 'Generating Captions', rendering: 'Rendering Video', finalising: 'Finalising Video',
+  applying: 'Applying Changes', timing: 'Updating Timing', animating: 'Preparing Animations',
 };
 
 const STATUS_LABEL = {
   error: 'Retry', done: '✓ Generated', updated: '✓ Updated', changed: 'Re-render Captions',
   rerenderFailed: 'Retry Re-render', retranscribe: 'Regenerate Captions',
 };
+
+/* Options are enabled by what the server reports, never by a fixed list. */
+function withSupport(options, support, status, value) {
+  return options.map(o => {
+    if (status !== 'ready') return { ...o, disabled: o.value !== value };
+    const s = support[o.value];
+    return s?.available ? o : { ...o, disabled: true, desc: s?.reason || o.desc };
+  });
+}
+
+function supportNote(options, support, status, onRetry, what) {
+  if (status === 'loading') return { text: 'Checking the available options…' };
+  if (status === 'error') return { text: 'Could not reach the caption server.', onRetry };
+  if (options.every(o => support[o.value]?.available)) return null;
+  return { text: options.some(o => support[o.value]?.reason) ? 'Some options are unavailable right now.' : `This caption server does not support choosing the ${what}.`, onRetry };
+}
 
 function Tabs({ tabs, value, onChange }) {
   const index = tabs.findIndex(t => t.id === value);
@@ -42,7 +59,7 @@ function Tabs({ tabs, value, onChange }) {
 /* tabs: [{ id, label, content }]. All panels stay mounted so scroll position and edits survive switching.
    status: 'idle' | a key of STATUS_LABEL | a key of STAGE_LABEL. rerendering: status is a stage of an update. */
 export default function SettingsPanel({
-  className, styleLabel, language, onLanguage, engine, onEngine, fps, onFps, caps, tabs, status, rerendering, uploadFraction, canGenerate, onGenerate, note,
+  className, styleLabel, language, onLanguage, engine, onEngine, fps, onFps, caps, onRetryCaps, tabs, status, rerendering, uploadFraction, canGenerate, onGenerate, note, noteIsError,
 }) {
   const [tab, setTab] = useState(tabs[0].id);
   const busy = rerendering || status in STAGE_LABEL;
@@ -59,11 +76,9 @@ export default function SettingsPanel({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Dropdown label="Caption Language" icon={Languages} value={language} options={LANGUAGES} onChange={onLanguage} disabled={busy} />
-          <div className="[&_[role=listbox]]:min-w-0">
-            <Dropdown label="AI Engine" icon={Cpu} value={engine} onChange={onEngine} disabled={busy}
-              options={caps.engine ? ENGINES : ENGINES.map(o => ({ ...o, disabled: o.value !== engine }))}
-              note={caps.engine ? null : 'The caption server currently picks the engine from the language.'} />
-          </div>
+          <Dropdown label="AI Engine" icon={Cpu} value={engine} onChange={onEngine} disabled={busy} alignRight
+            options={withSupport(ENGINES, caps.engines, caps.status, engine)}
+            note={supportNote(ENGINES, caps.engines, caps.status, onRetryCaps, 'AI engine')} />
         </div>
         <Tabs tabs={tabs} value={tab} onChange={setTab} />
       </div>
@@ -78,11 +93,11 @@ export default function SettingsPanel({
       </div>
 
       <div className="px-5 py-4 border-t border-slate-100 shrink-0">
-        {note && <p className="mb-2.5 text-[11.5px] text-slate-600 leading-snug" role="status">{note}</p>}
+        {note && <p className={`mb-2.5 text-[11.5px] leading-snug ${noteIsError ? 'text-red-600' : 'text-slate-600'}`} role="status">{note}</p>}
         <div className="grid grid-cols-2 gap-3 items-end">
           <Dropdown label="Export Frame Rate" value={fps} onChange={onFps} disabled={busy} up inlineDesc
-            options={caps.fps ? FRAME_RATES : FRAME_RATES.map(o => ({ ...o, disabled: o.value !== 0 }))}
-            note={caps.fps ? null : 'The caption server currently exports at the source frame rate.'} />
+            options={withSupport(FRAME_RATES, caps.fps, caps.status, fps)}
+            note={supportNote(FRAME_RATES, caps.fps, caps.status, onRetryCaps, 'frame rate')} />
           <button type="button" onClick={onGenerate} disabled={busy || !canGenerate} aria-busy={busy}
             className="h-10 px-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[12.5px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.3)] flex items-center justify-center gap-2 outline-none transition-all duration-200 enabled:hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:shadow-none data-[dim=true]:opacity-50 data-[complete=true]:from-emerald-600 data-[complete=true]:to-emerald-600 data-[complete=true]:shadow-none data-[complete=true]:opacity-100"
             data-dim={!busy && !canGenerate && !complete} data-complete={complete}>

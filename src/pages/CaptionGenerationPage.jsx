@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useState, useRef, useEffect, useEffectEvent, useMemo, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { HelpCircle, MessageSquare, Wrench } from 'lucide-react';
@@ -12,9 +12,10 @@ import TranscriptTab from '../components/captions/TranscriptTab';
 import PreviewPanel from '../components/captions/PreviewPanel';
 import CaptionOverlay from '../components/captions/CaptionOverlay';
 import RecentFiles from '../components/captions/RecentFiles';
-import { HelpDialog, FeedbackDialog } from '../components/captions/CaptionDialogs';
+import { HelpDialog, FeedbackDialog, RegenerateDialog } from '../components/captions/CaptionDialogs';
 import { usePlayer } from '../components/captions/usePlayer';
-import { generate, getCapabilities, NO_CAPABILITIES, rerender, uploadVideo } from '../components/captions/captionApi';
+import { CAPABILITIES_LOADING, errorMessage, generate, loadCapabilities, newJobId, rerender, resumeGenerate, uploadVideo } from '../components/captions/captionApi';
+import { forgetPending, packEditor, readPending, rememberPending, unpackEditor } from '../components/captions/savedProject';
 import { changedIds, createRows, editsOf, timedWords, toSrt } from '../components/captions/transcriptModel';
 import { groupWords } from '../components/captions/captionWords';
 import { ACCEPTED_EXT, CAPTION_STYLES, DEFAULT_CUSTOM, getStyle, LIMITS, recommendedEngine, RERENDER_STAGE } from '../components/captions/captionConfig';
@@ -26,42 +27,46 @@ const NO_ROWS = [];
 
 const fileFormat = row => row.metadata?.format || (/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(row.output_url || '')?.[1] || 'mp4').toUpperCase();
 
-function errorMessage(err) {
-  const msg = err.message || '';
-  if (/no[ _]speech/i.test(msg)) return 'No speech detected in the video. Upload a video with audible speech.';
-  if (msg.includes('401') || msg.includes('could not be accessed')) return 'Caption server is temporarily unavailable. Please try again later.';
-  if (msg.includes('GPU') || msg.includes('queue')) return 'Server is busy. Please wait a moment and try again.';
-  if (msg.includes('Connection') || msg.includes('Failed to fetch')) return 'Lost connection to the caption server. Please try again.';
-  return msg || 'Caption generation failed. Please try again.';
-}
+const toSettings = ({ style, language, fps, custom, rotation }) => ({
+  style, language, fps, rotation,
+  position: custom.position,
+  fontSize: custom.fontMode === 'manual' ? custom.fontSize : 0, // 0 = the backend's automatic, script-aware size
+  maxWords: custom.maxWords ?? 0,                                // 0 = the preset's default
+  textColor: custom.textColor, highlightColor: custom.highlightColor, fontName: custom.fontName,
+});
+const keyOf = settings => JSON.stringify({ ...settings, rotation: 0 });
+const speechKeyOf = ({ language, engine }) => `${language}|${engine}`;
 
 export default function CaptionGenerationPage() {
   const navigate = useNavigate();
   const [videoRef, player] = usePlayer();
-  const [caps, setCaps] = useState(NO_CAPABILITIES);
+  const [caps, setCaps] = useState(CAPABILITIES_LOADING);
 
-  // Source video: { file, url }
+  // Source video: { name, file, url }; file and url are null for a project opened from Recent Files
   const [source, setSource] = useState(null);
   const [rotation, setRotation] = useState(0);
 
   const [captionStyle, setCaptionStyle] = useState('bold_keyword_pop');
   const [language, setLanguage] = useState('auto');
   const [chosenEngine, setChosenEngine] = useState(null); // null = recommended for the language
-  const [chosenFps, setChosenFps] = useState(0);
+  const [fps, setFps] = useState('source');
   const [custom, setCustom] = useState(DEFAULT_CUSTOM);
 
   const [stage, setStage] = useState(null); // null when idle
+  const [stageText, setStageText] = useState(''); // the server's own description of the stage
   const [uploadFraction, setUploadFraction] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(''); // the error of the last attempt
   const [result, setResult] = useState(null);
   const [draft, setDraft] = useState(NO_ROWS); // the transcript being edited; result keeps the original and the rendered one
   const [editing, setEditing] = useState(false);
   const [rerendering, setRerendering] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const inFlight = useRef(false);
   const uploaded = useRef(null); // { file, path }: the server copy, reused by later renders
   const saved = useRef(null); // { key, row }: the Recent Files entry of the current captions
   const lostRender = useRef(false); // the connection dropped during the last re-render
   const newWords = useRef(0);
+  const [pending, setPending] = useState(null); // a generation started before this page was reloaded
 
   const [sessionFiles, setSessionFiles] = useState([]);
   const [loadingSf, setLoadingSf] = useState(true);
@@ -78,20 +83,15 @@ export default function CaptionGenerationPage() {
   }, []);
 
   const style = getStyle(captionStyle);
-  const engine = (caps.engine && chosenEngine) || recommendedEngine(language);
-  const fps = caps.fps ? chosenFps : 0;
+  // Without a manual choice: the engine the server used for this language, or the one it recommends.
+  const engine = chosenEngine || (result?.renderedLanguage === language && result.engineUsed) || recommendedEngine(language);
   const maxBytes = Math.min(LIMITS.maxBytes, caps.maxFileSize || Infinity);
   const busy = stage !== null;
 
-  const settings = useMemo(() => ({
-    style: captionStyle, language, engine, fps,
-    position: custom.position,
-    fontSize: custom.fontMode === 'manual' ? custom.fontSize : 0, // 0 = the backend's automatic, script-aware size
-    maxWords: custom.maxWords ?? 0,                                // 0 = the preset's default
-    rotation, textColor: custom.textColor, highlightColor: custom.highlightColor, fontName: custom.fontName,
-  }), [captionStyle, language, engine, fps, custom, rotation]);
-  const settingsKey = JSON.stringify({ ...settings, rotation: 0 });
-  const speechKey = `${language}|${engine}`; // changing these needs a new transcription
+  const settings = useMemo(() => ({ ...toSettings({ style: captionStyle, language, fps, custom, rotation }), engine }),
+    [captionStyle, language, engine, fps, custom, rotation]);
+  const settingsKey = keyOf(settings);
+  const speechKey = speechKeyOf(settings); // changing these needs a new transcription
 
   const timed = useMemo(() => timedWords(draft, result?.duration), [draft, result?.duration]);
   const changedRows = useMemo(() => changedIds(result?.rendered || NO_ROWS, draft), [result?.rendered, draft]);
@@ -99,7 +99,7 @@ export default function CaptionGenerationPage() {
   const needsSpeech = !!result && result.speechKey !== speechKey;
   const changed = !!result && (edited || result.settingsKey !== settingsKey);
   const showRendered = !!result && !changed;
-  const videoSrc = showRendered ? result.videoUrl : source?.url;
+  const videoSrc = showRendered ? result.videoUrl : source?.url || result?.videoUrl;
 
   const status = stage || (failed ? (result && !needsSpeech ? 'rerenderFailed' : 'error')
     : !result ? 'idle' : needsSpeech ? 'retranscribe' : changed ? 'changed' : result.updated ? 'updated' : 'done');
@@ -118,7 +118,8 @@ export default function CaptionGenerationPage() {
     document.head.appendChild(link);
   }, []);
 
-  useEffect(() => { getCapabilities().then(setCaps); }, []);
+  useEffect(() => { loadCapabilities().then(setCaps); }, []);
+  const retryCapabilities = () => { setCaps(CAPABILITIES_LOADING); loadCapabilities().then(setCaps); };
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   useEffect(() => { const url = source?.url; return () => { if (url) URL.revokeObjectURL(url); }; }, [source]);
 
@@ -131,6 +132,7 @@ export default function CaptionGenerationPage() {
         name: r.title || 'Caption Output',
         format: fileFormat(r),
         style: r.metadata?.style,
+        metadata: r.metadata,
         duration: r.duration_seconds || 0,
         timestamp: new Date(r.metadata?.modified_at || r.created_at).getTime(),
       })).sort((a, b) => b.timestamp - a.timestamp));
@@ -141,7 +143,8 @@ export default function CaptionGenerationPage() {
     setResult(null);
     setDraft(NO_ROWS);
     setEditing(false);
-    setFailed(false);
+    setFailed('');
+    setConfirming(false);
     saved.current = null;
     lostRender.current = false;
     player.reset();
@@ -149,7 +152,7 @@ export default function CaptionGenerationPage() {
 
   const handleFile = f => {
     if (!f || inFlight.current) return;
-    if (!ACCEPTED_EXT.test(f.name)) { showToast('Unsupported file. Use an MP4, WebM, MOV or MKV video.'); return; }
+    if (!ACCEPTED_EXT.test(f.name) && !f.type.startsWith('video/')) { showToast('This is not a video file. Use an MP4, WebM, MOV or MKV video.'); return; }
     if (f.size > maxBytes) {
       showToast(`File too large (${(f.size / 1024 / 1024).toFixed(0)} MB). Max ${Math.round(maxBytes / 1024 / 1024)} MB.`);
       return;
@@ -157,21 +160,48 @@ export default function CaptionGenerationPage() {
     const url = URL.createObjectURL(f);
     const v = document.createElement('video');
     v.preload = 'metadata';
+    v.muted = true;
+    let settled = false;
+    let timer = 0;
+    const settle = () => { const first = !settled; settled = true; clearTimeout(timer); return first; };
+    /* Some browsers cannot show some videos (e.g. iPhone HEVC in Chrome or Firefox). The server can read
+       them and checks the length; the finished video plays everywhere. */
+    const acceptWithoutPreview = () => {
+      if (!settle()) return;
+      URL.revokeObjectURL(url);
+      if (inFlight.current) return;
+      if (source && !source.file && result) {
+        setSource(s => ({ ...s, file: f }));
+        setFailed('');
+        return;
+      }
+      clearResult();
+      setSource({ name: f.name, file: f, url: null, noPreview: true });
+      setRotation(0);
+      showToast('Your browser cannot preview this video, but captions will work.');
+    };
     v.onloadedmetadata = () => {
+      if (!v.videoWidth && !(v.duration > LIMITS.maxSeconds)) { acceptWithoutPreview(); return; } // only the sound can be played
+      if (!settle()) return;
       if (inFlight.current) { URL.revokeObjectURL(url); return; }
       if (isFinite(v.duration) && v.duration > LIMITS.maxSeconds) {
         showToast(`Video is too long (${Math.floor(v.duration / 60)}m ${Math.round(v.duration % 60)}s). Max 2 minutes.`);
         URL.revokeObjectURL(url);
         return;
       }
+      // The original of an opened project, chosen again because the server no longer has it.
+      if (source && !source.file && result && Math.abs(v.duration - result.duration) < 0.5) {
+        setSource(s => ({ ...s, file: f, url }));
+        setFailed('');
+        showToast('Original video added. Your settings and edits are kept.');
+        return;
+      }
       clearResult();
-      setSource({ file: f, url });
+      setSource({ name: f.name, file: f, url });
       setRotation(0);
     };
-    v.onerror = () => {
-      URL.revokeObjectURL(url);
-      showToast('Your browser cannot open this video. Try an MP4 (H.264) file.');
-    };
+    v.onerror = acceptWithoutPreview;
+    timer = setTimeout(acceptWithoutPreview, 8000);
     v.src = url;
   };
 
@@ -182,22 +212,24 @@ export default function CaptionGenerationPage() {
   };
 
   /* One entry per caption project: a re-render updates it instead of adding another. */
-  const saveToLibrary = ({ videoUrl, srtUrl, assUrl, duration, language: spoken, stats, stored }, isUpdate) => {
+  const saveToLibrary = (saving, stored, isUpdate) => {
+    const { videoUrl, srtUrl, assUrl, duration, language: spoken, stats } = saving;
     const now = Date.now();
     const entry = (isUpdate && saved.current) || { key: `local-${now}`, row: Promise.resolve(null) };
     saved.current = entry;
-    const title = source.file.name || 'Caption Output';
-    setSessionFiles(prev => {
-      const old = prev.find(f => f.key === entry.key);
-      return [
-        { key: entry.key, name: title, format: 'MP4', ...old, url: videoUrl, style: captionStyle, duration, timestamp: now },
-        ...prev.filter(f => f !== old),
-      ];
-    });
+    const title = source.name || 'Caption Output';
     const metadata = {
       style: captionStyle, format: 'MP4', language: spoken, words: stats.words, captions: stats.captions, stored,
       srt_url: srtUrl, ass_url: assUrl, ...(isUpdate ? { modified_at: new Date(now).toISOString() } : {}),
+      editor: packEditor({ settings, custom, chosenEngine, result: saving }),
     };
+    setSessionFiles(prev => {
+      const old = prev.find(f => f.key === entry.key);
+      return [
+        { key: entry.key, name: title, format: 'MP4', ...old, url: videoUrl, style: captionStyle, metadata, duration, timestamp: now },
+        ...prev.filter(f => f !== old),
+      ];
+    });
     entry.row = entry.row.then(async id => {
       const updated = id && await updateProjectOutput(id, { outputUrl: videoUrl, durationSeconds: duration, metadata });
       if (updated) return id;
@@ -212,6 +244,9 @@ export default function CaptionGenerationPage() {
 
   const uploadSource = async () => {
     const { file } = source;
+    if (!file) {
+      throw Object.assign(new Error('The original video is no longer on the server. Add the same video with "Replace Video", then try again.'), { code: 'source_missing' });
+    }
     if (uploaded.current?.file !== file) {
       setStage('uploading');
       setUploadFraction(0);
@@ -220,10 +255,14 @@ export default function CaptionGenerationPage() {
     return uploaded.current.path;
   };
 
+  const onStage = (next, text) => { if (next) setStage(next); setStageText(text); };
+
   const start = async work => {
     if (!source || inFlight.current) return;
     inFlight.current = true;
-    setFailed(false);
+    setConfirming(false);
+    setFailed('');
+    setStageText('');
     try { await work(); }
     finally {
       inFlight.current = false;
@@ -233,16 +272,40 @@ export default function CaptionGenerationPage() {
   };
 
   /* Full pipeline: a new video, or another recognition language / engine. */
-  const runGenerate = () => start(async () => {
+  const runGenerate = ({ resumeId } = {}) => start(async () => {
+    const jobId = resumeId || newJobId();
     try {
-      const path = await uploadSource();
-      setStage('generating'); // refined by the backend's own stage messages when it sends them
-      const { videoUrl, metadata } = await generate({ path, settings, caps, onStage: setStage });
+      const server = caps.status === 'ready' || resumeId ? caps : await loadCapabilities();
+      if (server !== caps) setCaps(server);
+      const request = { settings: { ...settings, engine: chosenEngine || 'auto' }, caps: server, onStage };
+      if (server.jobs) rememberPending({ jobId, name: source.name, style: captionStyle, language, engine: chosenEngine, fps, custom });
+      const fromUpload = async () => {
+        const path = await uploadSource();
+        setStage('generating'); // refined by the backend's own stage messages when it sends them
+        try { return await generate({ ...request, path, jobId }); }
+        catch (err) {
+          if (err.code !== 'job_lost') throw err; // the server restarted: send the video again, once
+          uploaded.current = null;
+          const again = await uploadSource();
+          setStage('generating');
+          return generate({ ...request, path: again, jobId });
+        }
+      };
+      // A new transcription of the same video reuses the server's copy while it exists.
+      const fromProject = async () => {
+        setStage('generating');
+        try { return await generate({ ...request, projectId: result.project.id, jobId: newJobId() }); }
+        catch (err) { if (!['project_unavailable', 'job_lost'].includes(err.code)) throw err; return fromUpload(); }
+      };
+      const fromReload = () => { setStage('generating'); return resumeGenerate(resumeId, onStage); };
+      const { videoUrl, metadata } = await (resumeId ? fromReload() : server.v2 && result?.project ? fromProject() : fromUpload());
+      const used = { ...settings, engine: metadata.engine_used || engine };
       const rows = createRows(metadata.transcript || []);
       const next = {
         videoUrl, assUrl: metadata.ass_url || '', srtUrl: metadata.srt_url || '', language: metadata.language,
         stats: { words: metadata.total_words, captions: metadata.total_captions }, duration: metadata.duration || 0,
-        original: rows, rendered: rows, settingsKey, speechKey, updated: false,
+        original: rows, rendered: rows, settingsKey: keyOf(used), speechKey: speechKeyOf(used), updated: false,
+        renderedLanguage: language, engineUsed: metadata.engine_used || null, outputFps: metadata.output_fps || null,
         project: metadata.project_id ? { id: metadata.project_id, version: metadata.version, captionTimes: metadata.caption_times } : null,
       };
       player.keepPosition();
@@ -253,14 +316,31 @@ export default function CaptionGenerationPage() {
       const stored = !!metadata.supabase_url;
       // Without storage the link is temporary (gone after the server restarts).
       showToast(stored ? 'Captions are ready' : 'Captions ready, but the video could not be saved to your library. Download it now.');
-      saveToLibrary({ ...next, stored }, false);
+      saveToLibrary(next, stored, !!result);
     } catch (err) {
       console.error('Caption generation error:', err);
       uploaded.current = null; // the server copy may be gone: upload again on retry
-      setFailed(true);
-      showToast(errorMessage(err));
-    }
+      const message = errorMessage(err);
+      setFailed(message);
+      showToast(message);
+    } finally { forgetPending(); }
   });
+
+  /* The page was reloaded while the server was working (phones do this in the background): show that work again. */
+  useEffect(() => {
+    readPending().then(p => {
+      if (!p || inFlight.current) return;
+      setCaptionStyle(p.style);
+      setLanguage(p.language);
+      setChosenEngine(p.engine);
+      setFps(p.fps);
+      setCustom({ ...DEFAULT_CUSTOM, ...p.custom });
+      setSource({ name: p.name, file: null, url: null, noPreview: true });
+      setPending(p.jobId);
+    });
+  }, []);
+  const resumePending = useEffectEvent(jobId => runGenerate({ resumeId: jobId }));
+  useEffect(() => { if (pending) resumePending(pending); }, [pending]);
 
   /* Transcript corrections and new settings: rendered from the original video and the saved
      words and timestamps. Speech recognition never runs here, not even after an error. */
@@ -268,8 +348,8 @@ export default function CaptionGenerationPage() {
     setRerendering(true);
     setStage('applying');
     const edits = editsOf(result.original, draft);
-    const request = { edits, settings, caps, onStage: s => { if (s in RERENDER_STAGE) setStage(s); } };
-    const savedProject = { ...result.project, original: result.original, language: result.language };
+    const request = { edits, settings, caps, onStage: (s, text) => onStage(s in RERENDER_STAGE ? s : null, text) };
+    const savedProject = { ...result.project, original: result.original, language: result.language, engineUsed: result.engineUsed };
 
     const viaProject = async () => {
       let project = savedProject;
@@ -280,7 +360,7 @@ export default function CaptionGenerationPage() {
           // A render whose connection dropped may still have finished: continue from that version.
           if (err.code === 'conflict' && lostRender.current && attempt === 0) { project = { ...project, version: err.version }; continue; }
           if (err.code === 'conflict') setResult(r => ({ ...r, project: { ...r.project, version: err.version } }));
-          if (err.code !== 'project_unavailable' || attempt > 1) throw err;
+          if (!['project_unavailable', 'job_lost'].includes(err.code) || attempt > 1) throw err;
           return rerender({ ...request, project, recovery: { path: await uploadSource() } }); // expired on the server
         }
       }
@@ -297,7 +377,7 @@ export default function CaptionGenerationPage() {
       const next = {
         ...result, videoUrl, assUrl: metadata.ass_url || '', srtUrl: metadata.srt_url || '',
         stats: { words: metadata.total_words, captions: metadata.total_captions }, duration: metadata.duration || result.duration,
-        rendered: draft, settingsKey, updated: true,
+        rendered: draft, settingsKey, updated: true, outputFps: metadata.output_fps || null,
         project: result.project && metadata.project_id ? { ...result.project, id: metadata.project_id, version: metadata.version } : result.project,
       };
       player.keepPosition();
@@ -306,18 +386,23 @@ export default function CaptionGenerationPage() {
       lostRender.current = false;
       const stored = !!metadata.supabase_url;
       showToast(stored ? 'Captions updated successfully.' : 'Captions updated, but the video could not be saved to your library. Download it now.');
-      saveToLibrary({ ...next, stored }, true);
+      saveToLibrary(next, stored, true);
     } catch (err) {
       console.error('Caption re-render error:', err);
       if (err.code === 'connection') lostRender.current = true;
       else if (err.code !== 'invalid_transcript' && err.code !== 'sign_in') uploaded.current = null;
-      setFailed(true);
-      showToast(['sign_in', 'invalid_transcript', 'conflict'].includes(err.code)
-        ? `${err.message} Your changes are saved in this editor.`
-        : 'Unable to update captions. Your changes are saved in this editor. Please try again.');
+      const message = `${['invalid_transcript', 'conflict'].includes(err.code) ? err.message : errorMessage(err)} Your changes are kept in this editor.`;
+      setFailed(message);
+      showToast(message);
     }
   });
-  const submit = result && !needsSpeech ? runRerender : runGenerate;
+  const submit = () => {
+    if (!result) runGenerate();
+    else if (!needsSpeech) runRerender();
+    else if (failed) runGenerate(); // retry: already confirmed
+    else setConfirming(true);
+  };
+  const cancelRegenerate = useCallback(() => setConfirming(false), []);
 
   const handleExport = async format => {
     if (!result || exporting) return;
@@ -339,7 +424,7 @@ export default function CaptionGenerationPage() {
       const blobUrl = URL.createObjectURL(await res.blob());
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = downloadName('captions', source.file.name, format.toLowerCase());
+      a.download = downloadName('captions', source.name, format.toLowerCase());
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -352,7 +437,37 @@ export default function CaptionGenerationPage() {
     }
   };
 
-  const openFile = sf => navigate(sf.id ? `/projects?highlight=${sf.id}` : '/projects');
+  /* Back into the editor with its settings and transcript. Files from before that was stored open in Projects. */
+  const openFile = sf => {
+    const editor = sf.url && unpackEditor(sf.metadata);
+    if (!editor) { navigate(sf.id ? `/projects?highlight=${sf.id}` : '/projects'); return; }
+    if (inFlight.current) { showToast('Please wait until the current video is finished.'); return; }
+    clearResult();
+    uploaded.current = null;
+    const savedCustom = { ...DEFAULT_CUSTOM, ...editor.custom };
+    setSource({ name: sf.name, file: null, url: null });
+    setRotation(0);
+    setCaptionStyle(editor.style);
+    setLanguage(editor.language);
+    setChosenEngine(editor.engine || null);
+    setFps(editor.fps);
+    setCustom(savedCustom);
+    setDraft(editor.rendered);
+    const used = {
+      ...toSettings({ style: editor.style, language: editor.language, fps: editor.fps, custom: savedCustom, rotation: 0 }),
+      engine: editor.engine_used || editor.engine || recommendedEngine(editor.language),
+    };
+    const { metadata: m } = sf;
+    setResult({
+      videoUrl: sf.url, assUrl: m.ass_url || '', srtUrl: m.srt_url || '', language: editor.spoken,
+      stats: { words: m.words, captions: m.captions }, duration: sf.duration || 0,
+      original: editor.original, rendered: editor.rendered, settingsKey: keyOf(used), speechKey: speechKeyOf(used), updated: false,
+      renderedLanguage: editor.language, engineUsed: editor.engine_used, outputFps: editor.output_fps, project: editor.project,
+    });
+    newWords.current = Math.max(0, ...editor.rendered.filter(r => r.inserted).map(r => +r.id.slice(4) || 0));
+    saved.current = { key: sf.key, row: Promise.resolve(sf.id || null) };
+    document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const downloadFile = sf => {
     const a = document.createElement('a');
@@ -386,7 +501,7 @@ export default function CaptionGenerationPage() {
   };
 
   // Settings changes can swap the preview between the rendered and the live version.
-  const change = fn => value => { player.keepPosition(); setFailed(false); fn(value); };
+  const change = fn => value => { player.keepPosition(); setFailed(''); fn(value); };
   const selectStyle = change(id => {
     if (id === captionStyle) return;
     setCaptionStyle(id);
@@ -396,7 +511,7 @@ export default function CaptionGenerationPage() {
 
   const editRows = useCallback(fn => {
     player.keepPosition();
-    setFailed(false);
+    setFailed('');
     setDraft(fn);
   }, [player]);
   // null removes the word; a recognised word stays in the list so it can be restored.
@@ -416,12 +531,14 @@ export default function CaptionGenerationPage() {
   const cancelEdits = () => { editRows(() => result.rendered); setEditing(false); };
   const resetTranscript = () => { editRows(() => result.original); setEditing(false); };
 
-  const note = busy ? (rerendering ? RERENDER_STAGE[stage] : null)
+  const serverStage = stageText && `${stageText[0].toUpperCase()}${stageText.slice(1).replace(/[.…]+$/, '')}…`;
+  const note = busy ? (stage === 'uploading' ? null : serverStage || (rerendering ? RERENDER_STAGE[stage] : null))
+    : failed ? failed
     : needsSpeech ? `Language or engine changed: the video will be transcribed again${edited ? ', replacing your transcript edits' : ''}.`
     : result && blocked ? 'Fix the highlighted word in the Transcript tab before re-rendering.'
     : changed ? 'Re-rendering applies your changes without transcribing again.'
     : null;
-  const badge = busy ? null : showRendered ? null : result ? needsSpeech ? 'Live preview · regenerate to apply' : 'Live preview · re-render to apply' : 'Style preview · sample text';
+  const badge = source?.noPreview && !result ? 'Preview not available in this browser · captions will still work' : busy ? null : showRendered ? null : result && !source.url ? `Saved version · ${needsSpeech ? 'regenerate' : 're-render'} to apply` : result ? needsSpeech ? 'Live preview · regenerate to apply' : 'Live preview · re-render to apply' : 'Style preview · sample text';
 
   const tabs = [
     { id: 'styles', label: `Styles (${CAPTION_STYLES.length})`, content: <StylesTab value={captionStyle} onChange={selectStyle} disabled={busy} /> },
@@ -543,19 +660,19 @@ export default function CaptionGenerationPage() {
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-5">
             <PreviewPanel
               className="min-w-0 @2xl:order-2 @2xl:h-[clamp(600px,calc(100dvh-265px),860px)]"
-              file={source?.file} src={videoSrc} videoRef={videoRef} player={player} busy={busy} result={result}
+              file={source && (source.file || source)} src={videoSrc} videoRef={videoRef} player={player} busy={busy} result={result}
               rotation={showRendered ? 0 : rotation} onRotate={() => setRotation(r => (r + 90) % 360)}
               onFile={handleFile} onNew={handleNewCaption} exporting={exporting} outdated={changed} onExport={handleExport}
               badge={badge} maxMB={Math.round(maxBytes / 1024 / 1024)}
-              renderOverlay={showRendered ? null : (width, height) => (
+              renderOverlay={showRendered || (result && !source?.url) ? null : (width, height) => (
                 <CaptionOverlay clock={player.clock} words={timed.words} language={language} style={style} custom={custom} width={width} height={height} />
               )}
             />
             <SettingsPanel
               className="min-w-0 @2xl:order-1 h-[640px] @2xl:h-[clamp(600px,calc(100dvh-265px),860px)]"
               styleLabel={style.name} language={language} onLanguage={change(setLanguage)}
-              engine={engine} onEngine={change(setChosenEngine)} fps={fps} onFps={change(setChosenFps)} caps={caps}
-              tabs={tabs} status={status} rerendering={rerendering} uploadFraction={uploadFraction} onGenerate={submit} note={note}
+              engine={engine} onEngine={change(setChosenEngine)} fps={fps} onFps={change(setFps)} caps={caps} onRetryCaps={retryCapabilities}
+              tabs={tabs} status={status} rerendering={rerendering} uploadFraction={uploadFraction} onGenerate={submit} note={note} noteIsError={!busy && !!failed}
               canGenerate={!!source && (!result || needsSpeech || (changed && !blocked))}
             />
           </div>
@@ -563,6 +680,7 @@ export default function CaptionGenerationPage() {
 
         <RecentFiles files={sessionFiles} loading={loadingSf} onOpen={openFile} onDownload={downloadFile} onDelete={deleteFile} onDuration={saveDuration} />
 
+        {confirming && <RegenerateDialog what={result?.speechKey.startsWith(`${language}|`) ? 'AI engine' : 'recognition language'} onCancel={cancelRegenerate} onConfirm={() => runGenerate()} />}
         {showHelpModal && <HelpDialog onClose={() => setShowHelpModal(false)} />}
         {showFeedbackModal && <FeedbackDialog onClose={() => setShowFeedbackModal(false)} showToast={showToast} />}
       </div>

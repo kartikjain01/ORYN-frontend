@@ -64,11 +64,12 @@ export const ENGINES = [
   { value: 'large-v3', label: 'Whisper Large v3', desc: 'Highest accuracy with longer processing time.' },
 ];
 
-/* Same choice the backend makes when no engine is given (pipeline/model_config.py). */
+/* Shown until an engine is picked by hand: the backend then chooses it for the spoken
+   language (pipeline/model_config.py) and reports the one it used. */
 export const recommendedEngine = language => (language === 'hindi' || language === 'hinglish' ? 'medium' : 'small');
 
 export const FRAME_RATES = [
-  { value: 0, label: 'Source FPS', desc: 'Fast draft' },
+  { value: 'source', label: 'Source FPS', desc: 'Fast draft' },
   { value: 30, label: '30 FPS', desc: 'High quality' },
   { value: 60, label: '60 FPS', desc: 'Smoothest animation' },
 ];
@@ -105,8 +106,8 @@ export const DEFAULT_CUSTOM = {
 };
 
 export const LIMITS = { maxBytes: 200 * 1024 * 1024, maxSeconds: 120 };
-export const ACCEPTED = '.mp4,.webm,.mov,.mkv,video/mp4,video/webm,video/quicktime';
-export const ACCEPTED_EXT = /\.(mp4|webm|mov|mkv)$/i;
+export const ACCEPTED = 'video/*,.mp4,.webm,.mov,.mkv,.m4v';
+export const ACCEPTED_EXT = /\.(mp4|m4v|webm|mov|mkv|3gp|avi)$/i;
 
 export const formatTime = secs => {
   if (!secs || !isFinite(secs)) return '0:00';

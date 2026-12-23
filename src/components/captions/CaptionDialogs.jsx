@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../../supabaseClient';
 
@@ -29,6 +29,30 @@ export function HelpDialog({ onClose }) {
             <p className="font-semibold text-slate-800 mb-1">Need More Help?</p>
             <p>Use the Suggestion Box on the landing page to reach us.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* what: 'AI engine' | 'recognition language' */
+export function RegenerateDialog({ what, onCancel, onConfirm }) {
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onCancel(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onCancel]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onCancel}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="regenerate-title" aria-describedby="regenerate-text" onClick={e => e.stopPropagation()}
+        className="w-[92%] sm:w-[420px] bg-white rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.15)] p-6">
+        <h2 id="regenerate-title" className="text-lg font-bold text-slate-900">Regenerate captions?</h2>
+        <p id="regenerate-text" className="mt-2 text-[13px] text-slate-600 leading-relaxed">
+          Changing the {what} requires a new transcription. Your existing transcript edits may be affected.
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button type="button" onClick={onCancel} className="h-10 rounded-xl text-[13px] font-semibold text-slate-700 bg-white ring-1 ring-slate-200 hover:bg-slate-50 transition-colors">Cancel</button>
+          <button type="button" autoFocus onClick={onConfirm} className="h-10 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[13px] font-semibold shadow-[0_4px_14px_rgba(37,99,235,0.3)] outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2">Regenerate</button>
         </div>
       </div>
     </div>

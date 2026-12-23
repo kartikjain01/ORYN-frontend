@@ -11,10 +11,12 @@ import { softwareApplication, faqPage } from '../../lib/structuredData';
 import LandingLayout from './LandingLayout';
 import CaptionDemonstration from '../../components/CaptionDemonstration';
 import { canUseGuest, recordGuestUse, guestUsageLeft } from '../../lib/guestLimiter';
+import { errorMessage, generate, loadCapabilities, uploadVideo } from '../../components/captions/captionApi';
 import { savePendingDownload } from '../../lib/pendingDownload';
 import { CAPTIONS, CAPTION_STYLES as ALL_STYLES, TTS, VOICE_CLONE, GUEST_DAILY_LIMITS, captionStyleNames, listNames, formatSeconds, cloneLanguageSummary } from '../../config/productSpecs';
 
-const HF_CAPTION_SPACE = import.meta.env.VITE_HF_CAPTION_SPACE || 'https://kartikjain12345-oryn-caption-engine.hf.space';
+const STAGE_LABELS = { preparing: 'Preparing audio...', transcribing: 'Transcribing audio...', generating: 'Building captions...', rendering: 'Rendering captions...', finalising: 'Finalising video...' };
+const STAGE_PROGRESS = { preparing: 22, transcribing: 30, generating: 60, rendering: 68, finalising: 92 };
 
 const STYLE_COLORS = { hormozi: 'from-red-500 to-rose-600', capcut: 'from-blue-500 to-indigo-600', minimal: 'from-slate-500 to-slate-700' };
 const CAPTION_STYLES = ['hormozi', 'capcut', 'minimal'].map(id => {
@@ -90,7 +92,7 @@ export default function CaptionGenerationLanding() {
 
   const [waveHeights] = useState(() => Array.from({ length: 60 }, () => Math.random() * 20 + 6));
 
-  const showToast = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(''), 4000); }, []);
+  const showToast = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(''), 7000); }, []);
 
   useEffect(() => {
     const seen = localStorage.getItem('oryn-cg-guide-seen');
@@ -183,99 +185,24 @@ export default function CaptionGenerationLanding() {
       setShowLoginModal(true);
       return;
     }
-    const spaceUrl = HF_CAPTION_SPACE.replace(/\/+$/, '');
     setIsGenerating(true); setGenerateProgress(0); setGenerateStatus('Waking up server...');
     try {
-      // Ping the space to wake it up if sleeping
-      try { await fetch(`${spaceUrl}/gradio_api/info`, { signal: AbortSignal.timeout(15000) }); } catch {}
-
-      setGenerateProgress(5); setGenerateStatus('Uploading video...');
-      const uploadForm = new FormData();
-      uploadForm.append('files', file);
-      const uploadRes = await fetch(`${spaceUrl}/gradio_api/upload`, { method: 'POST', body: uploadForm });
-      if (!uploadRes.ok) throw new Error(`Upload failed: ${uploadRes.status}`);
-      const uploadedFiles = await uploadRes.json();
-
-      setGenerateProgress(15); setGenerateStatus('Transcribing audio...');
-
-      const submitRes = await fetch(`${spaceUrl}/gradio_api/call/generate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          data: [
-            { video: { path: uploadedFiles[0], meta: { _type: 'gradio.FileData' } } },
-            selectedStyle,
-            selectedLang,
-            'bottom',
-            0,
-            0,
-            0,
-            '',
-            '',
-            false,
-            '',
-            '',
-          ],
-        }),
-      });
-      if (!submitRes.ok) {
-        const errText = await submitRes.text();
-        throw new Error(`Submit failed: ${submitRes.status} — ${errText}`);
-      }
-      const { event_id } = await submitRes.json();
-
-      setGenerateProgress(25); setGenerateStatus(`Applying ${CAPTION_STYLES.find(s => s.id === selectedStyle)?.name} style...`);
-
-      const resultData = await new Promise((resolve, reject) => {
-        let retries = 0;
-        let settled = false;
-        let es;
-        const done = (fn) => { if (!settled) { settled = true; es?.close(); fn(); } };
-
-        const connect = () => {
-          es = new EventSource(`${spaceUrl}/gradio_api/call/generate/${event_id}`);
-          es.addEventListener('complete', (e) => {
-            try { done(() => resolve(JSON.parse(e.data))); }
-            catch { done(() => reject(new Error('Invalid response'))); }
-          });
-          es.addEventListener('error', (e) => {
-            let msg = 'Server processing failed';
-            try { const d = JSON.parse(e.data); if (typeof d === 'string') msg = d; } catch {}
-            done(() => reject(new Error(msg)));
-          });
-          es.addEventListener('heartbeat', () => setGenerateProgress(p => Math.min(p + 2, 85)));
-          es.addEventListener('progress', () => setGenerateProgress(p => Math.min(p + 3, 90)));
-          es.onerror = () => {
-            es.close();
-            if (settled) return;
-            if (retries < 3) {
-              retries++;
-              setGenerateStatus(`Reconnecting (${retries}/3)...`);
-              setTimeout(connect, 2000);
-            } else {
-              done(() => reject(new Error('Connection to caption server lost. The server may be starting up — please try again in a minute.')));
-            }
-          };
-        };
-        connect();
-      });
-
-      setGenerateProgress(92); setGenerateStatus('Rendering captions...');
-
-      const [videoResult, metadata] = resultData;
-      if (metadata?.error) {
-        const errMsg = metadata.error === 'no_speech' ? 'No speech was detected in the video.' : (metadata.message || metadata.error);
-        throw new Error(errMsg);
-      }
-
-      let videoUrl = metadata?.supabase_url || '';
-      if (!videoUrl) {
-        const rawUrl = videoResult?.video?.url || videoResult?.url || videoResult?.video?.path || videoResult?.path || (typeof videoResult === 'string' ? videoResult : '');
-        if (rawUrl.startsWith('http')) videoUrl = rawUrl;
-        else if (rawUrl.startsWith('/')) videoUrl = `${spaceUrl}${rawUrl}`;
-        else if (rawUrl) videoUrl = `${spaceUrl}/gradio_api/file=${rawUrl}`;
-      }
-      if (!videoUrl) throw new Error('No output video was returned');
+      const caps = await loadCapabilities();
+      const onStage = (stage, text) => {
+        setGenerateStatus(STAGE_LABELS[stage] || text || 'Generating captions...');
+        setGenerateProgress(p => Math.max(p, Math.min((STAGE_PROGRESS[stage] || p) + 1, 95)));
+      };
+      const attempt = async () => {
+        setGenerateProgress(5); setGenerateStatus('Uploading video...');
+        const path = await uploadVideo(file, f => setGenerateProgress(5 + Math.round(f * 15)));
+        setGenerateProgress(20); setGenerateStatus('Preparing audio...');
+        return generate({
+          path, caps, onStage,
+          settings: { style: selectedStyle, language: selectedLang, engine: 'auto', fps: 'source', position: 'bottom', fontSize: 0, maxWords: 0, rotation: 0, textColor: '', highlightColor: '', fontName: '' },
+        });
+      };
+      // The server restarted while working: send the video again, once.
+      const { videoUrl } = await attempt().catch(err => { if (err.code !== 'job_lost') throw err; return attempt(); });
 
       setOutputVideoUrl(videoUrl);
       setGenerateProgress(100); setGenerateStatus('Captions generated!');
@@ -284,7 +211,7 @@ export default function CaptionGenerationLanding() {
     } catch (err) {
       console.error('Caption generation failed:', err);
       setIsGenerating(false); setGenerateProgress(0);
-      showToast(err.message || 'Caption generation failed. Please try again.');
+      showToast(errorMessage(err));
     }
   };
 
@@ -375,7 +302,7 @@ export default function CaptionGenerationLanding() {
                   </div>
                   <div onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) validateAndSetFile(f); }} onDragOver={(e) => e.preventDefault()} onClick={() => fileInputRef.current?.click()}
                     className={`relative border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all duration-300 group ${file ? 'border-blue-200/80 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 p-4' : 'border-slate-200/80 hover:border-blue-300/80 hover:bg-gradient-to-br hover:from-blue-50/40 hover:to-violet-50/20 p-6'}`}>
-                    <input type="file" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" ref={fileInputRef} onChange={(e) => { const f = e.target.files?.[0]; if (f) validateAndSetFile(f); }} className="hidden" />
+                    <input type="file" accept="video/*,.mp4,.webm,.mov" ref={fileInputRef} onChange={(e) => { const f = e.target.files?.[0]; if (f) validateAndSetFile(f); }} className="hidden" />
                     {file ? (
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center shadow-sm"><Video size={18} className="text-blue-600" /></div>

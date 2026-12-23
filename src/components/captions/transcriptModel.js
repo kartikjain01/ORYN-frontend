@@ -44,6 +44,17 @@ export function editsOf(original, rows) {
   return edits;
 }
 
+/* The rows an earlier session rendered: the inverse of editsOf. */
+export function applyEdits(original, edits) {
+  const texts = new Map(), added = new Map();
+  for (const e of edits) {
+    if (e.after === undefined) texts.set(e.id, e.text);
+    else added.set(e.after, [...(added.get(e.after) || []), { id: e.id, text: e.text, inserted: true }]);
+  }
+  if (!edits.length) return original;
+  return [...(added.get(null) || []), ...original.flatMap(r => [texts.has(r.id) ? { ...r, text: texts.get(r.id) } : r, ...(added.get(r.id) || [])])];
+}
+
 /* Ids of the rows that differ from the rendered transcript (including removed additions). */
 export function changedIds(rendered, rows) {
   const changed = new Set();

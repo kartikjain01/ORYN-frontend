@@ -1,5 +1,27 @@
 {
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/captions",
+      "destination": "/caption-generation",
+      "permanent": false
+    },
+    {
+      "source": "/caption",
+      "destination": "/caption-generation",
+      "permanent": false
+    },
+    {
+      "source": "/caption-generator",
+      "destination": "/caption-generation",
+      "permanent": false
+    },
+    {
+      "source": "/captions-generation",
+      "destination": "/caption-generation",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/register",
